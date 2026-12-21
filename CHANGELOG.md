@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.1 — Editorial hotfix
+
+Four append-only exercise revisions: two duplicate legacy prompts and two beginner-stage feedback examples. The previous IDs and exam banks remain available for saved sessions; new exams (`cf-131`) and personalized practice exclude retired IDs. Use `content.activeCatalogue()` for new rounds, `content.catalogue()` for historical lookup, and `content.revisions()` for the replacement map. Active content totals are unchanged.
+
 ## 0.13.0 — Contextual kanji
 
 114 kanji, 228 whole-word reading/recall targets, expanded-stage only. Versioned `cf-130` exam bank, previous banks immutable.

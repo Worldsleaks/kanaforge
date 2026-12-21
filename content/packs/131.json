@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "id": "p131",
+  "title": "Content Factory · Revisión editorial 0.13.1",
+  "revisions": [
+    {
+      "id": "want-negative",
+      "lesson": 11,
+      "replaces": "@kf:cf.p100.grammar.want-negative.p",
+      "reason": "Evitar repetir literalmente un ejercicio anterior.",
+      "prompt": "Escribe la forma corta negativa de のみたい (no querer beber).",
+      "hint": "Quita い y añade くない.",
+      "explanation": "たい se comporta como un adjetivo en い y se niega con たくない.",
+      "answers": [
+        "のみたくない"
+      ]
+    },
+    {
+      "id": "not-necessary",
+      "lesson": 12,
+      "replaces": "@kf:cf.p100.grammar.not-necessary.r",
+      "reason": "Evitar repetir literalmente un ejercicio anterior.",
+      "prompt": "¿Cuál significa «No hace falta escribir» (cortés)?",
+      "hint": "La forma negativa en なくても + いい expresa que no hace falta hacer algo.",
+      "explanation": "かかなくてもいいです indica que escribir no es necesario.",
+      "correct": "かかなくてもいいです",
+      "distractors": [
+        "かいてはいけません",
+        "かかなければなりません"
+      ]
+    },
+    {
+      "id": "suit-meaning",
+      "lesson": 2,
+      "replaces": "@kf:cf.p100.word.suit.meaning",
+      "reason": "Mantener el material inicial en hiragana.",
+      "prompt": "¿Qué significa せびろ en el vocabulario de ropa?",
+      "hint": "Recuerda esta ficha de vocabulario.",
+      "explanation": "せびろ — traje masculino de chaqueta.",
+      "correct": "traje masculino de chaqueta",
+      "distractors": [
+        "camisa",
+        "abrigo",
+        "pantalones"
+      ]
+    },
+    {
+      "id": "suit-recall",
+      "lesson": 2,
+      "replaces": "@kf:cf.p100.word.suit.recall",
+      "reason": "Mantener el material inicial en hiragana.",
+      "prompt": "Escribe en hiragana el término estudiado para «traje masculino de chaqueta».",
+      "hint": "Recuerda esta ficha de vocabulario.",
+      "explanation": "せびろ — traje masculino de chaqueta.",
+      "answers": [
+        "せびろ"
+      ]
+    }
+  ]
+}
