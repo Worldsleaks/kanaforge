@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.0 — N5 reinforcement
+
+132 additional original targets: 24 grammar topics with independent recognition/production pairs, 12 readings with two comprehension tasks each and 12 optional listening scripts. All 12 lesson groupings. Fixed release-specific historical retirement and removed a duplicate audio transcript before release; cf-140 preserves historical banks, excludes new optional audio. See docs/N5-COVERAGE.md.
+
 ## 0.13.1 — Editorial hotfix
 
 Four append-only exercise revisions: two duplicate legacy prompts and two beginner-stage feedback examples. The previous IDs and exam banks remain available for saved sessions; new exams (`cf-131`) and personalized practice exclude retired IDs. Use `content.activeCatalogue()` for new rounds, `content.catalogue()` for historical lookup, and `content.revisions()` for the replacement map. Active content totals are unchanged.

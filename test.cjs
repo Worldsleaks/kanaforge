@@ -204,7 +204,7 @@ test('personalized practice prioritizes actual errors, fresh related variants, c
 test('versioned exam bank and branch reconciliation: confirmed prefix, incompatible suffix, recovery',()=>{
  const v1={...k.exam.create([],{seed:123,lesson:12,length:20}),version:1};delete v1.bank;
  const v2=k.exam.create([],{seed:123,lesson:12,length:20});
- assert.equal(v2.bank,'cf-131');assert.deepEqual(k.exam.replay(v1),k.exam.replay({...v2,bank:'g1-060'}));
+ assert.equal(v2.bank,'cf-140');assert.deepEqual(k.exam.replay(v1),k.exam.replay({...v2,bank:'g1-060'}));
  const branch=(outcome,n)=>{let a=[],p='';for(let i=0;i<n;i++){let q=k.exam.replay(v1,a).next; a.push({id:q.id,outcome,step:i,path:p,key:outcome+i});p+=outcome==='correct'?'c':'i';}return a};
  const win=branch('correct',3),lose=branch('incorrect',10);
  let r=k.exam.reconcile(v1,[...win,...lose]);assert.equal(r.state.completed,3);assert.equal(r.path,'ccc');assert.equal(r.discarded,10);
@@ -281,13 +281,13 @@ test('Content Factory rejects duplicates, ambiguous bare readings, unsafe stage 
 
 test('historical exam banks remain byte-for-byte unchanged across releases',()=>{
  const hash=a=>require('node:crypto').createHash('sha256').update(JSON.stringify(a)).digest('hex');
- const expected={'g1-060':'8822b3e300146522b4af80290f13443b325e57066f1cce6589ae9aa807df8064','g1-070':'ebb7e0f89bf71aab81c42f92e5ce71c60e8a50b5f92a5414e166bbb7af73768a','cf-090':'44a540a0bda398237b78fecd228046b46b49f36a1bbfbb541c2147351fed2afa','cf-100':'689cc62fb15e7f8335c53f58485990015ff201981b65ed9125de5a12d589284e','cf-110':'7714dbe36a2664609cd2c2e34f8aad07b3d39180a0a59f71044158f1153f19f9','cf-130':'ab3b3772cb06a9523b01e462b9ffd9023e08888f37ba60b9f1a7a2b88ff16d2d'};
+ const expected={'g1-060':'8822b3e300146522b4af80290f13443b325e57066f1cce6589ae9aa807df8064','g1-070':'ebb7e0f89bf71aab81c42f92e5ce71c60e8a50b5f92a5414e166bbb7af73768a','cf-090':'44a540a0bda398237b78fecd228046b46b49f36a1bbfbb541c2147351fed2afa','cf-100':'689cc62fb15e7f8335c53f58485990015ff201981b65ed9125de5a12d589284e','cf-110':'7714dbe36a2664609cd2c2e34f8aad07b3d39180a0a59f71044158f1153f19f9','cf-130':'ab3b3772cb06a9523b01e462b9ffd9023e08888f37ba60b9f1a7a2b88ff16d2d','cf-131':'554cfc44e0b12232484d93ac2e7a32eb527048dc3be2f8fb84a4ffdedb77cbd6','cf-140':'41de186c57a8261ba0013bb368afca079be9bb524a44d99c999207b2ebc2134d'};
  for(const [bank,digest] of Object.entries(expected))assert.equal(hash(k.exam.catalogue({stage:'expanded',bank})),digest,bank);
 });
 
 
 test('N5 expansion covers all 12 lessons and keeps mastery anchors separate',()=>{
- const c=k.content;const coverage=c.coverage();assert.equal(c.words({stage:'expanded'}).length,544);assert.equal(c.concepts({stage:'expanded'}).length,49);assert.equal(c.passages({stage:'expanded'}).length,25);assert.equal(c.catalogue({stage:'expanded'}).filter(e=>['p090','p100'].some(p=>e.id.startsWith('@kf:cf.'+p+'.'))).length,1235);
+ const c=k.content;const coverage=c.coverage();assert.equal(c.words({stage:'expanded'}).length,544);assert.equal(c.concepts({stage:'expanded'}).length,73);assert.equal(c.passages({stage:'expanded'}).length,37);assert.equal(c.catalogue({stage:'expanded'}).filter(e=>['p090','p100'].some(p=>e.id.startsWith('@kf:cf.'+p+'.'))).length,1235);
  assert.ok(coverage.every(l=>l.words>=35&&l.concepts>=4&&l.passages>=2&&l.recognition&&l.production));
  assert.equal(k.curriculum.lessons().flatMap(l=>l.concepts).length,36);
  assert.equal(k.exam.catalogue({bank:'cf-090',stage:'expanded'}).length,807);
@@ -308,7 +308,7 @@ test('optimized exam selection reproduces historical mixed-outcome question sequ
 
 
 test('optional listening and sound contrasts: explicit transcripts, host manifest, correct mora counts, no exam or automatic audio dependency',()=>{
- const c=k.content,records=c.audio({stage:'expanded'}),sounds=c.sounds({stage:'expanded'});assert.equal(records.length,24);assert.equal(sounds.length,24);assert.equal(c.audioManifest({stage:'expanded'}).length,24);
+ const c=k.content,records=c.audio({stage:'expanded'}),sounds=c.sounds({stage:'expanded'});assert.equal(records.length,36);assert.equal(sounds.length,24);assert.equal(c.audioManifest({stage:'expanded'}).length,36);
  for(const a of records){const [e]=c.catalogue({stage:'expanded',concept:a.id});assert.equal(e.type,'listening');assert.equal(e.audioText,a.japanese);assert.ok(!e.prompt.includes(a.japanese));assert.ok(e.hint.includes(a.japanese));assert.equal(k.exam.item(e.id),null);assert.ok(k.memory.profile([{kind:'answer',id:'audio-check',x:e.id,time:1000,ok:true,rate:'hard'}],{stage:'expanded',now:1000}).items.some(i=>i.id===e.id));}
  for(const s of sounds){const rows=c.catalogue({stage:'expanded',concept:s.id});assert.equal(rows.length,2);assert.equal(rows.find(e=>e.type==='mora').answers[0],String(k.phonetics.analyze(s.reading).moraCount));}
  const a=records[0],e=c.catalogue({concept:a.id})[0];assert.ok(!k.personalized.plan([{kind:'answer',id:'audio',x:e.id,time:1000,ok:false}],{now:1000}).some(p=>p.id===e.id));
@@ -319,12 +319,12 @@ test('kanji in context: 114 unique characters, separate example words, expanded 
  const c=k.content,kanji=c.kanji({stage:'expanded'});assert.equal(kanji.length,114);assert.equal(new Set(kanji.map(k=>k.glyph)).size,114);assert.equal(c.kanji().length,0);
  for(const row of kanji){const [a,b]=row.examples,targets=c.catalogue({stage:'expanded',concept:row.id});assert.ok(a.written.includes(row.glyph)&&b.written.includes(row.glyph));assert.notEqual(a.written,b.written);assert.equal(targets.length,2);assert.ok(targets.every(e=>e.stage==='expanded'&&k.exam.item(e.id)));assert.equal(k.exercises.grade(targets[1],b.reading).correct,true);assert.equal(k.exercises.grade(targets[1],b.written).correct,false);}
  assert.equal(k.exam.catalogue({stage:'expanded',bank:'cf-130'}).length,2291);assert.equal(k.exam.catalogue({stage:'beginner',bank:'cf-130'}).length,k.exam.catalogue({stage:'beginner',bank:'cf-110'}).length);
- assert.equal(c.activeCatalogue({stage:'expanded'}).length,1583);assert.equal(c.activeCatalogue().length,1229);assert.equal(c.catalogue({stage:'expanded'}).length,1587);
+ assert.equal(c.activeCatalogue({stage:'expanded'}).length,1715);assert.equal(c.activeCatalogue().length,1361);assert.equal(c.catalogue({stage:'expanded'}).length,1719);
 });
 
 test('editorial revisions preserve all historical IDs and rule them out of new practice',()=>{
  const c=k.content,active=c.activeCatalogue({stage:'expanded'}),archived=c.revisions(),bank=k.exam.catalogue({stage:'expanded'});
- assert.equal(archived.length,4);assert.equal(bank.length,2291);
+ assert.equal(archived.length,4);assert.equal(bank.length,2411);
  const legacy=[...k.exercises.starter('expanded'),...k.curriculum.catalogue({stage:'expanded'}),...k.advanced.catalogue({stage:'expanded'}).filter(e=>!e.id.startsWith('@kf:cf.'))];
  const legacyPrompts=new Set(legacy.map(e=>e.prompt));assert.ok(active.every(e=>!legacyPrompts.has(e.prompt)));
  const script=/[\p{Script=Han}\p{Script=Katakana}ー]/u;
@@ -336,4 +336,25 @@ test('editorial revisions preserve all historical IDs and rule them out of new p
   assert.ok(k.memory.profile(history,{now:1000}).items.some(e=>e.id===from));
   assert.ok(!k.personalized.plan(history,{now:1000,limit:30}).some(e=>e.id===from));
  }
+});
+
+test('Genki I reinforcement: original scoped targets, valid grading, independent evidence and optional listening',()=>{
+ const c=k.content,source=require('./content/packs/140.json'),rows=c.activeCatalogue({stage:'expanded'}).filter(e=>e.id.startsWith('@kf:cf.p140.'));
+ assert.equal(rows.length,132);assert.equal(rows.filter(e=>e.domain==='grammar').length,96);
+ assert.equal(rows.filter(e=>e.domain==='reading').length,24);assert.equal(rows.filter(e=>e.type==='listening').length,12);
+ const bank=k.exam.catalogue({stage:'expanded',bank:'cf-140'}),ids=new Set(bank.map(e=>e.id));
+ for(const e of rows){assert.equal(e.stage,'beginner',e.id);assert.equal(k.exercises.grade(e,e.answers[0]).correct,true,e.id);assert.equal(ids.has(e.id),e.type!=='listening',e.id);for(const a of e.answers)assert.equal(k.exercises.grade(e,a).correct,true,e.id);}
+ for(let lesson=1;lesson<=12;lesson++){
+  const grammar=c.concepts({lesson,stage:'beginner'}).filter(r=>r.pack==='p140');
+  assert.ok(grammar.length>=1);
+  assert.equal(c.passages({lesson}).filter(r=>r.pack==='p140').length,1);
+  assert.equal(c.audio({lesson}).filter(r=>r.pack==='p140').length,1);
+  for(const g of grammar){const items=rows.filter(e=>e.concept===g.id);assert.equal(items.filter(e=>e.skill==='recognition').length,2);assert.equal(items.filter(e=>e.skill==='production').length,2);}
+  assert.ok(k.exam.catalogue({lesson,stage:'beginner',bank:'cf-140'}).every(e=>e.lesson<=lesson));
+ }
+ for(const r of [...source.passages,...source.audio])for(const q of r.questions){assert.ok(r.japanese.includes(q.evidence));assert.equal(new Set([q.correct,...q.distractors]).size,3);}
+ const scripts=c.audio({stage:'expanded'});assert.equal(new Set(scripts.map(r=>r.japanese)).size,scripts.length);
+ const audio=rows.filter(e=>e.type==='listening');
+ for(const e of audio){assert.ok(!e.prompt.includes(e.audioText));assert.ok(e.hint.includes(e.audioText));assert.equal(k.exam.item(e.id),null);}
+ assert.ok(!k.personalized.plan(audio.map((e,i)=>({kind:'answer',id:'optional-'+i,x:e.id,time:1000,ok:false,rate:'again'})),{now:1000,lesson:12,limit:30}).some(e=>audio.some(a=>a.id===e.id)));
 });

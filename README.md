@@ -1,6 +1,10 @@
 # KanaForge · かな
 
 
+## 0.14.0 — N5 reinforcement
+
+24 additional grammar subtopics, 12 original readings and 12 optional listening scripts, grouped alongside all 12 lessons of GENKI I. 132 new kana-stage targets (120 written plus 12 optional listening), bringing active factory exercises to 1,715 (1,361 beginner-stage). The catalogue has 544 vocabulary records, 73 supplementary grammar subtopics, 37 readings, 24 conversations, 36 optional audio scripts, 24 sound contrast pairs and 114 kanji. New exam bank `cf-140` preserves prior banks and excludes new optional audio. Historical retirement is scoped to the release that introduced it. See [the editorial coverage and limitations](docs/N5-COVERAGE.md). No official affiliation or complete JLPT-equivalence claim.
+
 ## 0.13.1 — Editorial hotfix
 
 Four append-only exercise revisions: two duplicate legacy prompts and two beginner-stage feedback examples. The previous IDs and exam banks remain available for saved sessions; new exams (`cf-131`) and personalized practice exclude retired IDs. Use `content.activeCatalogue()` for new rounds, `content.catalogue()` for historical lookup, and `content.revisions()` for the replacement map. Active content totals are unchanged.
@@ -9,7 +13,7 @@ Four append-only exercise revisions: two duplicate legacy prompts and two beginn
 
 114 frequent beginner kanji, each with two real vocabulary examples and their explicit kana readings. The 228 new targets teach whole-word reading (recognition and constrained production), exclusively in the expanded stage. `content.kanji({lesson,stage})` exposes glyphs and examples; new mixed exam bank `cf-130` incorporates these targets, but all previous banks and answer keys are preserved. This is a practical starter selection, not an official JLPT character inventory, stroke-order dataset or handwriting recognizer.
 
-### Current content summary
+### Content summary at 0.13.0
 
 Across the five original factory packs: 544 vocabulary records, 49 additional grammar subtopics, 25 readings, 24 conversations, 24 optional audio scripts, 24 sound contrast pairs and 114 kanji. Total: 1,583 new factory exercises; the entire engine now contains 2,387 expanded / 2,017 initial-stage exercises including historic targets (kana catalogue separate). Historical 36 anchor concepts remain the mastery criteria.
 

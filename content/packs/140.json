@@ -1,0 +1,1765 @@
+{
+  "schema": 1,
+  "id": "p140",
+  "title": "N5 · Refuerzo de uso cotidiano",
+  "concepts": [
+    {
+      "id": "phone-numbers",
+      "lesson": 1,
+      "title": "Números de teléfono",
+      "explanation": "En un número de teléfono se leen las cifras por separado. の puede separar grupos. Para el cero existen varias lecturas; aquí no se evalúa el cero.",
+      "prerequisites": [
+        "g1.l01.questions"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "¿Qué cifra representa なな al dictar un teléfono?",
+          "correct": "7",
+          "distractors": [
+            "4",
+            "9"
+          ],
+          "hint": "Es una lectura de siete."
+        },
+        {
+          "id": "r2",
+          "prompt": "En un teléfono, ¿qué grupo de cifras representa に ご はち?",
+          "correct": "258",
+          "distractors": [
+            "285",
+            "528"
+          ],
+          "hint": "Lee las cifras de izquierda a derecha."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Escribe la lectura de la cifra 6 en hiragana.",
+          "answers": [
+            "ろく"
+          ],
+          "hint": "Una sola cifra."
+        },
+        {
+          "id": "p2",
+          "prompt": "Escribe las lecturas consecutivas de 3 y 8, sin の.",
+          "answers": [
+            "さんはち"
+          ],
+          "hint": "Tres, después ocho."
+        }
+      ]
+    },
+    {
+      "id": "age-question",
+      "lesson": 1,
+      "title": "Preguntar la edad",
+      "explanation": "なんさい pregunta cuántos años tiene alguien. はっさい y じゅっさい son lecturas con consonante doble; じっさい también es válida para diez años.",
+      "prerequisites": [
+        "g1.l01.questions"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "¿Qué pregunta なんさいですか?",
+          "correct": "¿Cuántos años tienes?",
+          "distractors": [
+            "¿De qué país eres?",
+            "¿Qué hora es?"
+          ],
+          "hint": "さい cuenta años de edad."
+        },
+        {
+          "id": "r2",
+          "prompt": "¿Cuál es la lectura habitual de 8 años?",
+          "correct": "はっさい",
+          "distractors": [
+            "はちさい",
+            "はつさい"
+          ],
+          "hint": "Se produce una pausa breve antes de さ."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Escribe solamente «5 años» como edad, en hiragana.",
+          "answers": [
+            "ごさい"
+          ],
+          "hint": "Número + さい."
+        },
+        {
+          "id": "p2",
+          "prompt": "Escribe «10 años» como edad, en hiragana.",
+          "answers": [
+            "じゅっさい",
+            "じっさい"
+          ],
+          "hint": "Se admite cualquiera de las dos lecturas habituales."
+        }
+      ]
+    },
+    {
+      "id": "whose",
+      "lesson": 2,
+      "title": "Preguntar de quién es",
+      "explanation": "だれの + sustantivo pregunta por el poseedor. だれのですか puede usarse cuando el objeto ya está claro.",
+      "prerequisites": [
+        "g1.l02.demonstratives"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "¿Qué averigua これは だれの かぎですか?",
+          "correct": "El dueño de la llave",
+          "distractors": [
+            "El precio de la llave",
+            "El lugar de la llave"
+          ],
+          "hint": "だれ se refiere a una persona."
+        },
+        {
+          "id": "r2",
+          "prompt": "Elige el interrogativo de posesión: それは ___ ですか (¿de quién es?).",
+          "correct": "だれの",
+          "distractors": [
+            "どれ",
+            "どこの"
+          ],
+          "hint": "Añade の a «quién»."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Completa con solo el interrogativo: ___ かさですか (¿de quién es el paraguas?).",
+          "answers": [
+            "だれの"
+          ],
+          "hint": "Quién + posesión."
+        },
+        {
+          "id": "p2",
+          "prompt": "Escribe solo la expresión «de mí / mío», usando わたし y la partícula de posesión.",
+          "answers": [
+            "わたしの"
+          ],
+          "hint": "Usa の al final."
+        }
+      ]
+    },
+    {
+      "id": "sentence-particles",
+      "lesson": 2,
+      "title": "Partículas finales ね y よ",
+      "explanation": "ね busca acuerdo o terreno compartido; よ presenta información al interlocutor o la enfatiza. La entonación y el contexto importan.",
+      "prerequisites": [
+        "g1.l02.demonstratives"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "Al comentar el buen tiempo con alguien que también lo está disfrutando, ¿qué partícula final busca su acuerdo?",
+          "correct": "ね",
+          "distractors": [
+            "よ",
+            "を"
+          ],
+          "hint": "Como «¿verdad?»."
+        },
+        {
+          "id": "r2",
+          "prompt": "Quieres informar a alguien de un dato nuevo con énfasis. ¿Qué partícula final es la opción prototípica?",
+          "correct": "よ",
+          "distractors": [
+            "の",
+            "を"
+          ],
+          "hint": "No es una partícula de objeto."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Añade solo la partícula que busca confirmación amistosa: いい てんきです __。",
+          "answers": [
+            "ね"
+          ],
+          "hint": "«Hace buen tiempo, ¿verdad?»."
+        },
+        {
+          "id": "p2",
+          "prompt": "Completa solo la partícula prototípica de aviso enfático: いりぐちは ここです __。",
+          "answers": [
+            "よ"
+          ],
+          "hint": "Señala información al interlocutor."
+        }
+      ]
+    },
+    {
+      "id": "invitation",
+      "lesson": 3,
+      "title": "Invitar con ませんか",
+      "explanation": "La forma cortés negativa interrogativa ませんか puede funcionar como invitación; no presupone que la otra persona no haga la acción.",
+      "prerequisites": [
+        "g1.l03.polite-verbs"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "¿Qué intención puede tener いっしょに ひるごはんを たべませんか?",
+          "correct": "Invitar a comer juntos",
+          "distractors": [
+            "Prohibir comer",
+            "Contar lo que se comió ayer"
+          ],
+          "hint": "La pregunta negativa cortés propone una actividad."
+        },
+        {
+          "id": "r2",
+          "prompt": "Escoge la forma de invitación de のみます.",
+          "correct": "のみませんか",
+          "distractors": [
+            "のみましたか",
+            "のまないで"
+          ],
+          "hint": "Cambia ます por ませんか."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Transforma いきます en una invitación cortés con ませんか.",
+          "answers": [
+            "いきませんか"
+          ],
+          "hint": "Conserva la base いき."
+        },
+        {
+          "id": "p2",
+          "prompt": "Transforma みます en una invitación cortés con ませんか.",
+          "answers": [
+            "みませんか"
+          ],
+          "hint": "Conserva み."
+        }
+      ]
+    },
+    {
+      "id": "time-ni",
+      "lesson": 3,
+      "title": "Tiempo concreto y に",
+      "explanation": "に suele marcar un momento concreto como una hora. Expresiones relativas como あした y きょう normalmente no lo necesitan.",
+      "prerequisites": [
+        "g1.l03.time-destination"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "¿Qué partícula marca la hora en くじ ___ おきます?",
+          "correct": "に",
+          "distractors": [
+            "を",
+            "で"
+          ],
+          "hint": "Una hora concreta."
+        },
+        {
+          "id": "r2",
+          "prompt": "¿Cuál es la formulación neutra habitual de «mañana estudio»?",
+          "correct": "あした べんきょうします",
+          "distractors": [
+            "あしたを べんきょうします",
+            "あしたで べんきょうします"
+          ],
+          "hint": "あした funciona como expresión temporal."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Completa solo la partícula de hora: ろくじ ___ ねます。",
+          "answers": [
+            "に"
+          ],
+          "hint": "Momento preciso."
+        },
+        {
+          "id": "p2",
+          "prompt": "Escribe solo la expresión temporal «hoy» sin partícula: ___ はたらきます。",
+          "answers": [
+            "きょう"
+          ],
+          "hint": "No añadas に."
+        }
+      ]
+    },
+    {
+      "id": "noun-list",
+      "lesson": 4,
+      "title": "Enumerar con と",
+      "explanation": "と entre sustantivos une elementos de una enumeración explícita: ほんと かぎ. No confundir con el marcador de lugar で.",
+      "prerequisites": [
+        "g1.l04.existence"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "En つくえの うえに ほんと かぎが あります, ¿qué hay?",
+          "correct": "Un libro y una llave",
+          "distractors": [
+            "Solo una llave",
+            "Una llave dentro del libro"
+          ],
+          "hint": "と une los dos objetos."
+        },
+        {
+          "id": "r2",
+          "prompt": "¿Qué partícula une los dos nombres en «un gato y un perro»?",
+          "correct": "と",
+          "distractors": [
+            "で",
+            "に"
+          ],
+          "hint": "Enumeración de sustantivos."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Completa la partícula coordinante: りんご ___ みかん。",
+          "answers": [
+            "と"
+          ],
+          "hint": "Une los dos nombres."
+        },
+        {
+          "id": "p2",
+          "prompt": "Escribe «agua y té», usando みず y おちゃ unidos por と.",
+          "answers": [
+            "みずとおちゃ"
+          ],
+          "hint": "Respeta el orden pedido."
+        }
+      ]
+    },
+    {
+      "id": "quantity-existence",
+      "lesson": 4,
+      "title": "Cantidad con たくさん",
+      "explanation": "たくさん puede modificar una acción o indicar gran cantidad: ほんが たくさん あります. すこし indica una cantidad pequeña.",
+      "prerequisites": [
+        "g1.l04.existence"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "¿Qué indica いぬが たくさん います?",
+          "correct": "Hay muchos perros",
+          "distractors": [
+            "No hay perros",
+            "Hay exactamente dos perros"
+          ],
+          "hint": "たくさん expresa una gran cantidad."
+        },
+        {
+          "id": "r2",
+          "prompt": "¿Qué significa すこし en relación con la cantidad?",
+          "correct": "Un poco",
+          "distractors": [
+            "Todos",
+            "Siempre"
+          ],
+          "hint": "Es una cantidad pequeña."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Escribe solo la palabra japonesa «mucho / muchos» (adverbio de cantidad): ___ あります。",
+          "answers": [
+            "たくさん"
+          ],
+          "hint": "Cantidad grande."
+        },
+        {
+          "id": "p2",
+          "prompt": "Completa con la expresión «un poco»: みずが ___ あります。",
+          "answers": [
+            "すこし"
+          ],
+          "hint": "Cantidad pequeña."
+        }
+      ]
+    },
+    {
+      "id": "i-past-negative",
+      "lesson": 5,
+      "title": "Adjetivo en い: pasado negativo",
+      "explanation": "En un adjetivo en い, se elimina la い final y se añade くなかった; para una forma cortés, se puede añadir です. いい es irregular: よくなかった.",
+      "prerequisites": [
+        "g1.l05.i-adjectives"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "Elige el pasado negativo cortés de あつい.",
+          "correct": "あつくなかったです",
+          "distractors": [
+            "あつくないです",
+            "あつかったです"
+          ],
+          "hint": "Pasado y negación."
+        },
+        {
+          "id": "r2",
+          "prompt": "¿Cuál significa que algo no estuvo bien?",
+          "correct": "よくなかったです",
+          "distractors": [
+            "よかったです",
+            "いいくなかったです"
+          ],
+          "hint": "La base irregular de いい es よ."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Transforma さむい al pasado negativo con くなかったです.",
+          "answers": [
+            "さむくなかったです"
+          ],
+          "hint": "Quita la い final."
+        },
+        {
+          "id": "p2",
+          "prompt": "Transforma おいしい al pasado negativo con くなかったです.",
+          "answers": [
+            "おいしくなかったです"
+          ],
+          "hint": "Conserva おいし."
+        }
+      ]
+    },
+    {
+      "id": "na-past",
+      "lesson": 5,
+      "title": "Adjetivo en な: pasado",
+      "explanation": "En una oración cortés, しずかです pasa a しずかでした. El negativo pasado puede ser しずかじゃなかったです o しずかではありませんでした.",
+      "prerequisites": [
+        "g1.l05.na-adjectives"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "Elige el pasado afirmativo cortés de ひまです.",
+          "correct": "ひまでした",
+          "distractors": [
+            "ひまかったです",
+            "ひまじゃないです"
+          ],
+          "hint": "Un adjetivo en な sigue el patrón nominal."
+        },
+        {
+          "id": "r2",
+          "prompt": "¿Qué significa きれいじゃなかったです?",
+          "correct": "No estaba limpio o bonito",
+          "distractors": [
+            "Estaba limpio o bonito",
+            "No está limpio o bonito ahora"
+          ],
+          "hint": "じゃなかった es pasado negativo."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Escribe el pasado afirmativo cortés de げんきです.",
+          "answers": [
+            "げんきでした"
+          ],
+          "hint": "Cambia です por でした."
+        },
+        {
+          "id": "p2",
+          "prompt": "Escribe el pasado negativo cortés de べんりです usando じゃなかったです.",
+          "answers": [
+            "べんりじゃなかったです"
+          ],
+          "hint": "Mantén べんり sin cambios."
+        }
+      ]
+    },
+    {
+      "id": "general-counters",
+      "lesson": 5,
+      "title": "Contador general つ",
+      "explanation": "Para muchos objetos sin contador específico se usa la serie ひとつ, ふたつ, みっつ, よっつ, いつつ, むっつ, ななつ, やっつ, ここのつ, とお.",
+      "prerequisites": [
+        "g1.l01.questions",
+        "g1.l05.i-adjectives"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "¿Cuántos objetos indica みっつ?",
+          "correct": "3",
+          "distractors": [
+            "4",
+            "5"
+          ],
+          "hint": "Tercer elemento de la serie."
+        },
+        {
+          "id": "r2",
+          "prompt": "¿Qué forma del contador general indica 8?",
+          "correct": "やっつ",
+          "distractors": [
+            "ななつ",
+            "よっつ"
+          ],
+          "hint": "No es はち + つ."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Escribe «dos objetos» con el contador general つ.",
+          "answers": [
+            "ふたつ"
+          ],
+          "hint": "Forma nativa."
+        },
+        {
+          "id": "p2",
+          "prompt": "Escribe «cinco objetos» con el contador general つ.",
+          "answers": [
+            "いつつ"
+          ],
+          "hint": "Forma nativa."
+        }
+      ]
+    },
+    {
+      "id": "offer-help",
+      "lesson": 6,
+      "title": "Ofrecer ayuda con ましょうか",
+      "explanation": "La forma ましょうか permite ofrecerse a hacer algo o consultar una propuesta conjunta. El contexto determina quién realizará la acción.",
+      "prerequisites": [
+        "g1.l06.te-form"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "Ante alguien con las manos ocupadas, ¿qué ofrece まどを あけましょうか?",
+          "correct": "Abrir la ventana",
+          "distractors": [
+            "Pedir permiso para cerrarla",
+            "Preguntar si se abrió ayer"
+          ],
+          "hint": "Una oferta de ayuda."
+        },
+        {
+          "id": "r2",
+          "prompt": "Elige la forma de propuesta interrogativa de もちます.",
+          "correct": "もちましょうか",
+          "distractors": [
+            "もちませんでした",
+            "もっています"
+          ],
+          "hint": "Sustituye ます por ましょうか."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Transforma てつだいます en una oferta con ましょうか.",
+          "answers": [
+            "てつだいましょうか"
+          ],
+          "hint": "Conserva la base てつだい."
+        },
+        {
+          "id": "p2",
+          "prompt": "Transforma しめます en una oferta con ましょうか.",
+          "answers": [
+            "しめましょうか"
+          ],
+          "hint": "Conserva しめ."
+        }
+      ]
+    },
+    {
+      "id": "body-description",
+      "lesson": 7,
+      "title": "Descripción con は…が",
+      "explanation": "は introduce el tema; が marca el elemento descrito dentro de ese tema, como en いもうとは かみが ながいです.",
+      "prerequisites": [
+        "g1.l07.adjective-link"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "En あには せが たかいです, ¿qué característica se describe?",
+          "correct": "Es alto",
+          "distractors": [
+            "Tiene el pelo largo",
+            "Tiene los ojos grandes"
+          ],
+          "hint": "せが たかい describe la estatura."
+        },
+        {
+          "id": "r2",
+          "prompt": "Elige la partícula que marca lo descrito: ねこは め___ おおきいです。",
+          "correct": "が",
+          "distractors": [
+            "を",
+            "で"
+          ],
+          "hint": "Los ojos son lo que es grande."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Completa solo el marcador de tema: あね ___ せが たかいです。",
+          "answers": [
+            "は"
+          ],
+          "hint": "Tema de la descripción."
+        },
+        {
+          "id": "p2",
+          "prompt": "Completa solo la partícula: ははは かみ ___ みじかいです。",
+          "answers": [
+            "が"
+          ],
+          "hint": "El pelo es lo que es corto."
+        }
+      ]
+    },
+    {
+      "id": "people-counter",
+      "lesson": 7,
+      "title": "Contar personas",
+      "explanation": "ひとり y ふたり son irregulares. A partir de tres se usa にん, con よにん para cuatro personas. なんにん pregunta cuántas personas.",
+      "prerequisites": [
+        "g1.l07.progressive"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "¿Cuántas personas indica ふたり?",
+          "correct": "2",
+          "distractors": [
+            "1",
+            "4"
+          ],
+          "hint": "Forma irregular."
+        },
+        {
+          "id": "r2",
+          "prompt": "¿Qué lectura corresponde a cuatro personas?",
+          "correct": "よにん",
+          "distractors": [
+            "よんにん",
+            "しにん"
+          ],
+          "hint": "Se usa よ."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Escribe «una persona» en hiragana.",
+          "answers": [
+            "ひとり"
+          ],
+          "hint": "Forma irregular."
+        },
+        {
+          "id": "p2",
+          "prompt": "Escribe «tres personas» en hiragana.",
+          "answers": [
+            "さんにん"
+          ],
+          "hint": "Número + にん."
+        }
+      ]
+    },
+    {
+      "id": "plain-question",
+      "lesson": 8,
+      "title": "Preguntas informales",
+      "explanation": "En una conversación cercana, una pregunta informal puede hacerse con forma corta y entonación ascendente, sin か ni です. No es equivalente en cortesía a ますか.",
+      "prerequisites": [
+        "g1.l08.dictionary"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "Entre amistades, ¿qué pregunta あした くる?",
+          "correct": "¿Vienes mañana?",
+          "distractors": [
+            "¿Viniste ayer?",
+            "¿No vendrás nunca?"
+          ],
+          "hint": "くる es forma corta no pasada."
+        },
+        {
+          "id": "r2",
+          "prompt": "¿Cuál es una pregunta informal afirmativa sobre comer?",
+          "correct": "たべる？",
+          "distractors": [
+            "たべましたか",
+            "たべませんでしたか"
+          ],
+          "hint": "Forma corta con entonación ascendente."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Transforma のみますか en pregunta informal afirmativa, escribiendo solo la forma verbal sin puntuación.",
+          "answers": [
+            "のむ"
+          ],
+          "hint": "Forma de diccionario."
+        },
+        {
+          "id": "p2",
+          "prompt": "Transforma ききますか en pregunta informal afirmativa, escribiendo solo el verbo sin puntuación.",
+          "answers": [
+            "きく"
+          ],
+          "hint": "Forma de diccionario."
+        }
+      ]
+    },
+    {
+      "id": "indefinite-nani",
+      "lesson": 8,
+      "title": "Algo y nada",
+      "explanation": "なにか expresa algo; なにも con verbo negativo expresa nada. En estos usos se puede omitir を.",
+      "prerequisites": [
+        "g1.l08.short-negative"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "En なにも たべません, ¿qué se niega?",
+          "correct": "Comer cualquier cosa",
+          "distractors": [
+            "Comer solo pescado",
+            "Comer mañana"
+          ],
+          "hint": "なにも + negativo: nada."
+        },
+        {
+          "id": "r2",
+          "prompt": "¿Qué significa なにか のみますか?",
+          "correct": "¿Bebes algo?",
+          "distractors": [
+            "¿Dónde bebes?",
+            "¿No bebes nada?"
+          ],
+          "hint": "なにか es algo."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Completa solo «algo»: ___ たべます。",
+          "answers": [
+            "なにか"
+          ],
+          "hint": "Interrogativo + か."
+        },
+        {
+          "id": "p2",
+          "prompt": "Completa solo «nada»: ___ かいません。",
+          "answers": [
+            "なにも"
+          ],
+          "hint": "Interrogativo + も y negación."
+        }
+      ]
+    },
+    {
+      "id": "nominalized-activity",
+      "lesson": 8,
+      "title": "Actividades que gustan",
+      "explanation": "La forma de diccionario + の convierte una acción en un elemento nominal. Con すきです, se usa normalmente が: およぐのが すきです.",
+      "prerequisites": [
+        "g1.l08.dictionary"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "¿Qué expresa うたうのが すきです?",
+          "correct": "Me gusta cantar",
+          "distractors": [
+            "Me gusta la canción de ayer",
+            "Canté ayer"
+          ],
+          "hint": "うたう es la acción de cantar."
+        },
+        {
+          "id": "r2",
+          "prompt": "¿Qué partícula marca la actividad con すきです en el patrón enseñado?",
+          "correct": "が",
+          "distractors": [
+            "を",
+            "で"
+          ],
+          "hint": "La actividad se nominaliza con の."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Completa solo el nominalizador: はしる ___ が すきです。",
+          "answers": [
+            "の"
+          ],
+          "hint": "Convierte el verbo en actividad."
+        },
+        {
+          "id": "p2",
+          "prompt": "Completa la expresión de dos partículas: りょうりする ___ すきです。",
+          "answers": [
+            "のが"
+          ],
+          "hint": "Nominalización y marcador de lo que gusta."
+        }
+      ]
+    },
+    {
+      "id": "already-not-yet",
+      "lesson": 9,
+      "title": "Ya y todavía no",
+      "explanation": "もう con pasado afirmativo expresa que algo ya ocurrió. まだ + forma negativa expresa que aún no ha ocurrido; まだ con afirmativo también puede significar «todavía».",
+      "prerequisites": [
+        "g1.l09.not-yet"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "¿Qué expresa まだ たべていません?",
+          "correct": "Todavía no he comido",
+          "distractors": [
+            "Ya he comido",
+            "Sigo comiendo"
+          ],
+          "hint": "Negativo con まだ."
+        },
+        {
+          "id": "r2",
+          "prompt": "¿Qué indica もう かえりました?",
+          "correct": "Ya regresó",
+          "distractors": [
+            "Todavía no regresó",
+            "Regresará mañana"
+          ],
+          "hint": "もう + pasado afirmativo."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Completa solo «ya»: ___ しゅくだいを しました。",
+          "answers": [
+            "もう"
+          ],
+          "hint": "Acción completada."
+        },
+        {
+          "id": "p2",
+          "prompt": "Completa solo «todavía no» (el adverbio): ___ よんでいません。",
+          "answers": [
+            "まだ"
+          ],
+          "hint": "La negación está en el verbo."
+        }
+      ]
+    },
+    {
+      "id": "clause-noun",
+      "lesson": 9,
+      "title": "Modificar sustantivos con verbos",
+      "explanation": "Una oración en forma corta puede modificar un sustantivo directamente: きのう かった ほん. No se inserta の entre el verbo y el sustantivo.",
+      "prerequisites": [
+        "g1.l09.modification"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "¿Qué significa きのう つくった りょうり?",
+          "correct": "La comida que preparé ayer",
+          "distractors": [
+            "La comida que prepararé mañana",
+            "El lugar donde comí ayer"
+          ],
+          "hint": "つくった es pasado corto."
+        },
+        {
+          "id": "r2",
+          "prompt": "Elige el grupo nominal «una carta que leí».",
+          "correct": "よんだ てがみ",
+          "distractors": [
+            "よみます てがみ",
+            "よんだの てがみ"
+          ],
+          "hint": "El verbo corto precede al nombre."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Completa la forma corta pasada de かいます: ___ ふく (ropa que compré).",
+          "answers": [
+            "かった"
+          ],
+          "hint": "Forma corta pasada de かう."
+        },
+        {
+          "id": "p2",
+          "prompt": "Completa la forma corta pasada de みます: ___ えいが (película que vi).",
+          "answers": [
+            "みた"
+          ],
+          "hint": "Forma corta pasada de みる."
+        }
+      ]
+    },
+    {
+      "id": "substitute-no",
+      "lesson": 10,
+      "title": "Sustituir el sustantivo con の",
+      "explanation": "Cuando el sustantivo se sobreentiende, un adjetivo puede ir delante de の: あかいの (el rojo), しずかなの (el tranquilo).",
+      "prerequisites": [
+        "g1.l10.comparison"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "Si hablamos de bolsos, ¿qué designa くろいの?",
+          "correct": "El negro",
+          "distractors": [
+            "La persona negra",
+            "La acción de pintar"
+          ],
+          "hint": "の sustituye el sustantivo conocido."
+        },
+        {
+          "id": "r2",
+          "prompt": "Elige «el tranquilo», refiriéndose a un lugar ya mencionado.",
+          "correct": "しずかなの",
+          "distractors": [
+            "しずかいの",
+            "しずかの"
+          ],
+          "hint": "Con adjetivo en な se mantiene な."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Escribe «el pequeño» con ちいさい y の.",
+          "answers": [
+            "ちいさいの"
+          ],
+          "hint": "Conserva la い."
+        },
+        {
+          "id": "p2",
+          "prompt": "Escribe «el cómodo» con べんり y el sustituto の.",
+          "answers": [
+            "べんりなの"
+          ],
+          "hint": "Añade な antes de の."
+        }
+      ]
+    },
+    {
+      "id": "somewhere-nowhere",
+      "lesson": 10,
+      "title": "Algún lugar y ningún lugar",
+      "explanation": "どこか expresa algún lugar. どこにも con verbo negativo expresa a ningún lugar; どこへも también es posible con verbos de movimiento.",
+      "prerequisites": [
+        "g1.l10.intention"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "¿Qué comunica どこにも いきませんでした?",
+          "correct": "No fui a ningún lugar",
+          "distractors": [
+            "Fui a algún lugar",
+            "Fui a todas partes"
+          ],
+          "hint": "も junto con la negación."
+        },
+        {
+          "id": "r2",
+          "prompt": "¿Qué significa どこかへ いきます?",
+          "correct": "Voy a algún lugar",
+          "distractors": [
+            "No voy a ninguna parte",
+            "Sé dónde ir"
+          ],
+          "hint": "か indica un lugar no especificado."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Completa solo «algún lugar», sin partícula de destino: ___ へ いきます。",
+          "answers": [
+            "どこか"
+          ],
+          "hint": "Interrogativo + か."
+        },
+        {
+          "id": "p2",
+          "prompt": "Completa «a ningún lugar» con に y も: ___ いきません。",
+          "answers": [
+            "どこにも"
+          ],
+          "hint": "Añade にも."
+        }
+      ]
+    },
+    {
+      "id": "nonexhaustive-list",
+      "lesson": 11,
+      "title": "Enumeración abierta con や",
+      "explanation": "や presenta ejemplos de una lista no exhaustiva, a diferencia de una enumeración explícita con と. Puede acompañarse de など.",
+      "prerequisites": [
+        "g1.l11.examples"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "¿Qué indica ほんや ざっしを かいます?",
+          "correct": "Compro libros, revistas y cosas similares",
+          "distractors": [
+            "Compro únicamente revistas",
+            "No compro libros"
+          ],
+          "hint": "や presenta ejemplos."
+        },
+        {
+          "id": "r2",
+          "prompt": "¿Qué partícula es prototípica para una lista abierta de sustantivos?",
+          "correct": "や",
+          "distractors": [
+            "を",
+            "に"
+          ],
+          "hint": "No cierra la lista."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Completa la partícula de lista abierta: りんご ___ なし。",
+          "answers": [
+            "や"
+          ],
+          "hint": "Enumera ejemplos."
+        },
+        {
+          "id": "p2",
+          "prompt": "Escribe «té, agua y cosas similares» usando おちゃ, みず, や y など en ese orden.",
+          "answers": [
+            "おちゃやみずなど"
+          ],
+          "hint": "Termina con など."
+        }
+      ]
+    },
+    {
+      "id": "reason-node",
+      "lesson": 12,
+      "title": "Explicar causa con ので",
+      "explanation": "ので presenta una causa. Con verbo o adjetivo en い se añade a la forma corta; con nombre o adjetivo en な afirmativo no pasado se usa なので.",
+      "prerequisites": [
+        "g1.l12.explanation"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "¿Qué expresa あめが ふるので、いきません?",
+          "correct": "No voy porque lloverá",
+          "distractors": [
+            "No voy aunque llueva",
+            "Voy porque llovió"
+          ],
+          "hint": "ので presenta la causa."
+        },
+        {
+          "id": "r2",
+          "prompt": "Elige la forma causal de ひまだ con ので.",
+          "correct": "ひまなので",
+          "distractors": [
+            "ひまだので",
+            "ひまいので"
+          ],
+          "hint": "Adjetivo en な: なので."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Completa el conector causal de いそがしい usando ので, con el adjetivo incluido.",
+          "answers": [
+            "いそがしいので"
+          ],
+          "hint": "Forma corta + ので."
+        },
+        {
+          "id": "p2",
+          "prompt": "Escribe la forma causal de やすみだ usando ので.",
+          "answers": [
+            "やすみなので"
+          ],
+          "hint": "Nombre + なので."
+        }
+      ]
+    },
+    {
+      "id": "obligation-conditional",
+      "lesson": 12,
+      "title": "Obligación con なければ",
+      "explanation": "La forma negativa condicional なければ + いけません expresa obligación: literalmente, si no se hace, no está bien.",
+      "prerequisites": [
+        "g1.l12.obligation"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "¿Qué dice くすりを のまなければ いけません?",
+          "correct": "Tengo que tomar la medicina",
+          "distractors": [
+            "No debo tomarla",
+            "No hace falta tomarla"
+          ],
+          "hint": "Expresa obligación."
+        },
+        {
+          "id": "r2",
+          "prompt": "Elige la base de obligación de かえります.",
+          "correct": "かえらなければ",
+          "distractors": [
+            "かえりなければ",
+            "かえっても"
+          ],
+          "hint": "Forma negativa de かえる, cambia ない por なければ."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Transforma ねます en obligación cortés usando なければいけません.",
+          "answers": [
+            "ねなければいけません"
+          ],
+          "hint": "Base ね + なければ."
+        },
+        {
+          "id": "p2",
+          "prompt": "Transforma します en obligación cortés usando なければいけません.",
+          "answers": [
+            "しなければいけません"
+          ],
+          "hint": "Forma irregular しない."
+        }
+      ]
+    }
+  ],
+  "passages": [
+    {
+      "id": "new-neighbor",
+      "lesson": 1,
+      "title": "Una nueva vecina",
+      "japanese": "はじめまして。みなです。にほんじんです。にじゅうさんさいです。",
+      "translation": "Mucho gusto. Soy Mina. Soy japonesa. Tengo 23 años.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿De qué país es Mina?",
+          "correct": "Japón",
+          "distractors": [
+            "España",
+            "Corea"
+          ],
+          "evidence": "にほんじんです。"
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Qué edad tiene Mina?",
+          "correct": "23 años",
+          "distractors": [
+            "20 años",
+            "32 años"
+          ],
+          "evidence": "にじゅうさんさいです。"
+        }
+      ]
+    },
+    {
+      "id": "lost-umbrella",
+      "lesson": 2,
+      "title": "Un paraguas",
+      "japanese": "これは わたしの かさじゃないです。あれは なおさんの かさです。わたしの かさは そこです。",
+      "translation": "Este no es mi paraguas. Aquel es el paraguas de Nao. Mi paraguas está ahí.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿De quién es aquel paraguas?",
+          "correct": "De Nao",
+          "distractors": [
+            "Del hablante",
+            "No se sabe"
+          ],
+          "evidence": "あれは なおさんの かさです。"
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Dónde está el paraguas del hablante?",
+          "correct": "Ahí, cerca del interlocutor",
+          "distractors": [
+            "Aquí, junto al hablante",
+            "Allí, lejos de ambos"
+          ],
+          "evidence": "わたしの かさは そこです。"
+        }
+      ]
+    },
+    {
+      "id": "weekday-morning",
+      "lesson": 3,
+      "title": "Antes del trabajo",
+      "japanese": "まいあさ ろくじに おきます。うちで あさごはんを たべます。しちじはんに しごとに いきます。",
+      "translation": "Cada mañana me levanto a las seis. Desayuno en casa. Voy al trabajo a las siete y media.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿A qué hora se levanta?",
+          "correct": "A las seis",
+          "distractors": [
+            "A las siete",
+            "A las seis y media"
+          ],
+          "evidence": "ろくじに おきます。"
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Dónde desayuna?",
+          "correct": "En casa",
+          "distractors": [
+            "En el trabajo",
+            "En una cafetería"
+          ],
+          "evidence": "うちで あさごはんを たべます。"
+        }
+      ]
+    },
+    {
+      "id": "desk-notice",
+      "lesson": 4,
+      "title": "Sobre el escritorio",
+      "japanese": "へやに つくえが あります。つくえの うえに かぎと ほんが あります。かばんは つくえの したに あります。",
+      "translation": "En la habitación hay un escritorio. Encima hay una llave y un libro. El bolso está debajo.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué hay encima del escritorio?",
+          "correct": "Una llave y un libro",
+          "distractors": [
+            "Una bolsa y un libro",
+            "Un paraguas y una llave"
+          ],
+          "evidence": "つくえの うえに かぎと ほんが あります。"
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Dónde está el bolso?",
+          "correct": "Debajo del escritorio",
+          "distractors": [
+            "Encima del escritorio",
+            "Al lado del escritorio"
+          ],
+          "evidence": "かばんは つくえの したに あります。"
+        }
+      ]
+    },
+    {
+      "id": "quiet-inn",
+      "lesson": 5,
+      "title": "Una estancia",
+      "japanese": "きのうの やどは しずかでした。へやは ひろかったです。でも、おふろは あつくなかったです。",
+      "translation": "El alojamiento de ayer era tranquilo. La habitación era amplia. Pero el baño no estaba caliente.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Cómo era el alojamiento?",
+          "correct": "Tranquilo",
+          "distractors": [
+            "Ruidoso",
+            "Caro"
+          ],
+          "evidence": "やどは しずかでした。"
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Qué comenta del baño?",
+          "correct": "No estaba caliente",
+          "distractors": [
+            "Estaba demasiado caliente",
+            "Era grande"
+          ],
+          "evidence": "おふろは あつくなかったです。"
+        }
+      ]
+    },
+    {
+      "id": "shared-kitchen",
+      "lesson": 6,
+      "title": "Cocina compartida",
+      "japanese": "ここで おちゃを のんでもいいです。たばこを すってはいけません。てを あらってください。",
+      "translation": "Se puede beber té aquí. No se puede fumar. Lávese las manos, por favor.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué está permitido?",
+          "correct": "Beber té",
+          "distractors": [
+            "Fumar",
+            "Dormir"
+          ],
+          "evidence": "おちゃを のんでもいいです。"
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Qué está prohibido?",
+          "correct": "Fumar",
+          "distractors": [
+            "Beber té",
+            "Lavarse las manos"
+          ],
+          "evidence": "たばこを すってはいけません。"
+        }
+      ]
+    },
+    {
+      "id": "park-family",
+      "lesson": 7,
+      "title": "Familia en el parque",
+      "japanese": "こうえんに さんにん います。あきさんは ほんを よんでいます。いもうとは いぬと あそんでいます。",
+      "translation": "Hay tres personas en el parque. Aki está leyendo un libro. Su hermana pequeña está jugando con un perro.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Cuántas personas hay en el parque?",
+          "correct": "Tres",
+          "distractors": [
+            "Dos",
+            "Cuatro"
+          ],
+          "evidence": "こうえんに さんにん います。"
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Qué hace Aki?",
+          "correct": "Lee un libro",
+          "distractors": [
+            "Juega con un perro",
+            "Corre"
+          ],
+          "evidence": "あきさんは ほんを よんでいます。"
+        }
+      ]
+    },
+    {
+      "id": "weekend-choice",
+      "lesson": 8,
+      "title": "Un fin de semana",
+      "japanese": "はるさんは およぐのが すきです。でも、きょうは およぎません。うちで やすみます。",
+      "translation": "A Haru le gusta nadar. Pero hoy no nadará. Descansará en casa.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué actividad le gusta a Haru?",
+          "correct": "Nadar",
+          "distractors": [
+            "Cantar",
+            "Correr"
+          ],
+          "evidence": "およぐのが すきです。"
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Qué hará hoy?",
+          "correct": "Descansar en casa",
+          "distractors": [
+            "Ir a nadar",
+            "Trabajar"
+          ],
+          "evidence": "うちで やすみます。"
+        }
+      ]
+    },
+    {
+      "id": "borrowed-book",
+      "lesson": 9,
+      "title": "Un libro prestado",
+      "japanese": "せんしゅう としょかんで ほんを かりました。まだ よんでいません。きょう よみます。",
+      "translation": "La semana pasada tomé prestado un libro de la biblioteca. Aún no lo he leído. Lo leeré hoy.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Dónde consiguió el libro?",
+          "correct": "En la biblioteca",
+          "distractors": [
+            "En una librería",
+            "En casa de un amigo"
+          ],
+          "evidence": "としょかんで ほんを かりました。"
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Ya ha leído el libro?",
+          "correct": "No, todavía no",
+          "distractors": [
+            "Sí, lo terminó",
+            "Sí, ayer"
+          ],
+          "evidence": "まだ よんでいません。"
+        }
+      ]
+    },
+    {
+      "id": "two-bags",
+      "lesson": 10,
+      "title": "Dos bolsos",
+      "japanese": "あおい かばんと くろい かばんが あります。あおいのは くろいのより やすいです。あおいのを かう つもりです。",
+      "translation": "Hay un bolso azul y uno negro. El azul es más barato que el negro. Tengo pensado comprar el azul.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Cuál es más barato?",
+          "correct": "El azul",
+          "distractors": [
+            "El negro",
+            "Cuestan lo mismo"
+          ],
+          "evidence": "あおいのは くろいのより やすいです。"
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Cuál piensa comprar?",
+          "correct": "El azul",
+          "distractors": [
+            "El negro",
+            "Ninguno de los dos"
+          ],
+          "evidence": "あおいのを かう つもりです。"
+        }
+      ]
+    },
+    {
+      "id": "trip-wishes",
+      "lesson": 11,
+      "title": "Un próximo viaje",
+      "japanese": "きょうとに いったことが あります。こんどは ならに いきたいです。おてらを みたり、しゃしんを とったり したいです。",
+      "translation": "He estado en Kioto. La próxima vez quiero ir a Nara. Quiero hacer cosas como visitar templos y sacar fotos.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Dónde ha estado antes?",
+          "correct": "Kioto",
+          "distractors": [
+            "Nara",
+            "Osaka"
+          ],
+          "evidence": "きょうとに いったことが あります。"
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Qué ciudad desea visitar la próxima vez?",
+          "correct": "Nara",
+          "distractors": [
+            "Kioto",
+            "Tokio"
+          ],
+          "evidence": "こんどは ならに いきたいです。"
+        }
+      ]
+    },
+    {
+      "id": "rainy-plan",
+      "lesson": 12,
+      "title": "Cambio de planes",
+      "japanese": "あしたは あめが ふるので、やまに いきません。うちで しゅくだいを しなければ いけません。",
+      "translation": "Mañana no iré a la montaña porque lloverá. Tengo que hacer los deberes en casa.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Por qué no irá a la montaña?",
+          "correct": "Porque lloverá",
+          "distractors": [
+            "Porque nieva",
+            "Porque la montaña está lejos"
+          ],
+          "evidence": "あめが ふるので、やまに いきません。"
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Qué tiene que hacer?",
+          "correct": "Los deberes",
+          "distractors": [
+            "Comprar comida",
+            "Ir al trabajo"
+          ],
+          "evidence": "しゅくだいを しなければ いけません。"
+        }
+      ]
+    }
+  ],
+  "audio": [
+    {
+      "id": "intro-age",
+      "lesson": 1,
+      "title": "Presentación oral",
+      "japanese": "りくです。じゅうきゅうさいです。",
+      "translation": "Soy Riku. Tengo diecinueve años.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué edad dice tener la persona que habla?",
+          "correct": "19 años",
+          "distractors": [
+            "29 años",
+            "17 años"
+          ],
+          "evidence": "じゅうきゅうさいです。"
+        }
+      ]
+    },
+    {
+      "id": "reception",
+      "lesson": 2,
+      "title": "En recepción",
+      "japanese": "すみません。でぐちは あそこです。おてあらいは ここです。",
+      "translation": "Disculpe. La salida está por allí. El baño está aquí.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Dónde dice que está el baño?",
+          "correct": "Aquí, cerca de quien habla",
+          "distractors": [
+            "Ahí, cerca del interlocutor",
+            "Allí, lejos de ambos"
+          ],
+          "evidence": "おてあらいは ここです。"
+        }
+      ]
+    },
+    {
+      "id": "train-meeting",
+      "lesson": 3,
+      "title": "Una propuesta de encuentro",
+      "japanese": "あした はちじに えきで あいませんか。",
+      "translation": "¿Nos vemos mañana a las ocho en la estación?",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿A qué hora propone quedar?",
+          "correct": "A las ocho",
+          "distractors": [
+            "A las nueve",
+            "A las diez"
+          ],
+          "evidence": "あした はちじに えきで あいませんか。"
+        }
+      ]
+    },
+    {
+      "id": "shop-stock",
+      "lesson": 4,
+      "title": "En la tienda",
+      "japanese": "りんごは たくさん あります。なしは ありません。",
+      "translation": "Hay muchas manzanas. No hay peras.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué fruta no hay?",
+          "correct": "Peras",
+          "distractors": [
+            "Manzanas",
+            "Naranjas"
+          ],
+          "evidence": "なしは ありません。"
+        }
+      ]
+    },
+    {
+      "id": "meal-review",
+      "lesson": 5,
+      "title": "Opinión de una comida",
+      "japanese": "きのうの ごはんは おいしかったです。おちゃは あつくなかったです。",
+      "translation": "La comida de ayer estaba rica. El té no estaba caliente.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Cómo estaba el té?",
+          "correct": "No estaba caliente",
+          "distractors": [
+            "Estaba muy caliente",
+            "Estaba dulce"
+          ],
+          "evidence": "おちゃは あつくなかったです。"
+        }
+      ]
+    },
+    {
+      "id": "quiet-area",
+      "lesson": 6,
+      "title": "Un aviso de cortesía",
+      "japanese": "ここで しゃしんを とってもいいです。でも、おおきな こえで はなさないでください。",
+      "translation": "Aquí puede hacer fotos. Pero por favor no hable en voz alta.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué se pide evitar?",
+          "correct": "Hablar en voz alta",
+          "distractors": [
+            "Sacar fotos",
+            "Leer"
+          ],
+          "evidence": "おおきな こえで はなさないでください。"
+        }
+      ]
+    },
+    {
+      "id": "family-call",
+      "lesson": 7,
+      "title": "Una llamada familiar",
+      "japanese": "ははは りょうりを しています。ちちは みずを のんでいます。",
+      "translation": "Mi madre está cocinando. Mi padre está bebiendo agua.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué está haciendo el padre?",
+          "correct": "Bebe agua",
+          "distractors": [
+            "Cocina",
+            "Lee"
+          ],
+          "evidence": "ちちは みずを のんでいます。"
+        }
+      ]
+    },
+    {
+      "id": "casual-movie",
+      "lesson": 8,
+      "title": "Entre amigos",
+      "japanese": "こんや えいがを みる？ わたしは みるよ。",
+      "translation": "¿Ves una película esta noche? Yo sí la veré.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué actividad se menciona para esta noche?",
+          "correct": "Ver una película",
+          "distractors": [
+            "Leer un libro",
+            "Ir al gimnasio"
+          ],
+          "evidence": "こんや えいがを みる？"
+        }
+      ]
+    },
+    {
+      "id": "work-finished",
+      "lesson": 9,
+      "title": "Después de estudiar",
+      "japanese": "もう しゅくだいを した。まだ ほんは よんでいない。",
+      "translation": "Ya hice los deberes. Aún no he leído el libro.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué está pendiente?",
+          "correct": "Leer el libro",
+          "distractors": [
+            "Hacer los deberes",
+            "Desayunar"
+          ],
+          "evidence": "まだ ほんは よんでいない。"
+        }
+      ]
+    },
+    {
+      "id": "season-preference",
+      "lesson": 10,
+      "title": "Preferencia de estación",
+      "japanese": "わたしは なつより あきが すきです。",
+      "translation": "Me gusta más el otoño que el verano.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué estación prefiere?",
+          "correct": "Otoño",
+          "distractors": [
+            "Verano",
+            "Invierno"
+          ],
+          "evidence": "なつより あきが すきです。"
+        }
+      ]
+    },
+    {
+      "id": "future-holiday",
+      "lesson": 11,
+      "title": "Vacaciones",
+      "japanese": "やすみに うみで およいだり、さかなを たべたり したいです。",
+      "translation": "En vacaciones quiero hacer cosas como nadar en el mar y comer pescado.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué quiere comer durante las vacaciones?",
+          "correct": "Pescado",
+          "distractors": [
+            "Carne",
+            "Arroz"
+          ],
+          "evidence": "さかなを たべたり したいです。"
+        }
+      ]
+    },
+    {
+      "id": "rest-advice",
+      "lesson": 12,
+      "title": "Consejo de descanso",
+      "japanese": "つかれているんですか。きょうは はやく ねたほうがいいですよ。",
+      "translation": "¿Está cansado? Hoy sería mejor acostarse pronto.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué consejo se da?",
+          "correct": "Acostarse pronto",
+          "distractors": [
+            "Levantarse tarde",
+            "Trabajar más"
+          ],
+          "evidence": "はやく ねたほうがいいですよ。"
+        }
+      ]
+    }
+  ]
+}
