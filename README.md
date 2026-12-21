@@ -2,7 +2,7 @@
 
 A small, dependency-free Japanese kana learning engine for Node.js and classic browser scripts. Built for educational apps, local-first study and reproducible practice sessions.
 
-## Release 0.4.0
+## Release 0.4.1 (0.4.0 + phonetics hotfix)
 
 `learning.review(previous, observation)` schedules a review and preserves the Hikari v2/v3 scheduling policy; `learning.scheduleCompatible` is the backwards-compatibility entry point. `learning.replay(specs, history, {now})` replays deduplicated ordered answer observations. `learning.summarize` separates production and recognition, and reports unassisted recall observations at ≥24 h, ≥7 d, ≥30 d with denominators (null when no evidence). Intervals refer to time since the preceding attempt on that item, not an experiment or JLPT score. `learning.plan` prioritizes due and weak items, then introduces a bounded number of new ones, and excludes ordinary early reviews unless explicitly requested. All computation is local and pure, with no learner storage or network.
 
