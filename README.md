@@ -2,6 +2,10 @@
 
 A small, dependency-free Japanese kana learning engine for Node.js and classic browser scripts. Built for educational apps, local-first study and reproducible practice sessions.
 
+## Release 0.4.0
+
+`learning.review(previous, observation)` schedules a review and preserves the Hikari v2/v3 scheduling policy; `learning.scheduleCompatible` is the backwards-compatibility entry point. `learning.replay(specs, history, {now})` replays deduplicated ordered answer observations. `learning.summarize` separates production and recognition, and reports unassisted recall observations at ≥24 h, ≥7 d, ≥30 d with denominators (null when no evidence). Intervals refer to time since the preceding attempt on that item, not an experiment or JLPT score. `learning.plan` prioritizes due and weak items, then introduces a bounded number of new ones, and excludes ordinary early reviews unless explicitly requested. All computation is local and pure, with no learner storage or network.
+
 ## Release 0.3.0
 
 `exercises.define(spec)` validates an immutable host-neutral exercise; `exercises.grade(spec, response, {assisted})` scores explicit alternatives, choice IDs or token permutations and returns feedback plus recognition/production skill. The host supplies audio for dictation. `exercises.starter(stage)` returns 24 original Spanish questions across nine exercise types (20 beginner, 4 expanded). `exercises.kana(glyph, {direction})` creates a stable exercise from a kana. When writing from ambiguous rōmaji, all matching spellings are accepted. It is not a general semantic translation or speech evaluator.

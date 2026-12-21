@@ -60,3 +60,27 @@ test('grading is explicit, Unicode aware and rejects malformed/incorrect answers
  assert.equal(k.exercises.grade(k.exercises.kana('ぢ'),'DI').correct,true);assert.equal(k.exercises.grade(k.exercises.kana('じ'),'di').correct,false);
  assert.equal(k.exercises.grade(k.exercises.kana('じ',{direction:'recall'}),'ぢ').correct,true);
 });
+
+
+test('compatible scheduler preserves waiting reviews, errors, assistance, growth and cap',()=>{
+ const L=k.learning,t=86400000;
+ const a=L.review(null,{correct:false,time:t});assert.equal(a.level,0);assert.equal(a.due,t+60000);
+ const early=L.review(a,{correct:true,time:t+100,method:'kf-recognition'});assert.equal(early.due,a.due);assert.equal(early.needsWork,true);
+ const b=L.review(a,{correct:true,time:a.due,method:'kf-recognition'});assert.equal(b.level,1);assert.equal(b.due,a.due+t);
+ const c=L.review(b,{correct:true,time:b.due,method:'kf-recognition'});assert.equal(c.level,2);assert.equal(c.span,2);
+ const d=L.review(c,{correct:true,assisted:true,time:c.due});assert.equal(d.needsWork,true);assert.equal(d.due,c.due+600000);
+ assert.equal(L.review({level:8,span:180,due:t,promoted:0},{correct:true,time:t,rate:'easy'}).span,180);
+ assert.throws(()=>L.review(null,{correct:true,time:NaN}));
+});
+test('learning diagnostics separate recognition, production and retention, replay idempotently',()=>{
+ const L=k.learning,s=k.exercises.starter().slice(0,6),day=86400000;
+ const event=(id,x,time,ok,rate='good')=>({kind:'answer',id,x,time,ok,rate});
+ const a=event('a',s[0].id,0,true),b=event('b',s[0].id,day,true),c=event('c',s[0].id,8*day,true,'hard'),d=event('d',s[0].id,40*day,true),e=event('e',s[4].id,0,false);
+ const history=[d,b,a,c,e,b,event('unknown','not-known',0,true),event('future',s[1].id,41*day,true)];
+ const stats=L.summarize(s,history,{now:40*day});assert.equal(stats.total.attempts,5);assert.equal(stats.total.distinct,2);assert.equal(stats.total.production.attempts,4);assert.equal(stats.total.recognition.attempts,1);assert.equal(stats.total.assisted,1);assert.equal(stats.total.wrong,1);
+ assert.deepEqual(stats.total.retention[24],{eligible:3,unassisted:2,accuracy:2/3});assert.deepEqual(stats.total.retention[168],{eligible:2,unassisted:1,accuracy:.5});assert.deepEqual(stats.total.retention[720],{eligible:1,unassisted:1,accuracy:1});
+ assert.equal(L.summarize(s,[],{now:0}).total.accuracy,null);
+ const replay=L.replay(s,history,{now:40*day});assert.equal(replay.get(s[0].id).attempts,4);assert.equal(replay.get(s[4].id).misses,1);
+ const plan=L.plan(s,{reviews:replay,history,now:40*day,limit:10,newLimit:2});assert.equal(plan[0].id,s[4].id);assert.equal(plan.filter(e=>e.reason==='new').length,2);assert.ok(!plan.some(e=>e.id===s[0].id));
+ assert.throws(()=>L.plan([s[0],s[0]]));assert.throws(()=>L.plan(s,{limit:0}));
+});

@@ -1,0 +1,17 @@
+# Changelog
+
+## 0.4.0 — Adaptive Learning
+
+Compatibility scheduler, deterministic replay, concept diagnostics, recognition and production measures, observed recall at 24 h/7 d/30 d and bounded exercise selection.
+
+## 0.3.0 — Exercise Engine
+
+Validated host-neutral exercise definitions, explicit alternative answers, choice, text, dictation and token-order grading, and 24 original starter exercises.
+
+## 0.2.0 — Phonetics
+
+Kana segmentation, mora counting, orthographic romanization, explicit particle roles, small kana, gemination, long-vowel candidates and extended katakana.
+
+## 0.1.0 — Kana Core
+
+208 stable kana entries, answer checking and practice planning.

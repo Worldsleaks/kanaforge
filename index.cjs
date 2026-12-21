@@ -1,7 +1,7 @@
-/* KanaForge 0.3.0 — dependency-free kana catalogue, checking and practice planning. */
+/* KanaForge 0.4.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.3.0';
+  const version = '0.4.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -206,6 +206,76 @@ const KanaForge = (() => {
     return starter.filter(e=>stage!=='beginner'||e.stage==='beginner');
   }
   const exercises=Object.freeze({define:defineExercise,grade:gradeExercise,kana:kanaExercise,starter:starterExercises});
-  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises});
+  // 0.4: deterministic learning policy. Version 2/3 compatibility intentionally preserves historical review due dates.
+  const DAY_MS=86400000;
+  const recognitionMethods=new Set(['quiz','audio','visual','pairs','soundpic','contrast','flash','order','kf-recognition']);
+  function scheduleCompatible(previous,correct,time,rate,method,version=3){
+    const old=previous?.level||0, waiting=previous&&previous.due>time;
+    const delayed=!!previous&&time>=previous.due&&time-(previous.promoted||0)>=DAY_MS*.75;
+    const common={misses:(previous?.misses||0)+Number(!correct),attempts:(previous?.attempts||0)+1,last:time,method,help:(previous?.help||0)+Number(correct&&rate==='hard'),needsWork:!correct||rate==='hard'};
+    if(!correct)return {...common,level:0,due:time+60000,promoted:time,span:0};
+    if(rate==='hard')return {...common,level:Math.max(1,Math.min(2,old-1)),due:time+600000,promoted:time,span:0};
+    if(waiting&&(old>0||version>=3))return {...previous,...common,needsWork:!!previous.needsWork};
+    const level=old===0?1:delayed?Math.min(8,old+1):old;
+    const growth=rate==='easy'?2.8:recognitionMethods.has(method)?1.95:2.35;
+    const base=previous?.span||0,span=base?Math.min(180,Math.max(1,Math.round(base*growth))):rate==='easy'?2:1;
+    return {...common,level,due:time+span*DAY_MS,promoted:time,span};
+  }
+  function review(previous,{correct,assisted=false,time,rate,method='kf-production',version=3}={}){
+    if(typeof correct!=='boolean'||typeof assisted!=='boolean'||!Number.isFinite(time)||!['kf-recognition','kf-production','quiz','audio','visual','pairs','soundpic','contrast','flash','order','type','dictation','cards','write','reverse','coach','n5grammar','n5reading','n5listening','n5vocab','n5kanji'].includes(method)||![2,3].includes(version))throw new TypeError('Invalid review observation');
+    const effective=!correct?'again':assisted?'hard':rate??'good';
+    if(!['again','hard','good','easy'].includes(effective)||correct&&effective==='again')throw new TypeError('Invalid review rating');
+    return scheduleCompatible(previous,correct,time,effective,method,version);
+  }
+  function exerciseRows(specs){
+    if(!Array.isArray(specs)||specs.length>2000)throw new TypeError('Expected bounded exercise catalogue');
+    const rows=specs.map(defineExercise);if(new Set(rows.map(e=>e.id)).size!==rows.length)throw new TypeError('Duplicate exercise ID');return rows;
+  }
+  function observed(specs,history,now){
+    if(!Array.isArray(history)||!Number.isFinite(now))throw new TypeError('Invalid observation history');
+    const known=new Map(specs.map(e=>[e.id,e])),seen=new Set();
+    return history.map((e,i)=>({e,i})).filter(({e})=>e&&e.kind==='answer'&&identifier(e.id)&&known.has(e.x)&&typeof e.ok==='boolean'&&Number.isFinite(e.time)&&e.time<=now)
+      .sort((a,b)=>a.e.time-b.e.time||a.i-b.i).filter(({e})=>{if(seen.has(e.id))return false;seen.add(e.id);return true;}).map(({e})=>({id:e.id,key:e.x,time:e.time,correct:e.ok,assisted:e.ok&&(e.rate==='hard'||e.assisted===true),spec:known.get(e.x)}));
+  }
+  function summarize(specs,history,{now=Date.now()}={}){
+    const rows=exerciseRows(specs),obs=observed(rows,history,now);
+    const metrics=()=>({attempts:0,correct:0,assisted:0,wrong:0,unassisted:0,accuracy:null});
+    const retention=()=>Object.fromEntries([24,168,720].map(h=>[h,{eligible:0,unassisted:0,accuracy:null}]));
+    const total={...metrics(),distinct:0,recognition:metrics(),production:metrics(),retention:retention()},concepts={},last=new Map();
+    for(const s of rows)if(!Object.hasOwn(concepts,s.concept))Object.defineProperty(concepts,s.concept,{value:{...metrics(),available:0,distinct:0,recognition:metrics(),production:metrics(),retention:retention(),recentErrors:[]},enumerable:true});
+    for(const s of rows)concepts[s.concept].available++;
+    function add(m,o){m.attempts++;m.correct+=Number(o.correct);m.wrong+=Number(!o.correct);m.assisted+=Number(o.assisted);m.unassisted+=Number(o.correct&&!o.assisted);m.accuracy=m.unassisted/m.attempts;}
+    for(const o of obs){
+      const c=concepts[o.spec.concept], skill=o.spec.skill, prev=last.get(o.key);
+      if(!prev){total.distinct++;c.distinct++;}
+      for(const m of [total,total[skill],c,c[skill]])add(m,o);
+      if(!o.correct||o.assisted)c.recentErrors=[...c.recentErrors,{id:o.key,time:o.time,outcome:o.correct?'assisted':'incorrect'}].slice(-5);
+      if(prev)for(const h of [24,168,720])if(o.time-prev.time>=h*3600000){for(const m of [total.retention[h],c.retention[h]]){m.eligible++;m.unassisted+=Number(o.correct&&!o.assisted);m.accuracy=m.unassisted/m.eligible;}}
+      last.set(o.key,o);
+    }
+    return {total,concepts};
+  }
+  function planExercises(specs,{reviews={},history=[],now=Date.now(),limit=10,newLimit=5,includeEarly=false}={}){
+    if(!Number.isFinite(now)||!Number.isInteger(limit)||limit<1||limit>100||!Number.isInteger(newLimit)||newLimit<0||newLimit>100||typeof includeEarly!=='boolean'||!reviews||typeof reviews!=='object')throw new RangeError('Invalid exercise practice bounds');
+    const rows=exerciseRows(specs),stats=summarize(rows,history,{now});
+    const get=id=>reviews instanceof Map?reviews.get(id):Object.hasOwn(reviews,id)?reviews[id]:undefined;
+    const q=rows.map((e,i)=>{
+      const r=get(e.id),due=r&&Number.isFinite(r.due)&&r.due<=now,weak=r&&(r.level===0||r.needsWork===true);
+      const reason=due?'due':weak?'reinforce':!r?'new':'review';
+      const c=stats.concepts[e.concept],risk=c.attempts?1-c.accuracy:0;
+      return {id:e.id,concept:e.concept,skill:e.skill,reason,i,priority:{due:0,reinforce:1,new:2,review:3}[reason],due:r&&Number.isFinite(r.due)?r.due:Infinity,risk};
+    }).filter(e=>includeEarly||e.reason!=='review');
+    q.sort((a,b)=>a.priority-b.priority||(a.priority===0?a.due-b.due:0)||b.risk-a.risk||a.due-b.due||a.i-b.i);
+    let fresh=0;const out=[];
+    for(const e of q){if(e.reason==='new'&&fresh>=newLimit)continue;if(e.reason==='new')fresh++;out.push({id:e.id,concept:e.concept,skill:e.skill,reason:e.reason});if(out.length===limit)break;}
+    return out;
+  }
+  function replay(specs,history,{now=Date.now()}={}){
+    const rows=exerciseRows(specs),result=new Map();
+    for(const e of observed(rows,history,now))result.set(e.key,review(result.get(e.key),{correct:e.correct,assisted:e.assisted,time:e.time,method:'kf-'+e.spec.skill}));
+    return result;
+  }
+  const learning=Object.freeze({scheduleCompatible,review,summarize,plan:planExercises,replay});
+  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;
