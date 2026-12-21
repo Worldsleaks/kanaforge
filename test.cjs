@@ -204,7 +204,7 @@ test('personalized practice prioritizes actual errors, fresh related variants, c
 test('versioned exam bank and branch reconciliation: confirmed prefix, incompatible suffix, recovery',()=>{
  const v1={...k.exam.create([],{seed:123,lesson:12,length:20}),version:1};delete v1.bank;
  const v2=k.exam.create([],{seed:123,lesson:12,length:20});
- assert.equal(v2.bank,'cf-090');assert.deepEqual(k.exam.replay(v1),k.exam.replay({...v2,bank:'g1-060'}));
+ assert.equal(v2.bank,'cf-100');assert.deepEqual(k.exam.replay(v1),k.exam.replay({...v2,bank:'g1-060'}));
  const branch=(outcome,n)=>{let a=[],p='';for(let i=0;i<n;i++){let q=k.exam.replay(v1,a).next; a.push({id:q.id,outcome,step:i,path:p,key:outcome+i});p+=outcome==='correct'?'c':'i';}return a};
  const win=branch('correct',3),lose=branch('incorrect',10);
  let r=k.exam.reconcile(v1,[...win,...lose]);assert.equal(r.state.completed,3);assert.equal(r.path,'ccc');assert.equal(r.discarded,10);
@@ -283,4 +283,13 @@ test('historical exam banks remain byte-for-byte unchanged across releases',()=>
  const hash=a=>require('node:crypto').createHash('sha256').update(JSON.stringify(a)).digest('hex');
  const expected={'g1-060':'8822b3e300146522b4af80290f13443b325e57066f1cce6589ae9aa807df8064','g1-070':'ebb7e0f89bf71aab81c42f92e5ce71c60e8a50b5f92a5414e166bbb7af73768a','cf-090':'44a540a0bda398237b78fecd228046b46b49f36a1bbfbb541c2147351fed2afa'};
  for(const [bank,digest] of Object.entries(expected))assert.equal(hash(k.exam.catalogue({stage:'expanded',bank})),digest,bank);
+});
+
+
+test('N5 expansion covers all 12 lessons and keeps mastery anchors separate',()=>{
+ const c=k.content;const coverage=c.coverage();assert.equal(c.words({stage:'expanded'}).length,544);assert.equal(c.concepts({stage:'expanded'}).length,49);assert.equal(c.passages({stage:'expanded'}).length,25);assert.equal(c.catalogue({stage:'expanded'}).length,1235);
+ assert.ok(coverage.every(l=>l.words>=35&&l.concepts>=4&&l.passages>=2&&l.recognition&&l.production));
+ assert.equal(k.curriculum.lessons().flatMap(l=>l.concepts).length,36);
+ assert.equal(k.exam.catalogue({bank:'cf-090',stage:'expanded'}).length,807);
+ assert.equal(k.exam.catalogue({bank:'cf-100',stage:'expanded'}).length,2015);
 });

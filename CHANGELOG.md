@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.0 — N5 editorial expansion
+
+1,208 additional original exercises: 532 vocabulary records × two skills, 48 supplementary grammar subtopics × two distinct targets, 24 original readings × two comprehension targets. New versioned exam bank; old banks unchanged.
+
 ## 0.9.0 — Content Factory
 
 Append-only structured editorial packs, deterministic exercises, validation, stable keys, coverage reports, CLI and 27 pilot exercises; versioned exam bank.

@@ -1,6 +1,11 @@
 # KanaForge · かな
 
 
+## 0.10.0 — N5 editorial expansion
+
+532 new vocabulary entries, 48 supplementary grammar subtopics and 24 original short readings (48 comprehension targets), for 1,208 additional exercises in `p100`; the full Content Factory contains 544 words, 49 subtopics, 25 readings and 1,235 items (1,123 in hiragana stage). Across the entire engine there are 2,039 exercises in the expanded stage / 1,911 in hiragana stage, including the historic bank. These are counts of explicit practice targets, not unique Japanese lemmas across other apps or a guarantee of official JLPT coverage. All twelve lesson groupings have material. New exams use `cf-100`; previous banks are pinned. The 36 prior mastery anchors and scheduler are unchanged.
+
+
 ## 0.9.0 — Content Factory
 
 An append-only content compiler with structured vocabulary, grammar, reading and dialogue records. `content.compile(packs)` is deterministic, dependency-free and does not mutate its input. It validates stable IDs, bounded fields, lesson ranges, explicit distractors/accepted answers, duplicate cues, kana-stage eligibility, prerequisite references and cycles. Each immutable pack has its own IDs; adding a later pack cannot change previous distractors or scoring. The initial pilot includes 12 lexemes, one grammar subtopic and one original mini-reading (27 exercises). Content is Spanish-language, independently authored and complementary to, not copied from, GENKI or official JLPT material.

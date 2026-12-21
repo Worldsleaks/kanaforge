@@ -46,11 +46,13 @@
       // Only this immutable pack supplies distractors; adding later packs cannot
       // change an already published item's options or answer order.
       for(const row of rows){
-        const base='@kf:'+row.id,prior=rows.filter(w=>w.id!==row.id&&w.lesson<=row.lesson&&w.stage===row.stage);
-        const choices=prior.slice().sort((a,b)=>Number(a.category===row.category)-Number(b.category===row.category)||cfHash(row.id+'|'+a.id)-cfHash(row.id+'|'+b.id)||a.id.localeCompare(b.id)).slice(0,3);
+        const base='@kf:'+row.id,choices=[];
+        const compare=(a,b)=>a.same-b.same||a.hash-b.hash||a.word.id.localeCompare(b.word.id);
+        for(const word of rows){if(word.id===row.id||word.lesson>row.lesson||word.stage!==row.stage)continue;const candidate={word,same:Number(word.category===row.category),hash:cfHash(row.id+'|'+word.id)};if(choices.length<3||compare(candidate,choices[choices.length-1])<0){choices.push(candidate);choices.sort(compare);if(choices.length>3)choices.pop();}}
+        const distractors=choices.map(x=>x.word);
         if(choices.length<2)cfFail(row.id,'at least three vocabulary cues at or before this lesson per stage are needed');
         const fields={type:'vocabulary',concept:row.id,lesson:row.lesson,domain:'vocabulary',stage:row.stage,explanation:row.reading+' — '+row.meaning+'.'+(row.note?' '+row.note:''),hint:'Recuerda esta ficha de vocabulario.'};
-        put({...fields,id:base+'.meaning',skill:'recognition',format:'choice',prompt:'¿Qué significa '+row.reading+'?',difficulty:1,...cfOptions(base+'.meaning',row.meaning,choices.map(w=>w.meaning),row.id)},row.id);
+        put({...fields,id:base+'.meaning',skill:'recognition',format:'choice',prompt:'¿Qué significa '+row.reading+'?',difficulty:1,...cfOptions(base+'.meaning',row.meaning,distractors.map(w=>w.meaning),row.id)},row.id);
         put({...fields,id:base+'.recall',skill:'production',format:'text',normalizer:'ja',prompt:'Escribe en '+(row.stage==='beginner'?'hiragana':'kana')+' la palabra estudiada para «'+row.meaning+'».',difficulty:2,answers:[row.reading,...row.alternatives]},row.id);
       }
       const localConcepts=(pack.concepts||[]).map(row=>{
