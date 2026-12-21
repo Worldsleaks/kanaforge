@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 — Final-mora classification
+
+Correctly classify final single kana, including standalone vowels, sokuon and nasal; preserve mora count and readings.
+
 ## 0.4.0 — Adaptive Learning
 
 Compatibility scheduler, deterministic replay, concept diagnostics, recognition and production measures, observed recall at 24 h/7 d/30 d and bounded exercise selection.

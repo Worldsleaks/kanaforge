@@ -1,7 +1,7 @@
-/* KanaForge 0.4.0 — dependency-free kana catalogue, checking and practice planning. */
+/* KanaForge 0.4.1 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.4.0';
+  const version = '0.4.1';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -78,7 +78,7 @@ const KanaForge = (() => {
     const source=input.normalize('NFKC'), chars=[...source], tokens=[],issues=[];let count=0;
     const particleSet=new Set(particleIndices), used=new Set();
     for(let i=0;i<chars.length;){
-      const c=chars[i],pair=c+(chars[i+1]||''), pairCard=byGlyph.get(pair), single=byGlyph.get(c);
+      const c=chars[i],pair=c+(chars[i+1]||''), pairCard=chars[i+1]?byGlyph.get(pair):undefined, single=byGlyph.get(c);
       if(/[\s、。！？・,.!?「」『』]/u.test(c)){tokens.push({glyph:c,reading:c,kind:'separator',mora:0,index:null});i++;continue;}
       let glyph=c, reading='',kind='kana';
       if(pairCard||Object.hasOwn(loanwords,pair)){glyph=pair;reading=pairCard?.reading||loanwords[pair];kind=pairCard?'yoon':'loanword';}

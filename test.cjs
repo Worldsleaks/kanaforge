@@ -84,3 +84,10 @@ test('learning diagnostics separate recognition, production and retention, repla
  const plan=L.plan(s,{reviews:replay,history,now:40*day,limit:10,newLimit:2});assert.equal(plan[0].id,s[4].id);assert.equal(plan.filter(e=>e.reason==='new').length,2);assert.ok(!plan.some(e=>e.id===s[0].id));
  assert.throws(()=>L.plan([s[0],s[0]]));assert.throws(()=>L.plan(s,{limit:0}));
 });
+test('final single kana never classified as yoon; final nasal and sokuon handled explicitly',()=>{
+ const a=k.phonetics.analyze('がっこう');
+ assert.equal(a.tokens.at(-1).kind,'kana');
+ assert.equal(a.tokens.at(-1).longVowelCandidate,true);
+ assert.equal(k.phonetics.analyze('ん').tokens[0].kind,'nasal');
+ assert.equal(k.phonetics.analyze('っ').complete,false);
+});
