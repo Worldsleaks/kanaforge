@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 — Curriculum and mastery
+
+144 independent original exercises, 12 lessons, 36 concepts, stable IDs, two distinct targets per skill, latest-outcome diagnosis and delayed retention, recommended lesson, targeted bounded review and CLI catalogue.
+
 ## 0.4.1 — Final-mora classification
 
 Correctly classify final single kana, including standalone vowels, sokuon and nasal; preserve mora count and readings.

@@ -1,7 +1,7 @@
-/* KanaForge 0.4.1 — dependency-free kana catalogue, checking and practice planning. */
+/* KanaForge 0.5.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.4.1';
+  const version = '0.5.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -118,6 +118,7 @@ const KanaForge = (() => {
   function defineExercise(spec){
     if(!spec||!identifier(spec.id)||!exerciseTypes.has(spec.type)||!bounded(spec.prompt)||!identifier(spec.concept)||!['recognition','production'].includes(spec.skill)||!['choice','text','order'].includes(spec.format)||!bounded(spec.explanation,1024)||!bounded(spec.hint,512))throw new TypeError('Invalid exercise metadata');
     const e={id:spec.id,type:spec.type,prompt:spec.prompt,concept:spec.concept,skill:spec.skill,format:spec.format,explanation:spec.explanation,hint:spec.hint,stage:spec.stage||'beginner'};
+    if(spec.lesson!==undefined){if(!Number.isInteger(spec.lesson)||spec.lesson<1||spec.lesson>12)throw new RangeError('Invalid lesson');e.lesson=spec.lesson;}
     if(!['beginner','expanded'].includes(e.stage))throw new TypeError('Invalid stage');
     if(spec.audioText!==undefined){if(!bounded(spec.audioText,160))throw new TypeError('Invalid audio text');e.audioText=spec.audioText;}
     if(e.type==='dictation'&&!e.audioText)throw new TypeError('Dictation requires a host audio prompt');
@@ -276,6 +277,213 @@ const KanaForge = (() => {
     return result;
   }
   const learning=Object.freeze({scheduleCompatible,review,summarize,plan:planExercises,replay});
-  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning});
+  // 0.5: original Spanish-language Genki I companion practice.
+  // Stable lesson/concept/variant keys; explicit answers preserve the distinction
+  // between recognizing a construction and producing the requested form.
+  const lessonTitles=Object.freeze(['Presentarse','Compras y demostrativos','Rutinas y acciones','Ubicación y pasado','Describir y elegir','Peticiones y permisos','Acciones y estados','Formas cortas','Relatos y descripciones','Comparaciones y planes','Deseos y experiencias','Explicaciones y consejos']);
+  // Each concept: slug, label, explanation and two recognition + two production prompts.
+  // Recognition tuples contain [prompt, correct, distractor, distractor].
+  // Production tuples contain [prompt, accepted answers, hint].
+  const curriculumData=[
+    [
+      ['identity','Identidad y tema','は marca el tema; con nombres, です expresa identidad de manera cortés.',
+       ['Completa: わたし __ いしゃです。','は','を','に'],['¿Cuál significa «Mika es profesora»?','みかさんはせんせいです','みかさんをせんせいです','みかさんはせんせいます'],
+       ['Escribe solo la partícula de tema: わたし __ かいしゃいんです。',['は'],'Marca de tema (se pronuncia wa).'],['Completa con la cópula cortés: あおいさんはがくせい __。',['です'],'Usa la forma afirmativa presente.']],
+      ['questions','Preguntas corteses','か cierra una pregunta cortés; だれ pregunta quién y なん pregunta qué.',
+       ['¿Qué pregunta por la profesión de alguien?','おしごとはなんですか','おしごとはだれですか','おしごとはどこですか'],['¿Qué añade una pregunta a がくせいです?','か','を','の'],
+       ['Completa: あのひとは __ ですか。 (¿Quién?)',['だれ'],'Interrogativo para una persona.'],['Escribe «¿Eres estudiante?» sin pronombre.',['がくせいですか'],'Sustantivo + cópula + partícula interrogativa.']],
+      ['possession','Relación con の','A の B modifica B mediante A: posesión, afiliación o relación.',
+       ['Completa: りなさん __ かさ (el paraguas de Rina)','の','に','が'],['¿Qué significa だいがくのとしょかん?','La biblioteca de la universidad','Una universidad de la biblioteca','Un libro universitario'],
+       ['Escribe «mi bolsa» en hiragana.',['わたしのかばん'],'Poseedor + の + objeto.'],['Completa: にほんご __ せんせい (profesor de japonés)',['の'],'Une dos sustantivos.']]
+    ],
+    [
+      ['demonstratives','Demostrativos','これ apunta cerca del hablante; それ cerca del interlocutor; あれ lejos de ambos; この/その/あの acompañan un nombre.',
+       ['El libro está junto a quien escucha. ¿Cómo dices «ese libro»?','そのほん','このほん','あのほん'],['¿Qué pregunta «¿cuál?» sin un sustantivo después?','どれ','どの','どこ'],
+       ['Escribe «este paraguas» (cerca de ti).',['このかさ'],'この + nombre.'],['Completa: __ はなんですか。 (aquello, lejos de ambos)',['あれ'],'Pronombre de distancia a ambos.']],
+      ['negation','Negación nominal y も','じゃないです y ではありません niegan un nombre; も añade otro caso.',
+       ['¿Cuál significa «No soy profesor»?','せんせいじゃないです','せんせいません','せんせいくないです'],['¿Qué partícula significa «también» en ゆきさん __ がくせいです?','も','を','で'],
+       ['Completa usando じゃないです: わたしはいしゃ __。',['じゃないです'],'Negación cortés coloquial de nombre.'],['Completa: けんさんもがくせいです。わたし __ がくせいです。',['も'],'Añade un caso equivalente.']],
+      ['location','Ubicación y compras','ここ/そこ/あそこ indican lugares; どこ pregunta dónde; いくら pregunta el precio.',
+       ['¿Qué pregunta por el precio?','いくらですか','いつですか','だれですか'],['La caja está lejos de ambos. ¿Qué palabra la sitúa?','あそこ','ここ','そこ'],
+       ['Completa: おてあらいは __ ですか。 (¿Dónde?)',['どこ'],'Pregunta por lugar.'],['Escribe «¿Cuánto cuesta?» en japonés usando です.',['いくらですか'],'Usa el interrogativo de precio.']]
+    ],
+    [
+      ['polite-verbs','Presente verbal cortés','ます es afirmativo y ません negativo; ambas formas pueden expresar presente habitual o futuro.',
+       ['¿Cuál niega «bebo» cortésmente?','のみません','のみます','のまないですか'],['¿Cuál significa «leo cada noche»?','まいばんよみます','まいばんよみません','まいばんよみました'],
+       ['Transforma たべます a negativo cortés.',['たべません'],'Conserva la raíz y cambia ます.'],['Transforma みません a afirmativo cortés.',['みます'],'Usa ます.']],
+      ['object-place','Objeto y lugar de acción','を marca objeto directo; で marca el lugar donde sucede una acción.',
+       ['Completa: こうえん __ はしります。 (lugar de la acción)','で','に','が'],['Completa: みず __ のみます。 (objeto directo)','を','に','が'],
+       ['Completa: としょかん __ べんきょうします。 (lugar de la acción)',['で'],'Lugar de una actividad.'],['Completa: おんがく __ ききます。 (objeto directo)',['を'],'Partícula del objeto.']],
+      ['time-destination','Hora y destino','に señala un punto temporal concreto; に o へ pueden marcar el destino de いく.',
+       ['Completa: しちじ __ おきます。','に','を','で'],['Completa: あしたきょうと __ いきます。','へ','を','が'],
+       ['Completa: はちじ __ ねます。 (hora concreta)',['に'],'Partícula temporal.'],['Completa: がっこう __ いきます。 (destino marcado con に o へ)',['に','へ'],'Ambas son posibles para destino.']]
+    ],
+    [
+      ['existence','Existencia y ubicación','あります se usa con objetos y lugares; います con personas y animales; に localiza la existencia.',
+       ['Completa: つくえのうえにかぎが __。','あります','います','します'],['Completa: いえにねこが __。','います','あります','いきます'],
+       ['Completa: こうえん __ きがあります。 (ubicación de existencia)',['に'],'Lugar donde existe algo.'],['Escribe la forma cortés afirmativa de existir para una persona.',['います'],'Usa いる en ます.']],
+      ['past-polite','Pasado verbal y nominal','ました/ませんでした expresan pasado verbal; でした es pasado cortés de nombre.',
+       ['¿Cuál significa «ayer escribí»?','きのうかきました','きのうかきます','きのうかきません'],['¿Cuál significa «antes era estudiante»?','まえはがくせいでした','まえはがくせいです','まえはがくせいません'],
+       ['Transforma かいます a pasado afirmativo cortés.',['かいました'],'Sustituye ます por ました.'],['Transforma いきません a pasado negativo cortés.',['いきませんでした'],'Añade でした a ません.']],
+      ['relative-place','Posiciones relativas','A の うえ/した/まえ/うしろ/となり sitúa otra cosa respecto a A.',
+       ['¿Dónde está el reloj en とけいははこのなかです?','Dentro de la caja','Debajo de la caja','Detrás de la caja'],['¿Qué significa いすのした?','Debajo de la silla','Encima de la silla','Delante de la silla'],
+       ['Escribe «delante de la escuela».',['がっこうのまえ'],'Lugar + の + posición.'],['Completa: ほんはつくえの __ です。 (encima)',['うえ'],'Posición vertical superior.']]
+    ],
+    [
+      ['i-adjectives','Adjetivos en い','Sustituye la い final por くない en negativo y por かった en pasado; いい usa よくない/よかった.',
+       ['¿Cuál niega さむい?','さむくない','さむいじゃない','さむない'],['¿Cuál es el pasado afirmativo de いい?','よかった','いかった','いいでした'],
+       ['Transforma おおきい a negativo corto.',['おおきくない'],'い cambia a くない.'],['Transforma あたらしい a pasado corto afirmativo.',['あたらしかった'],'い cambia a かった.']],
+      ['na-adjectives','Adjetivos de tipo な','Delante de un sustantivo, los adjetivos de tipo な requieren な; con です no se usa な.',
+       ['Completa: しずか __ へや','な','い','の'],['¿Cuál es correcto para «la ciudad es bonita/limpia»?','まちはきれいです','まちはきれいなです','まちはきれいいです'],
+       ['Completa: べんり __ みせ (tienda práctica)',['な'],'Adjetivo de tipo な delante de nombre.'],['Escribe «la habitación era tranquila» usando でした y sin espacios.',['へやはしずかでした'],'Tema + adjetivo + pasado de la cópula.']],
+      ['likes','Gustos y preferencias','すき y きらい funcionan como adjetivos de tipo な; が marca lo que gusta dentro de esta construcción.',
+       ['Completa: わたしはさかな __ すきです。','が','を','へ'],['¿Qué significa りょうりがきらいです?','No me gusta cocinar/la cocina','Me gusta cocinar','La comida es cara'],
+       ['Completa: ほん __ すきです。 (marca lo que gusta)',['が'],'Partícula de la construcción de gusto.'],['Escribe «me gusta el té» sin sujeto explícito.',['おちゃがすきです'],'Nombre + が + すきです.']]
+    ],
+    [
+      ['te-form','Forma て','La formación depende del grupo: く→いて (excepto いく→いって), む/ぶ/ぬ→んで, る ichidan→て; する→して.',
+       ['¿Forma て de かく?','かいて','かって','かくて'],['¿Forma て de のむ?','のんで','のみて','のって'],
+       ['Transforma たべる a forma て.',['たべて'],'Verbo ichidan: quita る y añade て.'],['Transforma いく a forma て.',['いって'],'Es una excepción.']],
+      ['permission','Permiso y prohibición','てください pide; てもいいですか solicita permiso; てはいけません prohíbe.',
+       ['¿Cómo preguntas si puedes sentarte?','すわってもいいですか','すわってはいけません','すわってください'],['¿Qué frase prohíbe fumar?','たばこをすってはいけません','たばこをすってもいいです','たばこをすいます'],
+       ['Completa: まって __。 (Por favor, espera)',['ください'],'Petición con forma て.'],['Completa: ここでみずをのんで __。 (¿Puedo?)',['もいいですか'],'Permiso interrogativo.']],
+      ['sequence-reason','Secuencia y motivo','La forma て une acciones; から tras una oración explica su motivo.',
+       ['¿Qué expresa primero てをあらって、たべます?','Lavarse las manos','Comer','Dormir'],['Completa: あついです __、みずをのみます。','から','まで','へ'],
+       ['Transforma みる a la forma que enlaza acciones con て.',['みて'],'Verbo ichidan.'],['Completa: いそがしいです __、いきません。 (porque)',['から'],'Marca la razón.']]
+    ],
+    [
+      ['progressive','Acción en curso y estado','ている/ています indica una acción en curso o un estado resultante según el verbo.',
+       ['¿Qué describe una acción en curso?','いまほんをよんでいます','あしたほんをよみます','きのうほんをよみました'],['¿Qué significa すんでいます en わたしはとうきょうにすんでいます?','Vivo en Tokio','Voy a Tokio','Volví de Tokio'],
+       ['Completa: いまてがみをかいて __。 (acción en curso cortés)',['います'],'Añade います a la forma て.'],['Escribe la forma ています de たべる.',['たべています'],'Forma て + います.']],
+      ['adjective-link','Enlazar cualidades','Los adjetivos en い se unen con くて; los de tipo な con で.',
+       ['Completa: このへやはひろ __、あかるいです。','くて','いで','な'],['Completa: ここはしずか __、きれいです。','で','くて','な'],
+       ['Transforma やすい en forma de enlace de adjetivos.',['やすくて'],'い pasa a くて.'],['Transforma げんき en forma de enlace de adjetivos.',['げんきで'],'Añade で al adjetivo de tipo な.']],
+      ['purpose','Destino con propósito','La raíz de ます + に + いく/くる expresa el propósito del movimiento.',
+       ['¿Qué significa えをみにいきます?','Voy a ver cuadros','Veo cuadros ahora','Vengo de ver cuadros'],['Completa: ほんをかい __ いきます。','に','を','が'],
+       ['Completa: ごはんをたべ __ いきます。 (ir a comer)',['に'],'Raíz verbal + に + movimiento.'],['Completa: しゃしんを __ にいきます。 (ir a sacar fotos, とる)',['とり'],'Raíz antes de ます.']]
+    ],
+    [
+      ['dictionary','Forma de diccionario','La forma de diccionario termina en u; los verbos ichidan suelen perder る para construir ます, los godan cambian la mora final.',
+       ['¿Forma de diccionario de よみます?','よむ','よみる','よめる'],['¿Forma de diccionario de きます (venir)?','くる','きる','きます'],
+       ['Transforma はなします a forma de diccionario.',['はなす'],'La raíz はなし corresponde a はなす.'],['Transforma たべます a forma de diccionario.',['たべる'],'Añade る a la raíz.']],
+      ['short-negative','Negativo corto','Godan: la mora final pasa a la fila a + ない (う→わない); ichidan: る→ない; する→しない.',
+       ['¿Negativo corto de かう?','かわない','かあない','かうない'],['¿Negativo corto de する?','しない','すない','するない'],
+       ['Transforma かく a negativo corto.',['かかない'],'く cambia a か + ない.'],['Transforma おきる (levantarse) a negativo corto.',['おきない'],'Verbo ichidan.']],
+      ['quotations','Opiniones y peticiones negativas','Forma corta + とおもいます expresa una opinión; ないでください pide no hacer algo.',
+       ['¿Cuál significa «Creo que lloverá»?','あめがふるとおもいます','あめがふるにおもいます','あめがふってください'],['¿Cuál pide no tocar?','さわらないでください','さわってください','さわってもいいです'],
+       ['Completa: あしたさむい __ おもいます。 (creo que)',['と'],'Marca el contenido de la opinión.'],['Completa: はしらないで __。 (Por favor, no corras)',['ください'],'Petición negativa.']]
+    ],
+    [
+      ['short-past','Pasado corto','La forma た sigue los cambios de て: て→た y で→だ; el negativo ない pasa a なかった.',
+       ['¿Pasado corto de よむ?','よんだ','よみた','よんで'],['¿Pasado negativo corto de いく?','いかなかった','いきなかった','いってないでした'],
+       ['Transforma はなす a pasado corto afirmativo.',['はなした'],'す cambia a した.'],['Transforma たべない a pasado corto negativo.',['たべなかった'],'ない pasa a なかった.']],
+      ['modification','Modificar un sustantivo con un verbo','Una oración en forma corta puede modificar un sustantivo; no se añade una partícula de relativo.',
+       ['¿Cuál significa «la carta que escribí ayer»?','きのうかいたてがみ','きのうかいてがみ','きのうかきましたのてがみ'],['¿Qué modifica a ひと en ほんをよむひと?','La acción de leer libros','El libro como poseedor','El pasado de la persona'],
+       ['Completa: わたしが __ ほん (el libro que compré; pasado corto de かう)',['かった'],'Verbo inmediatamente antes del nombre.'],['Escribe «persona que estudia japonés» usando にほんごをべんきょうする.',['にほんごをべんきょうするひと'],'Oración corta + ひと.']],
+      ['not-yet','Acciones aún no realizadas','まだ + ていません indica que algo todavía no se ha hecho.',
+       ['¿Qué significa まだひるごはんをたべていません?','Todavía no he comido','Ya he comido','No comeré nunca'],['¿Cuál indica que ya has llegado?','もうつきました','まだついていません','まだつきませんでした'],
+       ['Completa: まだほんをよんで __。 (todavía no)',['いません'],'Negativo de います.'],['Completa: __ しゅくだいをしていません。 (todavía no)',['まだ'],'Adverbio que señala pendiente.']]
+    ],
+    [
+      ['comparison','Comparar dos elementos','A より B のほうが + adjetivo: B tiene más de esa cualidad que A.',
+       ['Completa: でんしゃよりくるまのほうが __ です。 (más barato)','やすい','やすく','やすな'],['¿Qué es más grande en ねこよりいぬのほうがおおきいです?','El perro','El gato','Ambos por igual'],
+       ['Completa: みずよりおちゃの __ がすきです。',['ほう'],'Construcción comparativa.'],['Completa: ふゆ __ なつのほうがあついです。',['より'],'Marca el término de comparación.']],
+      ['superlative-change','Superlativo y cambio','いちばん expresa el máximo en un grupo; い cambia a くなる y nombres/adjetivos な usan になる.',
+       ['¿Cuál significa «se volvió frío»?','さむくなりました','さむになりました','さむいになりました'],['¿Qué palabra expresa «el más» de un grupo?','いちばん','もう','まだ'],
+       ['Transforma あたたかい usando なる en forma de diccionario.',['あたたかくなる'],'い pasa a く.'],['Completa: げんき __ なりました。',['に'],'Adjetivo de tipo な + に.']],
+      ['intention','Intenciones y planes','Verbo de diccionario + つもりです expresa una intención; la forma corta negativa indica lo que se pretende no hacer.',
+       ['¿Qué significa あしたうみにいくつもりです?','Tengo intención de ir al mar mañana','Fui al mar ayer','Me gustaría haber ido al mar'],['¿Cuál expresa que no se tiene intención de comprarlo?','かわないつもりです','かいました','かってください'],
+       ['Completa: なつやすみにりょこうする __ です。 (intención)',['つもり'],'Sustantivo que expresa intención.'],['Completa: あした __ つもりです。 (intención de leer; よむ)',['よむ'],'Forma de diccionario.']]
+    ],
+    [
+      ['desire','Deseos con たい','Raíz de ます + たい expresa el deseo de realizar una acción; se comporta como un adjetivo en い.',
+       ['¿Cuál significa «quiero beber agua»?','みずをのみたいです','みずをのみます','みずをのみました'],['¿Qué expresa いきたくないです?','No quiero ir','No fui','No puedo ir'],
+       ['Transforma みます a forma de deseo corta.',['みたい'],'Raíz de ます + たい.'],['Transforma たべたい a negativo corto.',['たべたくない'],'たい se flexiona como adjetivo en い.']],
+      ['examples','Listar actividades con たり','Forma た + り enumera acciones representativas; la construcción suele terminar en する.',
+       ['¿Cuál enumera actividades de ejemplo?','よんだりかいたりします','よんでいます','よむとおもいます'],['¿Cuál es la forma たり de いく?','いったり','いきたり','いくたり'],
+       ['Transforma のむ a forma たり.',['のんだり'],'Pasado corto のんだ + り.'],['Completa: さんぽしたり、ほんをよんだり __。 (forma cortés presente)',['します'],'Cierra la enumeración con する.']],
+      ['experience','Experiencias pasadas','Forma た + ことがある expresa haber vivido una experiencia en alguna ocasión.',
+       ['¿Cuál indica haber visitado Kioto alguna vez?','きょうとにいったことがあります','きょうとにいくつもりです','きょうとにいっています'],['¿Qué significa すしをたべたことがありません?','Nunca he comido sushi','Como sushi a menudo','No quiero comer sushi'],
+       ['Completa: ゆきにさわったことが __。 (afirmativo cortés)',['あります'],'Experiencia pasada.'],['Completa: ふじさんを __ ことがあります。 (haber visto; みる)',['みた'],'Pasado corto.']]
+    ],
+    [
+      ['explanation','Explicar con んです','Forma corta + んです aporta contexto o explicación; con nombre/adjetivo な en presente afirmativo se usa なんです.',
+       ['¿Cuál pide una explicación natural de una situación?','どうしたんですか','どうしたをですか','どうしたなですか'],['Completa: きょうはやすみ __。','なんです','んですな','ですん'],
+       ['Completa: ねつがある __。 (explicación cortés)',['んです'],'Forma corta verbal + explicación.'],['Completa: あしたはしけん __。 (explicación cortés nominal)',['なんです'],'Nombre + な + んです.']],
+      ['advice','Consejos y exceso','たほうがいい recomienda hacer; ないほうがいい recomienda evitar; raíz verbal + すぎる expresa exceso.',
+       ['¿Cuál aconseja descansar?','やすんだほうがいいです','やすんだことがあります','やすんでもいいですか'],['¿Qué significa たべすぎました?','Comí demasiado','Comí poco','Quiero comer'],
+       ['Completa: むりをしない __。 (mejor no esforzarse demasiado)',['ほうがいいです'],'Consejo con forma negativa.'],['Transforma のみます a forma corta que significa «beber demasiado».',['のみすぎる'],'Raíz + すぎる.']],
+      ['obligation','Obligaciones','Forma negativa sin い + ければいけません expresa obligación; なくてもいいです indica que no es necesario.',
+       ['¿Cuál significa «tengo que estudiar»?','べんきょうしなければいけません','べんきょうしなくてもいいです','べんきょうしたことがあります'],['¿Qué significa いかなくてもいいです?','No es necesario ir','Hay que ir','No se puede ir'],
+       ['Completa: くすりをのまなければ __。 (obligación cortés)',['いけません'],'Final de la construcción de obligación.'],['Completa: あしたはやくおきなくても __。 (no es necesario)',['いいです'],'Concesión que expresa ausencia de obligación.']]
+    ]
+  ];
+  const curriculumRows=[],curriculumIndex=[];
+  for(const [li,concepts] of curriculumData.entries()){
+    const lesson=li+1;
+    for(const [slug,label,explanation,r1,r2,p1,p2] of concepts){
+      const concept='g1.l'+String(lesson).padStart(2,'0')+'.'+slug;
+      curriculumIndex.push(Object.freeze({id:concept,lesson,label,explanation}));
+      for(const [i,row] of [r1,r2,p1,p2].entries()){
+        const id='@kf:'+concept+'.'+(i+1),skill=i<2?'recognition':'production';
+        const base={id,concept,lesson,skill,stage:'beginner',prompt:row[0],explanation};
+        if(i<2){
+          // Rotate the correct option deterministically, avoiding a fixed-position cue.
+          const options=[row[1],row[2],row[3]].map((label,j)=>({id:'c'+j,label}));
+          const shift=(li+curriculumIndex.length+i)%3;
+          const rotated=options.slice(shift).concat(options.slice(0,shift));
+          curriculumRows.push(defineExercise({...base,type:'choice',format:'choice',options:rotated,answers:['c0'],hint:explanation}));
+        }else curriculumRows.push(defineExercise({...base,type:'recall',format:'text',normalizer:'ja',answers:row[1],hint:row[2]}));
+      }
+    }
+  }
+  Object.freeze(curriculumRows);Object.freeze(curriculumIndex);
+  function curriculumCatalogue({lesson,stage='beginner',concept}={}){
+    if(lesson!==undefined&&(!Number.isInteger(lesson)||lesson<1||lesson>12))throw new RangeError('Unknown GENKI lesson');
+    if(!['beginner','expanded','both'].includes(stage)||concept!==undefined&&!curriculumIndex.some(c=>c.id===concept))throw new RangeError('Unknown curriculum filter');
+    return curriculumRows.filter(e=>(lesson===undefined||e.lesson===lesson)&&(concept===undefined||e.concept===concept)&&(stage!=='beginner'||e.stage==='beginner'));
+  }
+  const curriculumLessons=()=>lessonTitles.map((label,i)=>({lesson:i+1,label,concepts:curriculumIndex.filter(c=>c.lesson===i+1)}));
+  // Evidence states use latest per-target outcomes, not raw repetition count.
+  // A ready concept requires recognition AND production on two distinct items.
+  // Retained additionally needs delayed success (>=24 h) per skill, still current.
+  function diagnoseCurriculum(history,{now=Date.now(),stage='beginner'}={}){
+    const rows=curriculumCatalogue({stage}),obs=observed(rows,history,now),byKey=new Map(),recent=new Map();
+    for(const o of obs){
+      const prev=byKey.get(o.key),success=o.correct&&!o.assisted;
+      byKey.set(o.key,{...o,success,delayed:success&&!!prev&&(prev.delayed||o.time-prev.time>=DAY_MS)});
+      const c=o.spec.concept,a=recent.get(c)||[];a.push(o);recent.set(c,a.slice(-8));
+    }
+    const concepts=curriculumIndex.map(meta=>{
+      const items=rows.filter(e=>e.concept===meta.id),skills={};
+      for(const skill of ['recognition','production']){
+        const available=items.filter(e=>e.skill===skill),seen=available.map(e=>byKey.get(e.id)).filter(Boolean);
+        skills[skill]={available:available.length,seen:seen.length,success:seen.filter(e=>e.success).length,delayed:seen.filter(e=>e.delayed).length};
+      }
+      const attempts=recent.get(meta.id)||[],seen=skills.recognition.seen+skills.production.seen,errors=attempts.filter(o=>!o.correct||o.assisted).length;
+      const ready=Object.values(skills).every(s=>s.seen>=2&&s.success===s.available);
+      const retained=ready&&Object.values(skills).every(s=>s.delayed>=1);
+      const status=!seen?'unseen':retained?'retained':ready?'ready':errors>=2||Object.values(skills).some(s=>s.seen>s.success)?'review':'learning';
+      return {...meta,status,skills,recentAttempts:attempts.length,recentErrors:errors,coverage:seen/items.length};
+    });
+    const lessons=curriculumLessons().map(l=>{
+      const cs=concepts.filter(c=>c.lesson===l.lesson),ready=cs.filter(c=>['ready','retained'].includes(c.status)).length;
+      return {lesson:l.lesson,label:l.label,ready,retained:cs.filter(c=>c.status==='retained').length,available:cs.length,seen:cs.filter(c=>c.status!=='unseen').length,concepts:cs};
+    });
+    const recommendedLesson=lessons.find(l=>l.ready<l.available)?.lesson??12;
+    return {lessons,concepts,recommendedLesson,ready:concepts.filter(c=>['ready','retained'].includes(c.status)).length,retained:concepts.filter(c=>c.status==='retained').length};
+  }
+  function planCurriculum(history,{reviews={},now=Date.now(),stage='beginner',lesson,concept,limit=10,newLimit=5,includeEarly=false,skill,type}={}){
+    if(skill!==undefined&&!['recognition','production'].includes(skill)||type!==undefined&&!exerciseTypes.has(type))throw new RangeError('Unknown practice filter');
+    const all=curriculumCatalogue({stage,lesson,concept});
+    const diagnostic=diagnoseCurriculum(history,{now,stage});
+    const get=id=>reviews instanceof Map?reviews.get(id):Object.hasOwn(reviews,id)?reviews[id]:undefined;
+    // In automatic mode, allow older/more advanced attempted items to become due,
+    // but admit new targets only from the earliest unfinished lesson.
+    const eligible=all.filter(e=>(!skill||e.skill===skill)&&(!type||e.type===type)&&(lesson!==undefined||concept!==undefined||get(e.id)||e.lesson===diagnostic.recommendedLesson));
+    return planExercises(eligible,{reviews,history,now,limit,newLimit,includeEarly});
+  }
+  const curriculum=Object.freeze({catalogue:curriculumCatalogue,lessons:curriculumLessons,diagnose:diagnoseCurriculum,plan:planCurriculum});
+  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;

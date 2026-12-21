@@ -91,3 +91,55 @@ test('final single kana never classified as yoon; final nasal and sokuon handled
  assert.equal(k.phonetics.analyze('ん').tokens[0].kind,'nasal');
  assert.equal(k.phonetics.analyze('っ').complete,false);
 });
+test('curriculum: exact coverage, compatible legacy IDs, staged catalogue and constrained scoring',()=>{
+ const rows=k.curriculum.catalogue(),lessons=k.curriculum.lessons(),all=k.exercises.starter('expanded').concat(rows);
+ assert.equal(rows.length,144);assert.equal(all.length,168);assert.equal(new Set(all.map(e=>e.id)).size,168);
+ assert.equal(lessons.length,12);assert.equal(lessons.flatMap(l=>l.concepts).length,36);
+ for(const l of lessons){
+  assert.equal(k.curriculum.catalogue({lesson:l.lesson}).length,12);
+  for(const c of l.concepts){
+   const subset=k.curriculum.catalogue({concept:c.id});assert.equal(subset.length,4);
+   assert.equal(subset.filter(e=>e.skill==='recognition').length,2);
+   assert.equal(subset.filter(e=>e.skill==='production').length,2);
+   for(const e of subset){
+    assert.equal(e.lesson,l.lesson);assert.equal(k.exercises.define(e).lesson,l.lesson);
+    assert.ok(!/[ァ-ヺ一-龯]/u.test(JSON.stringify(e)),e.id);
+    for(const answer of e.answers)assert.ok(k.exercises.grade(e,answer).correct,e.id);
+    assert.equal(k.exercises.grade(e,e.answers[0],{assisted:true}).unassisted,false);
+    assert.equal(k.exercises.grade(e,'∅').correct,false);
+    if(e.options)for(const o of e.options.filter(o=>!e.answers.includes(o.id)))assert.equal(k.exercises.grade(e,o.id).correct,false);
+   }
+  }
+ }
+ assert.throws(()=>k.curriculum.catalogue({lesson:13}));assert.throws(()=>k.curriculum.catalogue({concept:'__proto__'}));
+ assert.throws(()=>k.exercises.define({...rows[0],lesson:0}));
+});
+test('mastery requires distinct evidence in both skills; delay, duplicate, error and recovery',()=>{
+ const t=1000,d=86400000,c=k.curriculum.lessons()[0].concepts[0].id,rows=k.curriculum.catalogue({concept:c});
+ const ev=(id,e,time,ok=true,rate='good')=>({kind:'answer',id,x:e.id,time,ok,rate});
+ const read=(history,now)=>k.curriculum.diagnose(history,{now}).concepts.find(x=>x.id===c);
+ assert.equal(read([],t).status,'unseen');
+ const same=Array.from({length:20},(_,i)=>ev('r'+i,rows[0],t+i));
+ assert.equal(read(same,t+30).status,'learning');
+ const base=rows.map((e,i)=>ev('a'+i,e,t+i));
+ assert.equal(read(base,t+10).status,'ready');
+ const delayed=base.concat(ev('b1',rows[0],t+d),ev('b2',rows[2],t+d+2));
+ assert.equal(read(delayed,t+d+10).status,'retained');
+ assert.equal(read(delayed.concat(ev('next',rows[0],t+d+3)),t+d+10).status,'retained');
+ assert.equal(read(delayed.concat(ev('err',rows[2],t+d+4,false)),t+d+10).status,'review');
+ assert.equal(read(delayed.concat(ev('hint',rows[3],t+d+4,true,'hard')),t+d+10).status,'review');
+ assert.deepEqual(read(delayed.concat(delayed),t+d+10),read(delayed,t+d+10));
+ assert.equal(read(base.concat(ev('future',rows[0],t+d,false)),t+10).status,'ready');
+});
+test('curriculum planner recommends first unfinished lesson, admits due advanced items, honors explicit filters',()=>{
+ const t=1000,all=k.curriculum.catalogue(),L1=k.curriculum.catalogue({lesson:1}),L2=k.curriculum.catalogue({lesson:2});
+ const history=L1.map((e,i)=>({kind:'answer',id:'ok'+i,x:e.id,time:t,ok:true,rate:'good'}));
+ const reviews=k.learning.replay(all,history,{now:t});
+ assert.equal(k.curriculum.diagnose(history,{now:t}).recommendedLesson,2);
+ assert.ok(k.curriculum.plan(history,{reviews,now:t}).every(p=>L2.some(e=>e.id===p.id)));
+ const advanced=all.at(-1);reviews.set(advanced.id,{due:0,level:0});
+ assert.equal(k.curriculum.plan(history,{reviews,now:t})[0].id,advanced.id);
+ const targeted=k.curriculum.plan(history,{reviews,now:t,lesson:10,skill:'production',newLimit:3});
+ assert.equal(targeted.length,3);assert.ok(targeted.every(p=>p.skill==='production'&&p.id.includes('l10')));
+ assert.equal(k.curriculum.plan([], {now:t,concept:L1[0].concept,newLimit:2}).length,2);
+});
