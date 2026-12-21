@@ -45,6 +45,10 @@ KanaForge is designed as the shared kana layer for Hikari Academy. Hikari retain
 
 Run `node --test test.cjs` before vendoring a release. Check that glyph keys and order remain stable when updating Hikari.
 
+## Learning references
+
+See [learning references and content policy](docs/LEARNING-REFERENCES.md). The engine is independent and uses original implementation and general Japanese language facts, not textbook quiz banks.
+
 ## License
 
 MIT. The kana inventory and readings are general language facts; code is provided as-is. See LICENSE.
