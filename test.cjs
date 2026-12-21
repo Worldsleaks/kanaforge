@@ -204,7 +204,7 @@ test('personalized practice prioritizes actual errors, fresh related variants, c
 test('versioned exam bank and branch reconciliation: confirmed prefix, incompatible suffix, recovery',()=>{
  const v1={...k.exam.create([],{seed:123,lesson:12,length:20}),version:1};delete v1.bank;
  const v2=k.exam.create([],{seed:123,lesson:12,length:20});
- assert.equal(v2.bank,'cf-130');assert.deepEqual(k.exam.replay(v1),k.exam.replay({...v2,bank:'g1-060'}));
+ assert.equal(v2.bank,'cf-131');assert.deepEqual(k.exam.replay(v1),k.exam.replay({...v2,bank:'g1-060'}));
  const branch=(outcome,n)=>{let a=[],p='';for(let i=0;i<n;i++){let q=k.exam.replay(v1,a).next; a.push({id:q.id,outcome,step:i,path:p,key:outcome+i});p+=outcome==='correct'?'c':'i';}return a};
  const win=branch('correct',3),lose=branch('incorrect',10);
  let r=k.exam.reconcile(v1,[...win,...lose]);assert.equal(r.state.completed,3);assert.equal(r.path,'ccc');assert.equal(r.discarded,10);
@@ -256,7 +256,7 @@ test('memory plans bounded by duration, scope, new cap and stable IDs; no respon
 });
 
 test('Content Factory compiles deterministic original exercises, immutable records and bounded filters',()=>{
- const c=k.content,all=c.catalogue({stage:'expanded'});assert.ok(all.length>=27);
+ const c=k.content,all=c.activeCatalogue({stage:'expanded'});assert.ok(all.length>=27);
  assert.equal(new Set(all.map(e=>e.id)).size,all.length);assert.equal(new Set(all.map(e=>e.prompt)).size,all.length);
  for(const e of all){assert.ok(c.origin(e.id));assert.ok(c.record(c.origin(e.id)));assert.ok(Object.isFrozen(e));assert.equal(k.exercises.grade(e,e.answers[0]).correct,true,e.id);assert.equal(k.exercises.grade(e,e.answers[0],{assisted:true}).unassisted,false);assert.equal(k.exercises.grade(e,'∅').correct,false);if(e.options)for(const o of e.options.filter(o=>!e.answers.includes(o.id)))assert.equal(k.exercises.grade(e,o.id).correct,false);}
  assert.equal(c.coverage().reduce((n,r)=>n+r.exercises,0),all.length);
@@ -281,13 +281,13 @@ test('Content Factory rejects duplicates, ambiguous bare readings, unsafe stage 
 
 test('historical exam banks remain byte-for-byte unchanged across releases',()=>{
  const hash=a=>require('node:crypto').createHash('sha256').update(JSON.stringify(a)).digest('hex');
- const expected={'g1-060':'8822b3e300146522b4af80290f13443b325e57066f1cce6589ae9aa807df8064','g1-070':'ebb7e0f89bf71aab81c42f92e5ce71c60e8a50b5f92a5414e166bbb7af73768a','cf-090':'44a540a0bda398237b78fecd228046b46b49f36a1bbfbb541c2147351fed2afa','cf-100':'689cc62fb15e7f8335c53f58485990015ff201981b65ed9125de5a12d589284e','cf-110':'7714dbe36a2664609cd2c2e34f8aad07b3d39180a0a59f71044158f1153f19f9'};
+ const expected={'g1-060':'8822b3e300146522b4af80290f13443b325e57066f1cce6589ae9aa807df8064','g1-070':'ebb7e0f89bf71aab81c42f92e5ce71c60e8a50b5f92a5414e166bbb7af73768a','cf-090':'44a540a0bda398237b78fecd228046b46b49f36a1bbfbb541c2147351fed2afa','cf-100':'689cc62fb15e7f8335c53f58485990015ff201981b65ed9125de5a12d589284e','cf-110':'7714dbe36a2664609cd2c2e34f8aad07b3d39180a0a59f71044158f1153f19f9','cf-130':'ab3b3772cb06a9523b01e462b9ffd9023e08888f37ba60b9f1a7a2b88ff16d2d'};
  for(const [bank,digest] of Object.entries(expected))assert.equal(hash(k.exam.catalogue({stage:'expanded',bank})),digest,bank);
 });
 
 
 test('N5 expansion covers all 12 lessons and keeps mastery anchors separate',()=>{
- const c=k.content;const coverage=c.coverage();assert.equal(c.words({stage:'expanded'}).length,544);assert.equal(c.concepts({stage:'expanded'}).length,49);assert.equal(c.passages({stage:'expanded'}).length,25);assert.equal(c.catalogue({stage:'expanded'}).filter(e=>['p090','p100'].includes(c.record(c.origin(e.id)).pack)).length,1235);
+ const c=k.content;const coverage=c.coverage();assert.equal(c.words({stage:'expanded'}).length,544);assert.equal(c.concepts({stage:'expanded'}).length,49);assert.equal(c.passages({stage:'expanded'}).length,25);assert.equal(c.catalogue({stage:'expanded'}).filter(e=>['p090','p100'].some(p=>e.id.startsWith('@kf:cf.'+p+'.'))).length,1235);
  assert.ok(coverage.every(l=>l.words>=35&&l.concepts>=4&&l.passages>=2&&l.recognition&&l.production));
  assert.equal(k.curriculum.lessons().flatMap(l=>l.concepts).length,36);
  assert.equal(k.exam.catalogue({bank:'cf-090',stage:'expanded'}).length,807);
@@ -319,5 +319,21 @@ test('kanji in context: 114 unique characters, separate example words, expanded 
  const c=k.content,kanji=c.kanji({stage:'expanded'});assert.equal(kanji.length,114);assert.equal(new Set(kanji.map(k=>k.glyph)).size,114);assert.equal(c.kanji().length,0);
  for(const row of kanji){const [a,b]=row.examples,targets=c.catalogue({stage:'expanded',concept:row.id});assert.ok(a.written.includes(row.glyph)&&b.written.includes(row.glyph));assert.notEqual(a.written,b.written);assert.equal(targets.length,2);assert.ok(targets.every(e=>e.stage==='expanded'&&k.exam.item(e.id)));assert.equal(k.exercises.grade(targets[1],b.reading).correct,true);assert.equal(k.exercises.grade(targets[1],b.written).correct,false);}
  assert.equal(k.exam.catalogue({stage:'expanded',bank:'cf-130'}).length,2291);assert.equal(k.exam.catalogue({stage:'beginner',bank:'cf-130'}).length,k.exam.catalogue({stage:'beginner',bank:'cf-110'}).length);
- assert.equal(c.catalogue({stage:'expanded'}).length,1583);assert.equal(c.catalogue().length,1229);
+ assert.equal(c.activeCatalogue({stage:'expanded'}).length,1583);assert.equal(c.activeCatalogue().length,1229);assert.equal(c.catalogue({stage:'expanded'}).length,1587);
+});
+
+test('editorial revisions preserve all historical IDs and rule them out of new practice',()=>{
+ const c=k.content,active=c.activeCatalogue({stage:'expanded'}),archived=c.revisions(),bank=k.exam.catalogue({stage:'expanded'});
+ assert.equal(archived.length,4);assert.equal(bank.length,2291);
+ const legacy=[...k.exercises.starter('expanded'),...k.curriculum.catalogue({stage:'expanded'}),...k.advanced.catalogue({stage:'expanded'}).filter(e=>!e.id.startsWith('@kf:cf.'))];
+ const legacyPrompts=new Set(legacy.map(e=>e.prompt));assert.ok(active.every(e=>!legacyPrompts.has(e.prompt)));
+ const script=/[\p{Script=Han}\p{Script=Katakana}ー]/u;
+ assert.ok(c.activeCatalogue().every(e=>!script.test([e.prompt,e.explanation,e.hint,...e.answers,...(e.options||[]).map(o=>o.label)].join(' '))));
+ for(const {from,to} of archived){
+  assert.equal(c.isRetired(from),true);assert.equal(c.origin(from),c.origin(to));
+  assert.ok(k.exam.item(from));assert.ok(k.exam.item(to));assert.ok(!bank.some(e=>e.id===from));assert.ok(bank.some(e=>e.id===to));
+  const history=[{kind:'answer',id:'old',x:from,time:1000,ok:false,rate:'again'}];
+  assert.ok(k.memory.profile(history,{now:1000}).items.some(e=>e.id===from));
+  assert.ok(!k.personalized.plan(history,{now:1000,limit:30}).some(e=>e.id===from));
+ }
 });

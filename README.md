@@ -1,6 +1,10 @@
 # KanaForge · かな
 
 
+## 0.13.1 — Editorial hotfix
+
+Four append-only exercise revisions: two duplicate legacy prompts and two beginner-stage feedback examples. The previous IDs and exam banks remain available for saved sessions; new exams (`cf-131`) and personalized practice exclude retired IDs. Use `content.activeCatalogue()` for new rounds, `content.catalogue()` for historical lookup, and `content.revisions()` for the replacement map. Active content totals are unchanged.
+
 ## 0.13.0 — Contextual kanji
 
 114 frequent beginner kanji, each with two real vocabulary examples and their explicit kana readings. The 228 new targets teach whole-word reading (recognition and constrained production), exclusively in the expanded stage. `content.kanji({lesson,stage})` exposes glyphs and examples; new mixed exam bank `cf-130` incorporates these targets, but all previous banks and answer keys are preserved. This is a practical starter selection, not an official JLPT character inventory, stroke-order dataset or handwriting recognizer.
