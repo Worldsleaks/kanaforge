@@ -1,7 +1,7 @@
 /* KanaForge 0.19.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.19.0';
+  const version = '0.20.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -1208,6 +1208,54 @@ const KanaForge = (() => {
   }
   const transfer=Object.freeze({profile:transferProfile});
 
-  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer});
+  // Opt-in editorial contrast diagnostics. An exact choice is interpreted only
+  // during feedback; historical events contain outcomes, never raw learner text.
+  const diagnosticRows = [["l01.identity.1","Tema frente a objeto y destino",["l01.identity.3"],["を","を marca un objeto directo; aquí se presenta el tema de una identidad."],["に","En esta identidad se marca el tema, no un destino."]],["l01.possession.2","Orden de la relación nominal",["l01.possession.3","l01.possession.4"],["Una universidad de la biblioteca","A の B describe B mediante A: primero la universidad, luego la biblioteca."],["Un libro universitario","としょかん significa biblioteca, no libro; の relaciona los dos nombres."]],["l02.demonstratives.1","Distancia del demostrativo",["l02.demonstratives.3","l02.demonstratives.4"],["このほん","この corresponde a algo cercano al hablante; aquí el libro está junto al interlocutor."],["あのほん","あの corresponde a algo alejado de ambos; aquí está junto al interlocutor."]],["l02.negation.1","Negación de un sustantivo",["l02.negation.3"],["せんせいません","ません se añade a la base de un verbo; せんせい es un sustantivo."],["せんせいくないです","くない niega un adjetivo en い; せんせい es un sustantivo."]],["l03.object-place.1","Lugar donde ocurre una acción",["l03.object-place.3"],["に","に puede marcar localización de existencia o destino; aquí se indica dónde sucede la acción."],["が","が marca el sujeto; el parque es el lugar donde se corre."]],["l03.time-destination.1","Partícula de hora concreta",["l03.time-destination.3"],["を","を marca objeto directo, no la hora concreta de levantarse."],["で","で puede marcar el lugar de una acción, no esta hora concreta."]],["l04.existence.2","Existencia de seres vivos",["l04.existence.4"],["あります","Para la existencia de una persona o animal se usa います, no あります."],["いきます","いきます indica ir; la frase describe que hay un gato en casa."]],["l04.past-polite.1","Tiempo pasado cortés",["l04.past-polite.3","l04.past-polite.4"],["きのうかきます","きのう sitúa la acción en el pasado; ます no marca pasado."],["きのうかきません","ません niega en no pasado; la frase pide un pasado afirmativo."]],["l05.i-adjectives.1","Negación de adjetivos en い",["l05.i-adjectives.3"],["さむいじゃない","La negación corta regular de un adjetivo い sustituye la い final por くない."],["さむない","Falta く en la forma negativa estándar que se practica aquí."]],["l05.na-adjectives.1","Adjetivo な delante de nombre",["l05.na-adjectives.3"],["い","しずか es adjetivo な; no se convierte en adjetivo い."],["の","Aquí しずか modifica al nombre como adjetivo な."]],["l06.te-form.1","Forma て de verbos en く",["@kf:verb.kiku.te","l06.te-form.4"],["かって","Para かく, el cambio regular es く → いて; いく es una excepción."],["かくて","No se añade て directamente a la forma de diccionario."]],["l06.permission.1","Permiso frente a prohibición y petición",["l06.permission.3","l06.permission.4"],["すわってはいけません","Esta forma indica prohibición; la pregunta pide permiso."],["すわってください","Esta forma pide a alguien que se siente; no solicita permiso."]],["l07.progressive.1","Acción en curso frente a pasado y futuro",["l07.progressive.3","l07.progressive.4"],["あしたほんをよみます","あした sitúa la acción mañana; no describe una acción en curso."],["きのうほんをよみました","きのう y ました describen una acción pasada."]],["l07.adjective-link.1","Enlace de adjetivos en い",["l07.adjective-link.3"],["いで","El adjetivo い enlaza sustituyendo su い final por くて."],["な","な enlaza ciertos adjetivos con un nombre, no dos adjetivos aquí."]],["l08.short-negative.1","Negativo corto de verbo terminado en う",["@kf:verb.au.negative","l08.short-negative.3"],["かあない","En verbos godan que terminan en う, la negación cambia う por わ antes de ない."],["かうない","No se añade ない directamente a la forma de diccionario de este verbo."]],["l08.quotations.1","Cita de pensamiento con と",["l08.quotations.3"],["あめがふるにおもいます","El contenido de un pensamiento se introduce con と."],["あめがふってください","ください formula una petición, no una opinión."]],["l09.short-past.1","Pasado corto de verbos en む",["@kf:verb.nomu.past","l09.short-past.3"],["よみた","Para よむ, el pasado corto regular termina en んだ."],["よんで","よんで es la forma て; el pasado corto es distinto."]],["l09.not-yet.2","Ya frente a todavía no",["l09.not-yet.3","l09.not-yet.4"],["まだついていません","まだ con negación indica que la llegada aún no ha ocurrido."],["まだつきませんでした","La opción es negativa en pasado, no la afirmación de que ya llegó."]],["l10.comparison.2","Dirección de la comparación",["l10.comparison.3","l10.comparison.4"],["El gato","より introduce el referente de comparación; のほうが marca el lado descrito como mayor."],["Ambos por igual","La construcción compara diferencias, no igualdad."]],["l10.superlative-change.1","Cambio de estado con adjetivo en い",["l10.superlative-change.3","l10.superlative-change.4"],["さむになりました","Con un adjetivo い, se usa la forma en く antes de なる."],["さむいになりました","に se usa con nombres y adjetivos な; el adjetivo い va en く."]],["l11.desire.1","Deseo frente a hecho o acción pasada",["l11.desire.3","l11.desire.4"],["みずをのみます","ます expresa una acción no pasada; no expresa por sí solo deseo."],["みずをのみました","ました sitúa la acción en pasado; no expresa deseo."]],["l11.experience.1","Experiencia frente a intención y acción en curso",["l11.experience.3","l11.experience.4"],["きょうとにいくつもりです","つもりです expresa una intención, no una experiencia anterior."],["きょうとにいっています","ています describe acción o estado según el contexto; no expresa haber visitado alguna vez por sí solo."]],["l12.explanation.2","Explicación nominal con なんです",["l12.explanation.3","l12.explanation.4"],["んですな","El nombre やすみ requiere な antes de んです en esta construcción."],["ですん","El orden de la forma explicativa nominal es な + んです."]],["l12.obligation.1","Obligación frente a ausencia de necesidad",["l12.obligation.3","l12.obligation.4"],["べんきょうしなくてもいいです","Esta opción indica que no es necesario estudiar, no que sea obligatorio."],["べんきょうしたことがあります","Esta opción expresa una experiencia anterior, no una obligación."]]];
+  const diagnosticId=key=>key.startsWith('@kf:')?key:'@kf:g1.'+key;
+  const diagnosticCatalog=new Map([...curriculumRows,...verbRows].map(e=>[e.id,e]));
+  const diagnosticRules=new Map();
+  for(const [key,focus,targets,...patterns] of diagnosticRows){
+    const id=diagnosticId(key),source=diagnosticCatalog.get(id),ids=targets.map(diagnosticId);
+    if(!source||source.format!=='choice'||content.isRetired(id)||diagnosticRules.has(id)||!ids.length||new Set(ids).size!==ids.length||
+      ids.some(x=>{const target=diagnosticCatalog.get(x);return !target||target.id===id||target.concept!==source.concept||target.lesson!==source.lesson||target.stage!==source.stage||target.skill!=='production'||content.isRetired(x);}))throw new Error('Invalid diagnostic targets '+id);
+    const cases=patterns.map(([label,explanation])=>{
+      const option=source.options.find(o=>o.label===label);
+      if(!option||source.answers.includes(option.id)||!explanation||/[\p{Script=Han}\p{Script=Katakana}]/u.test(explanation))throw new Error('Invalid diagnostic distractor '+id);
+      return Object.freeze({option:option.id,explanation});
+    });
+    if(cases.length!==source.options.length-source.answers.length||new Set(cases.map(c=>c.option)).size!==cases.length)throw new Error('Incomplete diagnostic contrast '+id);
+    diagnosticRules.set(id,Object.freeze({id,focus,concept:source.concept,lesson:source.lesson,skill:source.skill,targets:Object.freeze(ids),cases:Object.freeze(cases)}));
+  }
+  function diagnosticExplain(id,response,{stage='beginner'}={}){
+    if(!['beginner','expanded'].includes(stage))throw new RangeError('Invalid diagnostic stage');
+    const rule=diagnosticRules.get(id);if(!rule||typeof response!=='string')return null;
+    const match=rule.cases.find(c=>c.option===response);
+    return match?{id,focus:rule.focus,lesson:rule.lesson,concept:rule.concept,message:match.explanation,targets:[...rule.targets],evidence:'selected-distractor'}:null;
+  }
+  // Strict outcome contract: a source attempt is not evidence of its selected
+  // distractor after the response is discarded. Exams/skips cannot award success.
+  function diagnosticProfile(history,{stage='beginner',lesson=12,now=Date.now(),reviews={},reserved=[],limit=4}={}){
+    if(!Array.isArray(history)||!['beginner','expanded'].includes(stage)||!cfLesson(lesson)||!Number.isFinite(now)||now<0||!reviews||typeof reviews!=='object'||!Array.isArray(reserved)||!Number.isInteger(limit)||limit<1||limit>10)throw new TypeError('Invalid diagnostic scope');
+    const all=[...diagnosticRules.values()].filter(r=>r.lesson<=lesson),known=new Map(all.flatMap(r=>[r.id,...r.targets]).map(id=>[id,diagnosticCatalog.get(id)])),seen=new Set(),latest=new Map(),counts=new Map();
+    const entries=history.map((e,i)=>({e,i})).filter(({e})=>e&&e.kind==='answer'&&e.exam!==true&&identifier(e.id)&&known.has(e.x)&&Number.isFinite(e.time)&&e.time>=0&&e.time<=now&&typeof e.ok==='boolean'&&
+      (e.method===undefined||e.method==='kf-'+known.get(e.x).skill)).sort((a,b)=>a.e.time-b.e.time||a.i-b.i);
+    for(const {e} of entries){
+      if(seen.has(e.id))continue;seen.add(e.id);
+      const outcome=!e.ok?'incorrect':e.assisted===true||e.rate==='hard'?'assisted':['good','easy'].includes(e.rate)||e.rate===undefined&&e.assisted===false?'clean':'unconfirmed';
+      latest.set(e.x,{time:e.time,outcome});counts.set(e.x,(counts.get(e.x)||0)+1);
+    }
+    const blocked=new Set(reserved),get=id=>reviews instanceof Map?reviews.get(id):Object.hasOwn(reviews,id)?reviews[id]:undefined;
+    const rows=all.flatMap(r=>{
+      const source=latest.get(r.id);if(!source||source.time<now-30*DAY_MS||!['incorrect','assisted'].includes(source.outcome))return [];
+      const targets=r.targets.map(id=>{const last=latest.get(id),review=get(id);const fresh=!last&&!review, due=Number.isFinite(review?.due)&&review.due<=now;return {id,skill:'production',latest:last?.outcome??'unseen',eligible:!blocked.has(id)&&(fresh||due)&&!(last?.outcome==='clean'&&last.time>=source.time)};});
+      // A practice recommendation is not a diagnosis of a misconception.
+      return [{id:r.id,focus:r.focus,lesson:r.lesson,concept:r.concept,outcome:source.outcome,attempts:counts.get(r.id),last:source.time,targets}];
+    }).sort((a,b)=>Number(b.outcome==='incorrect')-Number(a.outcome==='incorrect')||b.last-a.last||a.lesson-b.lesson||a.id.localeCompare(b.id));
+    const selected=[],used=new Set();
+    for(const row of rows)for(const t of row.targets)if(t.eligible&&!used.has(t.id)&&selected.length<limit){used.add(t.id);selected.push({id:t.id,sourceId:row.id,concept:row.concept,lesson:row.lesson,skill:t.skill,focus:row.focus,reason:'observed-difficulty'});break;}
+    return {stage,lesson,available:all.length,observed:all.filter(r=>latest.has(r.id)).length,rows,selected};
+  }
+  const diagnostics=Object.freeze({catalogue:()=>[...diagnosticRules.values()].map(({cases,...r})=>({...r,targets:[...r.targets]})),explain:diagnosticExplain,profile:diagnosticProfile});
+  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;

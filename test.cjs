@@ -536,3 +536,37 @@ test('transfer observations remain opt-in and do not alter grades, bank selectio
  const result=k.transfer.profile(h,{now:day});assert.equal(result.totals.firstDelayed,1);assert.equal(result.totals.delayedCurrent,1);
  assert.equal(k.exam.create(h,{now:day}).bank,'cf-180');assert.deepEqual(k.curriculum.diagnose(h,{now:day}),d);assert.deepEqual(k.memory.plan(h,{now:day,minutes:5}),p);assert.equal(JSON.stringify(h),before);
 });
+
+test('editorially mapped choice distractors offer explicit distinct same-concept practice without leaking responses',()=>{
+ const d=k.diagnostics,rows=d.catalogue(),pool=new Map([...k.curriculum.catalogue(),...k.advanced.catalogue()].map(e=>[e.id,e]));
+ assert.equal(rows.length,24);assert.equal(new Set(rows.map(r=>r.lesson)).size,12);
+ let cases=0;
+ for(const row of rows){
+  const q=pool.get(row.id);assert.ok(row.targets.length>0);
+  for(const id of row.targets){const target=pool.get(id);assert.notEqual(id,row.id);assert.equal(target.concept,q.concept);assert.equal(target.lesson,q.lesson);assert.equal(target.skill,'production');assert.equal(k.content.isRetired(id),false)}
+  for(const o of q.options){const found=d.explain(row.id,o.id);
+   if(q.answers.includes(o.id))assert.equal(found,null);
+   else{assert.equal(found.evidence,'selected-distractor');assert.ok(found.message);assert.deepEqual(found.targets,row.targets);assert.equal('response' in found,false);assert.equal('option' in found,false);cases++}
+  }
+ }
+ assert.equal(cases,48);assert.equal(d.explain(rows[0].id,'unrecognized private answer'),null);assert.equal(d.explain('@kf:unknown','c1'),null);
+ const mutated=rows[0];mutated.targets.length=0;assert.ok(d.catalogue()[0].targets.length);
+});
+test('historical conceptual difficulty is outcome-only, scope-bound, deduplicated and offers at most one eligible target per focus',()=>{
+ const d=k.diagnostics,day=86400000,t=1700000000000;
+ const source='@kf:g1.l01.identity.1',target='@kf:g1.l01.identity.3',other='@kf:g1.l02.negation.1';
+ const answer=(id,x,time,ok,rate,extra={})=>({kind:'answer',id,x,time,ok,rate,method:x===target?'kf-production':'kf-recognition',...extra});
+ const fail=answer('a',source,t-day,false,'again',{response:'PRIVATE'});
+ const base=[fail,fail,answer('b',other,t-100,true,'hard'),answer('exam',source,t-1,true,'good',{exam:true}),answer('future',source,t+1,true,'good'),answer('wrong',source,t-1,true,'good',{method:'n5grammar'})];
+ const r=d.profile(base,{lesson:1,now:t});assert.equal(r.rows.length,1);assert.equal(r.rows[0].attempts,1);assert.equal(r.rows[0].outcome,'incorrect');assert.equal(r.selected[0].id,target);assert.equal(JSON.stringify(r).includes('PRIVATE'),false);
+ assert.equal(d.profile(base,{lesson:2,now:t}).rows.length,2);
+ assert.equal(d.profile(base,{lesson:1,now:t,reserved:[target]}).selected.length,0);
+ assert.equal(d.profile(base,{lesson:1,now:t,reviews:new Map([[target,{due:t+1}]])}).selected.length,0);
+ assert.equal(d.profile(base,{lesson:1,now:t,reviews:new Map([[target,{due:t-1}]])}).selected[0].id,target);
+ assert.equal(d.profile([...base,answer('new',target,t,true,'good')],{lesson:1,now:t,reviews:new Map([[target,{due:t-1}]])}).selected.length,0);
+ assert.equal(d.profile([...base,answer('recovery',source,t,true,'good')],{lesson:1,now:t}).rows.length,0);
+ assert.equal(d.profile([answer('old',source,t-31*day,false,'again')],{lesson:1,now:t}).rows.length,0);
+ assert.equal(d.profile([answer('exam-only',source,t,false,'again',{exam:true})],{lesson:1,now:t}).rows.length,0);
+ assert.equal(d.profile([answer('legacy',source,t,true,undefined)],{lesson:1,now:t}).rows.length,0);
+ assert.equal(d.profile(base,{lesson:2,now:t,limit:1}).selected.length,1);
+});
