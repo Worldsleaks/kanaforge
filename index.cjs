@@ -1,7 +1,7 @@
-/* KanaForge 0.6.0 — dependency-free kana catalogue, checking and practice planning. */
+/* KanaForge 0.8.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.6.0';
+  const version = '0.8.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -602,21 +602,142 @@ const KanaForge = (() => {
     const lesson=i+1,labels=[answer,a,b],shift=(i+1)%3,rot=labels.slice(shift).concat(labels.slice(0,shift));
     return defineExercise(choice('kanji.l'+String(lesson).padStart(2,'0'),'vocabulary','vocab.l'+String(lesson).padStart(2,'0'),'¿Cómo se lee '+jp+'?',rot,rot.indexOf(answer),jp+' se lee '+answer+'.','Lee el conjunto de caracteres.',{lesson,domain:'vocabulary',difficulty:2,stage:'expanded'}));
   }));
-  const advancedRows=Object.freeze([...verbRows,...listenRows,...readingRows,...vocabRows,...kanjiRows]);
+  const advancedRows060=Object.freeze([...verbRows,...listenRows,...readingRows,...vocabRows,...kanjiRows]);
+  // 0.7 — independently written lesson companion. Each entry has a stable key,
+  // with separate word recognition and constrained recall targets; not textbook items.
+  const lessonWords=[
+    [['がくせい','estudiante'],['せんせい','profesor'],['だいがく','universidad'],['いしゃ','médico'],['かいしゃいん','empleado de empresa'],['ともだち','amigo'],['なまえ','nombre'],['くに','país'],['にほんご','japonés (idioma)'],['りゅうがくせい','estudiante extranjero']],
+    [['ほん','libro'],['かさ','paraguas'],['かばん','bolso'],['とけい','reloj'],['くつ','zapatos'],['さいふ','cartera'],['いくら','cuánto cuesta'],['みせ','tienda'],['えん','yen'],['でんわ','teléfono']],
+    [['あさ','mañana (parte del día)'],['ひる','mediodía'],['よる','noche'],['まいにち','todos los días'],['きょう','hoy'],['あした','mañana (día siguiente)'],['みず','agua'],['ごはん','arroz cocido'],['えいが','película'],['おんがく','música']],
+    [['きのう','ayer'],['せんしゅう','la semana pasada'],['こうえん','parque'],['びょういん','hospital'],['えき','estación'],['つくえ','escritorio'],['いす','silla'],['うえ','encima'],['した','debajo'],['となり','al lado']],
+    [['おおきい','grande'],['ちいさい','pequeño'],['あたらしい','nuevo'],['ふるい','antiguo'],['おいしい','delicioso'],['むずかしい','difícil'],['やさしい','amable'],['しずか','tranquilo'],['きれい','bonito'],['すき','que gusta']],
+    [['まど','ventana'],['まち','ciudad'],['てがみ','carta'],['て','mano'],['みち','camino'],['いりぐち','entrada'],['でぐち','salida'],['しゅくだい','deberes'],['しつもん','pregunta'],['やすみ','descanso']],
+    [['ちち','mi padre'],['はは','mi madre'],['あに','mi hermano mayor'],['あね','mi hermana mayor'],['おとうと','hermano menor'],['いもうと','hermana menor'],['かぞく','familia'],['しゃしん','fotografía'],['め','ojo'],['かみのけ','pelo de la cabeza']],
+    [['あめ','lluvia'],['ゆき','nieve'],['はれ','tiempo despejado'],['くもり','tiempo nublado'],['てんき','tiempo atmosférico'],['こんしゅう','esta semana'],['らいしゅう','la próxima semana'],['たぶん','probablemente'],['いつも','siempre'],['ときどき','a veces']],
+    [['しけん','examen'],['せいせき','calificaciones'],['べんきょう','estudio'],['じゅぎょう','clase lectiva'],['きょうしつ','aula'],['としょかん','biblioteca'],['つぎ','siguiente'],['まえ','antes'],['あと','después'],['まだ','todavía']],
+    [['はる','primavera'],['なつ','verano'],['あき','otoño'],['ふゆ','invierno'],['うみ','mar'],['やま','montaña'],['ちかい','cerca'],['とおい','lejos'],['はやい','temprano'],['おそい','tarde']],
+    [['りょこう','viaje'],['ひこうき','avión'],['ちず','mapa'],['きっぷ','billete'],['にもつ','equipaje'],['おみやげ','recuerdo de viaje'],['りょうり','cocina (comida)'],['さかな','pescado'],['にく','carne'],['やさい','verduras']],
+    [['あたま','cabeza'],['おなか','vientre'],['のど','garganta'],['くすり','medicina'],['ねつ','fiebre'],['かぜ','resfriado'],['からだ','cuerpo'],['げんき','con energía'],['つかれ','cansancio'],['しんぱい','preocupación']]
+  ];
+  const rotateChoices=(right,others,n)=>{const a=[right,...others];const shift=n%a.length;const labels=a.slice(shift).concat(a.slice(0,shift));return [labels,labels.indexOf(right)];};
+  const wordRows=lessonWords.flatMap((rows,i)=>rows.flatMap(([jp,es],j)=>{
+    const lesson=i+1,key='path.l'+String(lesson).padStart(2,'0')+'.word.'+(j+1),concept='vocab.l'+String(lesson).padStart(2,'0');
+    const [labels,index]=rotateChoices(es,[rows[(j+3)%10][1],rows[(j+7)%10][1]],i+j);
+    return [
+      defineExercise(choice(key+'.r','vocabulary',concept,'Elige el significado de '+jp+'.',labels,index,jp+' — '+es+'.','Identifica la palabra de esta lección.',{lesson,domain:'vocabulary',difficulty:1})),
+      defineExercise(written(key+'.p','vocabulary',concept,'Escribe en hiragana la palabra del vocabulario de esta lección: '+es+'.',[jp],'ja',es+' — '+jp+'.','Recuerda la forma exacta estudiada; este ejercicio pide la palabra de la lista.',{lesson,domain:'vocabulary',difficulty:2}))
+    ];
+  }));
+  // Two fresh passages per lesson, two explicit comprehension targets per passage.
+  // Spanish questions avoid introducing Japanese grammar beyond the intended unit.
+  const extraReadings=[
+    ['わたしは みなです。にほんじんです。だいがくの がくせいです。',['¿Cómo se llama?','Mina','Riko','Aya'],['¿Qué hace?','Estudia en la universidad','Es médica','Trabaja en una tienda']],
+    ['たろうさんは いしゃです。ゆきさんは せんせいです。ゆきさんは たろうさんの ともだちです。',['¿Quién es médico?','Taro','Yuki','Mina'],['¿Qué relación tienen?','Son amigos','Son hermanos','Son compañeros de clase']],
+    ['これは わたしの かさです。それは りんさんの かばんです。あれは せんせいの ほんです。',['¿A quién pertenece el bolso?','A Rin','Al hablante','Al profesor'],['¿Qué objeto pertenece al profesor?','El libro','El paraguas','El bolso']],
+    ['ここは みせです。この ほんは ごひゃくえんです。その かさは せんえんです。',['¿Dónde están?','En una tienda','En la estación','En la escuela'],['¿Qué cuesta 500 yenes?','El libro','El paraguas','El reloj']],
+    ['まいあさ ろくじに おきます。しちじに ごはんを たべます。はちじに だいがくに いきます。',['¿Cuándo se levanta?','A las seis','A las siete','A las ocho'],['¿Adónde va?','A la universidad','Al hospital','Al cine']],
+    ['きょう わたしは うちで ほんを よみます。よる ともだちと えいがを みます。',['¿Dónde lee?','En casa','En el cine','En la universidad'],['¿Con quién ve la película?','Con un amigo','Con su profesora','Solo']],
+    ['きのう こうえんに いきました。こうえんの となりに えきが あります。こうえんで ともだちに あいました。',['¿Cuándo fue al parque?','Ayer','Hoy','Mañana'],['¿Qué hay junto al parque?','Una estación','Una escuela','Una tienda']],
+    ['つくえの うえに ほんが あります。いすの したに かばんが あります。ねこは いすの となりに います。',['¿Dónde está el libro?','Sobre el escritorio','Debajo de la silla','Junto a la silla'],['¿Dónde está el gato?','Junto a la silla','Sobre el escritorio','Dentro del bolso']],
+    ['わたしの まちは ちいさいです。しずかで きれいです。ちいさい みせが すきです。',['¿Cómo es la ciudad?','Pequeña','Grande','Ruidosa'],['¿Qué le gusta?','Las tiendas pequeñas','Los edificios altos','Las estaciones grandes']],
+    ['この りょうりは おいしいです。でも たかいです。あの りょうりは やすいです。わたしは あの りょうりが すきです。',['¿Cómo es el precio del primer plato?','Caro','Barato','No se menciona'],['¿Cuál prefiere?','El de allí','El de aquí','Ninguno']],
+    ['きょう うちで しゅくだいを します。それから てがみを かきます。よる ほんを よみます。',['¿Qué hace primero?','Los deberes','Escribe una carta','Lee un libro'],['¿Qué hace por la noche?','Lee','Escribe una carta','Sale']],
+    ['ここで しゃしんを とっても いいです。でも たばこを すっては いけません。',['¿Qué está permitido?','Hacer fotos','Fumar','Comer'],['¿Qué está prohibido?','Fumar','Hacer fotos','Hablar']],
+    ['ちちは びょういんで はたらいています。ははは うちで ほんを よんでいます。わたしは あにと すんでいます。',['¿Dónde trabaja su padre?','En un hospital','En casa','En la universidad'],['¿Con quién vive?','Con su hermano mayor','Con su hermana menor','Con su padre']],
+    ['わたしの いもうとは かみが ながくて、めが おおきいです。いもうとは いま おんがくを きいています。',['¿Cómo tiene el pelo?','Largo','Corto','No se menciona'],['¿Qué está haciendo?','Escucha música','Lee un libro','Come']],
+    ['あしたは あめが ふると おもいます。こうえんに いかないと おもいます。うちで ほんを よみます。',['¿Qué tiempo cree que hará?','Lloverá','Nevará','Estará despejado'],['¿Qué piensa hacer?','Leer en casa','Ir al parque','Comprar un libro']],
+    ['ともだちは えいがが すきだと いっていました。わたしも えいがが すきです。らいしゅう いっしょに えいがを みます。',['¿Qué le gusta al amigo?','El cine','La nieve','Cocinar'],['¿Cuándo verán una película?','La próxima semana','Esta noche','El mes pasado']],
+    ['きのう としょかんで ほんを かりました。まだ ほんを よんでいません。あした よみます。',['¿Dónde tomó prestado el libro?','En una biblioteca','En una tienda','En una estación'],['¿Ya lo leyó?','No, todavía no','Sí, ayer','Sí, esta mañana']],
+    ['これは せんしゅう かった かばんです。きのう ともだちに みせました。ともだちは その かばんが すきです。',['¿Cuándo compró el bolso?','La semana pasada','Ayer','Hoy'],['¿A quién se lo enseñó?','A un amigo','A un profesor','A un médico']],
+    ['わたしは なつより あきの ほうが すきです。あきは すずしいです。ことしは やまに いく つもりです。',['¿Qué estación prefiere?','Otoño','Verano','Invierno'],['¿Adónde piensa ir?','A la montaña','Al mar','Al cine']],
+    ['でんしゃは ばすより はやいです。ばすの ほうが やすいです。きょうは はやく いきたいですから、でんしゃで いきます。',['¿Qué transporte es más económico?','El autobús','El tren','El avión'],['¿Cuál usará hoy?','El tren','El autobús','El avión']],
+    ['わたしは きょうとに いったことが あります。おてらを みたり、しゃしんを とったり しました。こんどは おおさかに いきたいです。',['¿Qué lugar ha visitado?','Kioto','Osaka','Tokio'],['¿Adónde quiere ir próximamente?','Osaka','Kioto','Nara']],
+    ['らいねん にほんに いきたいです。りょうりを たべたり、みせを みたり したいです。ともだちに おみやげを かいます。',['¿Cuándo quiere ir?','El año que viene','Mañana','El mes pasado'],['¿Para quién comprará recuerdos?','Para un amigo','Para su médico','Para el vendedor']],
+    ['きのうから のどが いたいんです。きょうは ねつも あります。いしゃは うちで やすんだほうが いいと いいました。',['¿Qué le duele desde ayer?','La garganta','La cabeza','El vientre'],['¿Qué le recomienda el médico?','Descansar en casa','Ir a la escuela','Hacer deporte']],
+    ['あした しけんが あるんです。きょう べんきょうしなければ なりません。でも べんきょうしすぎないほうが いいです。',['¿Qué tiene mañana?','Un examen','Un viaje','Una cita médica'],['¿Qué debe hacer hoy?','Estudiar','Comprar medicina','Viajar']]
+  ];
+  const extraReadRows=extraReadings.flatMap(([passage,...qs],i)=>qs.map(([prompt,right,...wrong],j)=>{
+    const lesson=1+Math.floor(i/2),[labels,index]=rotateChoices(right,wrong,i+j);
+    return defineExercise(choice('path.l'+String(lesson).padStart(2,'0')+'.read.'+(i%2+1)+'.'+(j+1),'reading','read.l'+String(lesson).padStart(2,'0'),passage+'\n'+prompt,labels,index,'Según el texto: '+right+'.','Localiza la frase que contiene la información.',{lesson,domain:'reading',difficulty:Math.min(3,1+Math.floor((lesson-1)/4))}));
+  }));
+  // Original contextual grammar pairs, tied to the existing stable concept IDs.
+  // Each pair uses a different context, not a second scoring event for the same sentence.
+  const extraGrammar=[
+    [['りおさん __ がくせいです。 (Rio es estudiante.)','は','を','に'],['みきさんは いしゃ __。 (Es médica, cortés.)','です']],
+    [['あのひとは __ ですか。 (¿Quién?)','だれ','どこ','いつ'],['¿Cómo cierras «せんせいです» para convertirlo en pregunta? Escribe solo la partícula.','か']],
+    [['これは ちち __ ほんです。 (Libro de mi padre.)','の','を','か'],['«La bolsa de mi amigo»: ともだち __ かばん.','の']],
+    [['La taza está junto a quien escucha: __ です。','それ','これ','あれ'],['El libro está lejos de ambos: __ ほん. (Demostrativo que acompaña al nombre.)','あの']],
+    [['わたしは いしゃ __。 (No soy médico, cortés coloquial.)','じゃないです','です','でした'],['«Yo también soy estudiante»: わたし __ がくせいです。','も']],
+    [['__ に えきが ありますか。 (¿Dónde?)','どこ','だれ','なに'],['Pregunta por el precio: このほんは __ ですか。','いくら']],
+    [['まいにち みずを __。 (Bebo, cortés.)','のみます','のむでした','のみです'],['Negativo cortés de たべる: escribe solo la forma.','たべません']],
+    [['うち __ ほんを よみます。 (En casa, lugar de la acción.)','で','を','の'],['«Veo una película»: えいが __ みます。','を']],
+    [['はちじ __ おきます。 (A las ocho.)','に','で','を'],['«Voy a la escuela»: がっこう __ いきます。 (Usa に.)','に']],
+    [['へやに ねこが __。 (Hay un gato, cortés.)','います','あります','です'],['«Hay un libro»: ほんが __。 (Cortés.)','あります']],
+    [['きのう ほんを __。 (Leí, cortés.)','よみました','よみます','よみません'],['Pasado negativo cortés de いく.','いきませんでした']],
+    [['かばんは つくえの __ です。 (Encima.)','うえ','した','となり'],['La silla está debajo de la mesa: つくえの __。','した']],
+    [['この ほんは __ です。 (Nuevo.)','あたらしい','あたらしく','あたらしな'],['Negativo corto de おおきい.','おおきくない']],
+    [['__ まちです。 (Ciudad tranquila.)','しずかな','しずかい','しずかの'],['Antes de へや, escribe きれい con la terminación que modifica el nombre.','きれいな']],
+    [['わたしは さかな __ すきです。','が','を','に'],['Escribe la expresión «no me gusta» en forma cortés con すき y じゃない.','すきじゃないです']],
+    [['ここに __ ください。 (Escribe.)','かいて','かきて','かって'],['Forma て de まつ.','まって']],
+    [['ここで しゃしんを とって __ いいです。 (Está permitido.)','も','は','が'],['«Por favor, escucha»: きいて __。','ください']],
+    [['あさ ごはんを __、がっこうに いきます。 (Como y luego voy.)','たべて','たべる','たべます'],['«Porque es barato»: やすい __。 (Usa から.)','から']],
+    [['いま ほんを __。 (Está leyendo.)','よんでいます','よみました','よむです'],['«Está escuchando»: きいて __。 (Cortés.)','います']],
+    [['このへやは ひろくて __ です。 (Amplia y tranquila.)','しずか','しずかな','しずかい'],['Une たかい con otro adjetivo usando la forma conectiva.','たかくて']],
+    [['ほんを かい __ いきます。 (Voy a comprar un libro.)','に','を','で'],['«Voy a ver una película»: えいがを __ に いきます。 (Raíz de みる.)','み']],
+    [['わたしは まいにち ほんを __。 (Leo, corto.)','よむ','よみ','よんで'],['Forma de diccionario de たべます.','たべる']],
+    [['きょうは みずを __。 (No bebo, corto.)','のまない','のみない','のむない'],['Negativo corto de する.','しない']],
+    [['あした あめが ふる __ おもいます。','と','を','で'],['«Por favor, no fumes»: すわないで __。','ください']],
+    [['きのう こうえんに __。 (Fui, corto.)','いった','いきた','いって'],['Pasado negativo corto de くる.','こなかった']],
+    [['きのう __ ほんです。 (Libro que compré.)','かった','かいました','かって'],['Antes de ひと, escribe la forma corta presente de ほんを よみます (solo verbo).','よむ']],
+    [['まだ ごはんを __。 (Todavía no he comido.)','たべていません','たべました','たべます'],['«Ya he escrito»: もう __。 (Pasado cortés de かく.)','かきました']],
+    [['なつ __ ふゆの ほうが さむいです。','より','まで','から'],['«El té es más barato»: おちゃの __ が やすいです。','ほう']],
+    [['この なかで どれが __ やすいですか。','いちばん','より','ほど'],['«Se vuelve más cálido»: あたたかい → あたたかく __。 (Cortés.)','なります']],
+    [['らいねん にほんに いく __ です。 (Tengo intención.)','つもり','こと','もの'],['«Tengo planes de leer»: よむ __ です。','つもり']],
+    [['みずを __ です。 (Quiero beber.)','のみたい','のみた','のむたい'],['Expresa «quiero comer» (forma たい).','たべたい']],
+    [['ほんを よんだり、えいがを __ します。','みたり','みる','みて'],['Forma たり de かく.','かいたり']],
+    [['きょうとに いった __ が あります。','こと','もの','ところ'],['«He comido»: たべたことが __。 (Cortés.)','あります']],
+    [['あたまが いたい __。 (Explicación cortés.)','んです','ですか','でした'],['«He comido demasiado»: たべ __。 (Pasado cortés de すぎる.)','すぎました']],
+    [['あした べんきょうしなければ __。 (Debo estudiar.)','なりません','ありません','いません'],['«No es necesario ir»: いかなくても __。 (Usa いいです.)','いいです']],
+    [['はやく ねた __ が いいです。 (Consejo.)','ほう','もの','こと'],['«Es mejor no fumar»: すわない __ が いいです。','ほう']]
+  ];
+  const extraGrammarRows=extraGrammar.flatMap(([a,b],i)=>{
+    const meta=curriculumIndex[i===34?35:i===35?34:i],lesson=meta.lesson;
+    const [prompt,right,...wrong]=a,[labels,index]=rotateChoices(right,wrong,i),key='path.'+meta.id;
+    return [
+      defineExercise(choice(key+'.r','choice',meta.id,prompt,labels,index,meta.label+': '+right+'.','Identifica la estructura que pide la frase.',{lesson,domain:'grammar',difficulty:2})),
+      defineExercise(written(key+'.p','recall',meta.id,b[0],[b[1]],'ja',meta.label+': '+b[1]+'.','Escribe solo la forma o partícula solicitada.',{lesson,domain:'grammar',difficulty:3}))
+    ];
+  });
+  const extensionRows=Object.freeze([...wordRows,...extraReadRows,...extraGrammarRows]);
+  const advancedRows=Object.freeze([...advancedRows060,...extensionRows]);
+  // Course mapping links the stable 36 concepts to ordered broad lesson
+  // groupings, with independent evidence, prerequisites, and eligible activities.
+  function pathOutline(history=[],{stage='beginner',now=Date.now()}={}){
+    const d=diagnoseCurriculum(history,{stage,now});
+    return d.lessons.map(l=>({...l,prerequisite:l.lesson===1?null:l.lesson-1,unlocked:l.lesson<=d.recommendedLesson,
+      activities:advancedRows.filter(e=>e.lesson===l.lesson&&(stage!=='beginner'||e.stage==='beginner')).length,
+      concepts:l.concepts.map((c,i)=>({...c,prerequisites:i?[l.concepts[i-1].id]:l.lesson>1?[d.lessons[l.lesson-2].concepts.at(-1).id]:[]}))}));
+  }
+  const coursePath=Object.freeze({outline:pathOutline,catalogue:({stage='beginner',lesson}={})=>extensionRows.filter(e=>(stage!=='beginner'||e.stage==='beginner')&&(!lesson||e.lesson===lesson))});
+
   const advanced=Object.freeze({catalogue:({stage='beginner',lesson,domain}={})=>{
     if(!['beginner','expanded','both'].includes(stage)||lesson!==undefined&&(!Number.isInteger(lesson)||lesson<1||lesson>12)||domain!==undefined&&!domains.includes(domain))throw new RangeError('Invalid advanced catalogue filter');
     return advancedRows.filter(e=>(stage!=='beginner'||e.stage==='beginner')&&(!lesson||e.lesson===lesson)&&(!domain||e.domain===domain));
   }});
   // Exam uses fixed domain quotas, but chooses a different difficulty tier after
   // outcomes in each domain. It never uses the learner's typed answer as data.
-  const examBank=Object.freeze([...curriculumRows.map(e=>defineExercise({...e,domain:'grammar',difficulty:e.skill==='production'?3:1+(e.lesson%2)})),...advancedRows]);
+  const examBank060=Object.freeze([...curriculumRows.map(e=>defineExercise({...e,domain:'grammar',difficulty:e.skill==='production'?3:1+(e.lesson%2)})),...advancedRows060]);
+  const examBank070=Object.freeze([...examBank060,...extensionRows]);
+  const examBanks=Object.freeze({"g1-060":examBank060,"g1-070":examBank070});
+  const currentBank="g1-070";
+  const examBank=examBanks[currentBank];
   const examById=new Map(examBank.map(e=>[e.id,e]));
   function examPool(config){
-    return examBank.filter(e=>e.lesson<=config.lesson&&(config.stage!=='beginner'||e.stage==='beginner'));
+    return (examBanks[config.bank||"g1-060"]||examBank).filter(e=>e.lesson<=config.lesson&&(config.stage!=='beginner'||e.stage==='beginner'));
   }
   function validateExam(config){
-    if(!config||config.version!==1||!['beginner','expanded'].includes(config.stage)||!Number.isInteger(config.lesson)||config.lesson<1||config.lesson>12||![15,20,30].includes(config.length)||!Number.isInteger(config.seed)||config.seed<0||config.seed>0xffffffff||!config.levels||Object.keys(config.levels).length!==domains.length||domains.some(d=>!Number.isInteger(config.levels[d])||config.levels[d]<1||config.levels[d]>3))throw new TypeError('Invalid exam configuration');
-    return {version:1,stage:config.stage,lesson:config.lesson,length:config.length,seed:config.seed,levels:Object.fromEntries(domains.map(d=>[d,config.levels[d]]))};
+    if(!config||![1,2].includes(config.version)||config.version===2&&!Object.hasOwn(examBanks,config.bank)||!['beginner','expanded'].includes(config.stage)||!Number.isInteger(config.lesson)||config.lesson<1||config.lesson>12||![15,20,30].includes(config.length)||!Number.isInteger(config.seed)||config.seed<0||config.seed>0xffffffff||!config.levels||Object.keys(config.levels).length!==domains.length||domains.some(d=>!Number.isInteger(config.levels[d])||config.levels[d]<1||config.levels[d]>3))throw new TypeError('Invalid exam configuration');
+    return {version:config.version,...(config.version===2?{bank:config.bank}:{}),stage:config.stage,lesson:config.lesson,length:config.length,seed:config.seed,levels:Object.fromEntries(domains.map(d=>[d,config.levels[d]]))};
   }
   function examCreate(history,{stage='beginner',lesson=12,length=20,seed=1,now=Date.now()}={}){
     const obs=observed(examBank.filter(e=>e.lesson<=lesson&&(stage!=='beginner'||e.stage==='beginner')),history,now);
@@ -624,7 +745,7 @@ const KanaForge = (() => {
       const a=obs.filter(o=>o.spec.domain===d).slice(-8),rate=a.length?a.filter(o=>o.correct&&!o.assisted).length/a.length:.6;
       return [d,a.length>=3?(rate<.5?1:rate>=.85?3:2):2];
     }));
-    return validateExam({version:1,stage,lesson,length,seed,levels});
+    return validateExam({version:2,bank:currentBank,stage,lesson,length,seed,levels});
   }
   function examQuotas(config,pool){
     const available=Object.fromEntries(domains.map(d=>[d,pool.filter(e=>e.domain===d).length]));
@@ -668,29 +789,49 @@ const KanaForge = (() => {
     const correct=detail.filter(a=>a.outcome==='correct').length,skipped=detail.filter(a=>a.outcome==='skipped').length;
     return {total,completed:detail.length,correct,skipped,complete:detail.length===total,domains:counts,detail,next:next()};
   }
-  const exam=Object.freeze({create:examCreate,replay:examReplay,validate:validateExam,catalogue:({stage='beginner',lesson=12}={})=>examPool(validateExam({version:1,stage,lesson,length:20,seed:1,levels:Object.fromEntries(domains.map(d=>[d,2]))})),item:id=>examById.get(id)||null,domains:()=>domains.slice()});
+  const outcomeCode=Object.freeze({correct:'c',incorrect:'i',skipped:'s'});
+  // Candidates must be in authoritative order (confirmed sequence, then local pending).
+  // Branch-aware records bind every answer to its exact prefix of outcomes. Legacy
+  // records are accepted only while contiguous; an incompatible suffix is quarantined.
+  function reconcileExam(config,candidates=[]){
+    config=validateExam(config);
+    if(!Array.isArray(candidates))throw new TypeError('Invalid exam candidates');
+    const attempts=[],accepted=[];let path='',legacy=true,state=examReplay(config);
+    while(state.next){
+      const step=attempts.length,rows=candidates.filter(r=>r&&r.step===step);
+      const chosen=rows.find(r=>r.id===state.next.id&&Object.hasOwn(outcomeCode,r.outcome)&&(r.path===path||r.path===undefined&&legacy));
+      if(!chosen)break;
+      if(chosen.path!==undefined)legacy=false;
+      attempts.push({id:chosen.id,outcome:chosen.outcome});accepted.push(chosen);
+      path+=outcomeCode[chosen.outcome];state=examReplay(config,attempts);
+    }
+    return {state,accepted,path,discarded:candidates.length-accepted.length};
+  }
+  const exam=Object.freeze({reconcile:reconcileExam,create:examCreate,replay:examReplay,validate:validateExam,catalogue:({stage='beginner',lesson=12,bank=currentBank}={})=>examPool(validateExam({version:2,bank,stage,lesson,length:20,seed:1,levels:Object.fromEntries(domains.map(d=>[d,2]))})),item:id=>examById.get(id)||null,domains:()=>domains.slice()});
   // Personalization is transparent and deterministic. Select actual recent
   // errors first, then unseen related variants, then due/new curriculum items.
   function personalizedPlan(history,{reviews={},stage='beginner',lesson=12,now=Date.now(),limit=10,newLimit=5,signals=[]}={}){
     if(!Number.isInteger(lesson)||lesson<1||lesson>12||!['beginner','expanded'].includes(stage)||!Number.isInteger(limit)||limit<1||limit>30||!Number.isInteger(newLimit)||newLimit<0||newLimit>30||!reviews||typeof reviews!=='object')throw new RangeError('Invalid personalized practice bounds');
-    const pool=[...starterExercises(stage),...examPool({stage,lesson})],obs=observed(pool,history,now),latest=new Map(),risk=new Map(),formRisk=new Map();
+    const pool=[...starterExercises(stage),...examPool({stage,lesson,bank:currentBank})],obs=observed(pool,history,now),latest=new Map(),risk=new Map(),formRisk=new Map();
     for(const o of obs)latest.set(o.key,o);
-    for(const o of obs.slice(-80)){
-      const failed=!o.correct||o.assisted;
+    for(const o of [...latest.values()].slice(-80)){
+      const failed=(!o.correct||o.assisted)&&o.time>=now-30*DAY_MS;
       if(failed){risk.set(o.spec.concept,(risk.get(o.spec.concept)||0)+1);if(o.spec.form)formRisk.set(o.spec.form,(formRisk.get(o.spec.form)||0)+1);}
     }
     // Host-supplied approximate crosswalk signals affect priority only, never mastery or scores.
     if(!Array.isArray(signals)||signals.length>200)throw new TypeError('Invalid personalization signals');
-    const knownConcepts=new Set(pool.map(e=>e.concept)),knownForms=new Set(forms.map(f=>f.id)),signalSeen=new Set();
+    const knownConcepts=new Set(pool.map(e=>e.concept)),knownForms=new Set(forms.map(f=>f.id)),signalSeen=new Set(),latestSignals=new Map();
     for(const s of signals){
       if(!s||!identifier(s.id)||!Number.isFinite(s.time)||s.time>now||s.time<now-30*DAY_MS||signalSeen.has(s.id)||typeof s.ok!=='boolean'||typeof s.assisted!=='boolean')continue;
-      signalSeen.add(s.id);
+      signalSeen.add(s.id);const key=(s.concept||'')+'|'+(s.form||'');if(!latestSignals.has(key)||latestSignals.get(key).time<=s.time)latestSignals.set(key,s);
+    }
+    for(const s of latestSignals.values()){
       if(!s.ok||s.assisted){if(knownConcepts.has(s.concept))risk.set(s.concept,(risk.get(s.concept)||0)+1);if(knownForms.has(s.form))formRisk.set(s.form,(formRisk.get(s.form)||0)+1);}
     }
     const get=id=>reviews instanceof Map?reviews.get(id):Object.hasOwn(reviews,id)?reviews[id]:undefined;
     const diag=diagnoseCurriculum(history,{now,stage}),recommend=Math.min(lesson,diag.recommendedLesson);
     const rows=pool.map(e=>{
-      const r=get(e.id),last=latest.get(e.id),weak=!!last&&(!last.correct||last.assisted),due=!!r&&r.due<=now,related=(risk.get(e.concept)||0)+(formRisk.get(e.form)||0),fresh=!last&&!r;
+      const r=get(e.id),last=latest.get(e.id),weak=!!last&&last.time>=now-30*DAY_MS&&(!last.correct||last.assisted),due=!!r&&r.due<=now,related=(risk.get(e.concept)||0)+(formRisk.get(e.form)||0),fresh=!last&&!r;
       const reason=weak?'error':fresh&&related?'variant':due?'due':fresh&&(!e.lesson||e.lesson<=recommend)?'new':null;
       return {id:e.id,skill:e.skill,concept:e.concept,lesson:e.lesson??0,reason,related,fresh,due:r?.due??Infinity};
     }).filter(e=>e.reason);
@@ -706,6 +847,79 @@ const KanaForge = (() => {
     return selected;
   }
   const personalized=Object.freeze({plan:personalizedPlan});
-  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized});
+  // 0.8 — a transparent, local-only forgetting-risk model. This is a
+  // scheduling aid, not calibrated recall probability or a change to v3 due dates.
+  const dayMs=DAY_MS;
+  const halfLifeMin=0.25,halfLifeMax=180;
+  const clampStability=x=>Math.max(halfLifeMin,Math.min(halfLifeMax,x));
+  const memoryPool=(stage,lesson)=>[...starterExercises(stage),...examPool({stage,lesson,bank:currentBank})];
+  function memoryProfile(history,{stage='beginner',lesson=12,now=Date.now()}={}){
+    if(!['beginner','expanded'].includes(stage)||!Number.isInteger(lesson)||lesson<1||lesson>12||!Number.isFinite(now))throw new RangeError('Invalid memory profile bounds');
+    const pool=memoryPool(stage,lesson),obs=observed(pool,history,now),items=new Map(),concepts=new Map();
+    const bucket=()=>({attempts:0,unassisted:0,failed:0,assisted:0,accuracy:null});
+    const periods=Object.fromEntries([7,30,90].map(days=>[days,{...bucket(),previous:bucket()}]));
+    const add=(b,o)=>{b.attempts++;b.unassisted+=Number(o.correct&&!o.assisted);b.failed+=Number(!o.correct);b.assisted+=Number(o.assisted);b.accuracy=b.unassisted/b.attempts;};
+    for(const o of obs){
+      const old=items.get(o.key),good=o.correct&&!o.assisted,gap=old?Math.max(0,(o.time-old.last)/dayMs):0;
+      // Same-day repetitions do not expand estimated stability. Delayed recall
+      // raises it conservatively; errors reset it; assisted success is not recall.
+      let stability=old?.stability??halfLifeMin;
+      if(!good)stability=o.assisted?Math.min(stability,0.5):halfLifeMin;
+      else if(!old)stability=1;
+      else if(gap>=1)stability=clampStability(Math.max(stability,Math.min(gap*1.5,stability*2.5)));
+      const item={id:o.key,concept:o.spec.concept,skill:o.spec.skill,lesson:o.spec.lesson??0,last:o.time,stability,
+        attempts:(old?.attempts||0)+1,delayedSuccesses:(old?.delayedSuccesses||0)+Number(gap>=1&&good),
+        lastUnassisted:good,lastOutcome:good?'unassisted':o.assisted?'assisted':'incorrect'};
+      items.set(o.key,item);
+      for(const days of [7,30,90]){const age=(now-o.time)/dayMs;if(age<days)add(periods[days],o);else if(age<2*days)add(periods[days].previous,o);}
+    }
+    const observedItems=[...items.values()].map(item=>{
+      const age=Math.max(0,(now-item.last)/dayMs);
+      // The score is a relative review priority, never an externally validated probability.
+      const risk=item.lastUnassisted?1-Math.pow(2,-age/item.stability):1;
+      const c=concepts.get(item.concept)||{concept:item.concept,attempted:0,unresolved:0,delayed:0,riskSum:0,recognition:0,production:0};
+      c.attempted++;c[item.skill]++;c.unresolved+=Number(!item.lastUnassisted);c.delayed+=Number(item.delayedSuccesses>0);c.riskSum+=risk;concepts.set(item.concept,c);
+      return {...item,risk};
+    });
+    const conceptRows=[...concepts.values()].map(({riskSum,...c})=>({...c,risk:riskSum/c.attempted})).sort((a,b)=>b.unresolved-a.unresolved||b.risk-a.risk||a.concept.localeCompare(b.concept));
+    // Contrast groups are only weak-target clusters; without recording responses
+    // we cannot identify which wrong glyph the learner actually selected.
+    const groups=[['nu-me',['ぬ','め','ヌ','メ']],['ne-re-wa',['ね','れ','わ','ネ','レ','ワ']],['ru-ro',['る','ろ','ル','ロ']],['voiced',['ぎょ','じょ','ぎゅ','じゅ','ギョ','ジョ','ギュ','ジュ']],['shi-tsu',['シ','ツ']],['so-n',['ソ','ン']]];
+    const lastGlyph=new Map();
+    for(const e of history.filter(e=>e&&e.kind==='answer'&&lookup(e.x)&&typeof e.ok==='boolean'&&Number.isFinite(e.time)&&e.time<=now).sort((a,b)=>a.time-b.time)){
+      if(stage==='beginner'&&lookup(e.x).script==='katakana')continue;
+      lastGlyph.set(e.x,e);
+    }
+    const contrastGroups=groups.map(([id,glyphs])=>({id,glyphs:glyphs.filter(g=>lastGlyph.has(g)),weak:glyphs.filter(g=>lastGlyph.has(g)&&(!lastGlyph.get(g).ok||lastGlyph.get(g).rate==='hard')&&lastGlyph.get(g).time>=now-30*dayMs)})).filter(g=>g.weak.length);
+    return {stage,lesson,now,items:observedItems,concepts:conceptRows,periods,contrastGroups,available:pool.length,seen:items.size};
+  }
+  function memoryPlan(history,{reviews={},stage='beginner',lesson=12,now=Date.now(),minutes=10,signals=[]}={}){
+    if(![5,10,15,30].includes(minutes))throw new RangeError('Unsupported study duration');
+    const limit=minutes,newLimit=Math.min(5,Math.ceil(minutes/2)),profile=memoryProfile(history,{stage,lesson,now});
+    const base=personalizedPlan(history,{reviews,stage,lesson,now,limit:30,newLimit,signals});
+    const itemRisk=new Map(profile.items.map(x=>[x.id,x.risk])),pool=new Map(memoryPool(stage,lesson).map(e=>[e.id,e]));
+    // Maintain explicit priorities, then choose highest relative risk; reserve
+    // room for both skills when both are eligible without introducing extra new items.
+    const weight={error:0,variant:1,due:2,new:3};
+    const sorted=base.slice().sort((a,b)=>weight[a.reason]-weight[b.reason]||(itemRisk.get(b.id)||0)-(itemRisk.get(a.id)||0)||a.lesson-b.lesson||a.id.localeCompare(b.id));
+    const estimate=e=>e.type==='listening'?2:e.domain==='reading'?1.5:e.format==='text'?1:.5;
+    const planned=[];let estimatedMinutes=0,usedFresh=0;
+    for(const item of sorted){
+      const cost=estimate(pool.get(item.id)),fresh=['new','variant'].includes(item.reason);
+      if(estimatedMinutes+cost>minutes||planned.length>=limit||fresh&&usedFresh>=newLimit)continue;
+      if(fresh)usedFresh++;
+      planned.push({...item,risk:itemRisk.get(item.id)??null,estimatedMinutes:cost});estimatedMinutes+=cost;
+    }
+    // If both skills are eligible and a session had only one, replace the
+    // lowest-priority selected item if the alternate fits the same budget.
+    if(planned.length>=2&&new Set(planned.map(e=>e.skill)).size===1){
+      const last=planned.at(-1),other=sorted.find(e=>e.skill!==last.skill&&!planned.some(p=>p.id===e.id)&&weight[e.reason]<=weight[last.reason]+1&&estimatedMinutes-last.estimatedMinutes+estimate(pool.get(e.id))<=minutes&&(!['new','variant'].includes(e.reason)||usedFresh-Number(['new','variant'].includes(last.reason))<newLimit));
+      if(other){planned.pop();estimatedMinutes-=last.estimatedMinutes;const cost=estimate(pool.get(other.id));planned.push({...other,risk:itemRisk.get(other.id)??null,estimatedMinutes:cost});estimatedMinutes+=cost;}
+    }
+    return {minutes,estimatedMinutes,items:planned,profile};
+  }
+  const memory=Object.freeze({profile:memoryProfile,plan:memoryPlan});
+
+  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;

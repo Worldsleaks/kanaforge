@@ -1,5 +1,20 @@
 # KanaForge · かな
 
+
+## 0.8.0 — Memory intelligence
+
+Local relative forgetting-priority estimates, delayed-recall evidence, 7/30/90-day comparisons (with previous-period denominators), weak kana contrast clusters without inferring wrong responses, configurable 5/10/15/30-minute practice with bounded new items and balanced recognition/production where eligible. The compatibility scheduler and historical item keys are unchanged. Not calibrated recall probability.
+
+
+## 0.7.0 — Learning path extension
+
+360 independent new exercises: 240 vocabulary recognition/recall, 48 reading questions on 24 original short passages, 72 contextual grammar targets. 788 initial / 804 expanded including the starter items. The 0.6 bank remains immutable. Course outline maps the 36 existing concepts and prerequisite recommendations.
+
+
+## 0.6.1 — Exam integrity
+
+Legacy exam bank pinned, new exam configurations declare bank; conflicting branch steps are reconciled by outcome prefix, old recovered errors no longer drive new variants.
+
 A small, dependency-free Japanese kana learning engine for Node.js and classic browser scripts. Built for educational apps, local-first study and reproducible practice sessions.
 
 ## Release 0.6.0 — adaptive N5 diagnostic practice
