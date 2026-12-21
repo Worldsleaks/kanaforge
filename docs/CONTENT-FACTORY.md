@@ -8,3 +8,11 @@
 6. Have a qualified Japanese teacher review before treating this content as a formal curriculum. Never import book exercises or unofficial copied question banks.
 
 All content is original and static. No user-data, model calls or network are needed.
+
+## Audio, sound and kanji records
+
+- `audio`: short original Japanese script, title, lesson, translation and questions. Prompt excludes transcript; hints explicitly reveal it and must mark help. `audioManifest()` returns canonical text keys. Hosts must supply recording or Japanese speech synthesis and verify successful full playback. The optional bank is not in the fixed cached-audio exam.
+- `sounds`: two valid kana spellings with distinct meanings; the compiler generates a written contrast and counts moras from the existing phonetics engine. This is not discrimination of actual recorded speech.
+- `kanji`: one Han glyph, Spanish meaning, two different containing vocabulary words with explicit kana readings, and distinct kana distractors for the first word. Only expanded stage. No stroke-order or handwriting evaluation is claimed.
+
+The full factory is independent of historical exam banks. Each release appends a frozen bank derived from explicit pack IDs; the optional listening bank remains excluded from the fixed cached-audio exam. Test fixtures assert both hashes and historical mixed-outcome question sequences.

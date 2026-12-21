@@ -1,0 +1,2515 @@
+{
+  "schema": 1,
+  "id": "p130",
+  "title": "Kanji frecuentes en palabras reales",
+  "kanji": [
+    {
+      "id": "u4eba",
+      "lesson": 1,
+      "glyph": "人",
+      "meaning": "persona",
+      "examples": [
+        {
+          "written": "日本人",
+          "reading": "にほんじん",
+          "meaning": "persona japonesa"
+        },
+        {
+          "written": "三人",
+          "reading": "さんにん",
+          "meaning": "tres personas"
+        }
+      ],
+      "distractors": [
+        "にほんひと",
+        "にほんにん"
+      ]
+    },
+    {
+      "id": "u65e5",
+      "lesson": 1,
+      "glyph": "日",
+      "meaning": "día o sol",
+      "examples": [
+        {
+          "written": "日曜日",
+          "reading": "にちようび",
+          "meaning": "domingo"
+        },
+        {
+          "written": "毎日",
+          "reading": "まいにち",
+          "meaning": "cada día"
+        }
+      ],
+      "distractors": [
+        "ひようび",
+        "にちようひ"
+      ]
+    },
+    {
+      "id": "u672c",
+      "lesson": 1,
+      "glyph": "本",
+      "meaning": "libro, origen",
+      "examples": [
+        {
+          "written": "日本",
+          "reading": "にほん",
+          "meaning": "Japón"
+        },
+        {
+          "written": "本屋",
+          "reading": "ほんや",
+          "meaning": "librería"
+        }
+      ],
+      "distractors": [
+        "にぼん",
+        "ひほん"
+      ]
+    },
+    {
+      "id": "u5b66",
+      "lesson": 1,
+      "glyph": "学",
+      "meaning": "estudio",
+      "examples": [
+        {
+          "written": "学生",
+          "reading": "がくせい",
+          "meaning": "estudiante"
+        },
+        {
+          "written": "学校",
+          "reading": "がっこう",
+          "meaning": "escuela"
+        }
+      ],
+      "distractors": [
+        "がっせい",
+        "まなせい"
+      ]
+    },
+    {
+      "id": "u751f",
+      "lesson": 1,
+      "glyph": "生",
+      "meaning": "vida, nacimiento",
+      "examples": [
+        {
+          "written": "先生",
+          "reading": "せんせい",
+          "meaning": "profesor"
+        },
+        {
+          "written": "一年生",
+          "reading": "いちねんせい",
+          "meaning": "estudiante de primer curso"
+        }
+      ],
+      "distractors": [
+        "せんしょう",
+        "せいせん"
+      ]
+    },
+    {
+      "id": "u5148",
+      "lesson": 1,
+      "glyph": "先",
+      "meaning": "anterior, delante",
+      "examples": [
+        {
+          "written": "先生",
+          "reading": "せんせい",
+          "meaning": "profesor"
+        },
+        {
+          "written": "先月",
+          "reading": "せんげつ",
+          "meaning": "el mes pasado"
+        }
+      ],
+      "distractors": [
+        "さきせい",
+        "せんしょう"
+      ]
+    },
+    {
+      "id": "u5e74",
+      "lesson": 1,
+      "glyph": "年",
+      "meaning": "año",
+      "examples": [
+        {
+          "written": "今年",
+          "reading": "ことし",
+          "meaning": "este año"
+        },
+        {
+          "written": "来年",
+          "reading": "らいねん",
+          "meaning": "el próximo año"
+        }
+      ],
+      "distractors": [
+        "こんねん",
+        "きょねん"
+      ]
+    },
+    {
+      "id": "u540d",
+      "lesson": 1,
+      "glyph": "名",
+      "meaning": "nombre",
+      "examples": [
+        {
+          "written": "名前",
+          "reading": "なまえ",
+          "meaning": "nombre"
+        },
+        {
+          "written": "名字",
+          "reading": "みょうじ",
+          "meaning": "apellido"
+        }
+      ],
+      "distractors": [
+        "めいまえ",
+        "なさき"
+      ]
+    },
+    {
+      "id": "u56fd",
+      "lesson": 1,
+      "glyph": "国",
+      "meaning": "país",
+      "examples": [
+        {
+          "written": "外国",
+          "reading": "がいこく",
+          "meaning": "extranjero (país)"
+        },
+        {
+          "written": "中国",
+          "reading": "ちゅうごく",
+          "meaning": "China"
+        }
+      ],
+      "distractors": [
+        "がいくに",
+        "そとこく"
+      ]
+    },
+    {
+      "id": "u8a9e",
+      "lesson": 1,
+      "glyph": "語",
+      "meaning": "idioma, palabra",
+      "examples": [
+        {
+          "written": "日本語",
+          "reading": "にほんご",
+          "meaning": "idioma japonés"
+        },
+        {
+          "written": "英語",
+          "reading": "えいご",
+          "meaning": "inglés"
+        }
+      ],
+      "distractors": [
+        "にほんこ",
+        "にほんかたり"
+      ]
+    },
+    {
+      "id": "u4f55",
+      "lesson": 1,
+      "glyph": "何",
+      "meaning": "qué",
+      "examples": [
+        {
+          "written": "何時",
+          "reading": "なんじ",
+          "meaning": "qué hora"
+        },
+        {
+          "written": "何人",
+          "reading": "なんにん",
+          "meaning": "cuántas personas (no nacionalidad)"
+        }
+      ],
+      "distractors": [
+        "なにとき",
+        "なんとき"
+      ]
+    },
+    {
+      "id": "u7537",
+      "lesson": 1,
+      "glyph": "男",
+      "meaning": "varón",
+      "examples": [
+        {
+          "written": "男の子",
+          "reading": "おとこのこ",
+          "meaning": "niño varón"
+        },
+        {
+          "written": "男の人",
+          "reading": "おとこのひと",
+          "meaning": "hombre"
+        }
+      ],
+      "distractors": [
+        "おんなのこ",
+        "だんのこ"
+      ]
+    },
+    {
+      "id": "u5973",
+      "lesson": 1,
+      "glyph": "女",
+      "meaning": "mujer",
+      "examples": [
+        {
+          "written": "女の子",
+          "reading": "おんなのこ",
+          "meaning": "niña"
+        },
+        {
+          "written": "女の人",
+          "reading": "おんなのひと",
+          "meaning": "mujer"
+        }
+      ],
+      "distractors": [
+        "おとこのこ",
+        "じょのこ"
+      ]
+    },
+    {
+      "id": "u5b50",
+      "lesson": 1,
+      "glyph": "子",
+      "meaning": "niño",
+      "examples": [
+        {
+          "written": "子供",
+          "reading": "こども",
+          "meaning": "niño"
+        },
+        {
+          "written": "男の子",
+          "reading": "おとこのこ",
+          "meaning": "niño varón"
+        }
+      ],
+      "distractors": [
+        "しども",
+        "こそも"
+      ]
+    },
+    {
+      "id": "u4e00",
+      "lesson": 2,
+      "glyph": "一",
+      "meaning": "uno",
+      "examples": [
+        {
+          "written": "一つ",
+          "reading": "ひとつ",
+          "meaning": "una cosa"
+        },
+        {
+          "written": "一月",
+          "reading": "いちがつ",
+          "meaning": "enero"
+        }
+      ],
+      "distractors": [
+        "いちつ",
+        "ふたつ"
+      ]
+    },
+    {
+      "id": "u4e8c",
+      "lesson": 2,
+      "glyph": "二",
+      "meaning": "dos",
+      "examples": [
+        {
+          "written": "二つ",
+          "reading": "ふたつ",
+          "meaning": "dos cosas"
+        },
+        {
+          "written": "二月",
+          "reading": "にがつ",
+          "meaning": "febrero"
+        }
+      ],
+      "distractors": [
+        "につ",
+        "みっつ"
+      ]
+    },
+    {
+      "id": "u4e09",
+      "lesson": 2,
+      "glyph": "三",
+      "meaning": "tres",
+      "examples": [
+        {
+          "written": "三つ",
+          "reading": "みっつ",
+          "meaning": "tres cosas"
+        },
+        {
+          "written": "三人",
+          "reading": "さんにん",
+          "meaning": "tres personas"
+        }
+      ],
+      "distractors": [
+        "さんつ",
+        "よっつ"
+      ]
+    },
+    {
+      "id": "u56db",
+      "lesson": 2,
+      "glyph": "四",
+      "meaning": "cuatro",
+      "examples": [
+        {
+          "written": "四つ",
+          "reading": "よっつ",
+          "meaning": "cuatro cosas"
+        },
+        {
+          "written": "四月",
+          "reading": "しがつ",
+          "meaning": "abril"
+        }
+      ],
+      "distractors": [
+        "よんつ",
+        "いつつ"
+      ]
+    },
+    {
+      "id": "u4e94",
+      "lesson": 2,
+      "glyph": "五",
+      "meaning": "cinco",
+      "examples": [
+        {
+          "written": "五つ",
+          "reading": "いつつ",
+          "meaning": "cinco cosas"
+        },
+        {
+          "written": "五月",
+          "reading": "ごがつ",
+          "meaning": "mayo"
+        }
+      ],
+      "distractors": [
+        "ごつ",
+        "むっつ"
+      ]
+    },
+    {
+      "id": "u516d",
+      "lesson": 2,
+      "glyph": "六",
+      "meaning": "seis",
+      "examples": [
+        {
+          "written": "六つ",
+          "reading": "むっつ",
+          "meaning": "seis cosas"
+        },
+        {
+          "written": "六月",
+          "reading": "ろくがつ",
+          "meaning": "junio"
+        }
+      ],
+      "distractors": [
+        "ろくつ",
+        "ななつ"
+      ]
+    },
+    {
+      "id": "u4e03",
+      "lesson": 2,
+      "glyph": "七",
+      "meaning": "siete",
+      "examples": [
+        {
+          "written": "七つ",
+          "reading": "ななつ",
+          "meaning": "siete cosas"
+        },
+        {
+          "written": "七月",
+          "reading": "しちがつ",
+          "meaning": "julio"
+        }
+      ],
+      "distractors": [
+        "しちつ",
+        "やっつ"
+      ]
+    },
+    {
+      "id": "u516b",
+      "lesson": 2,
+      "glyph": "八",
+      "meaning": "ocho",
+      "examples": [
+        {
+          "written": "八つ",
+          "reading": "やっつ",
+          "meaning": "ocho cosas"
+        },
+        {
+          "written": "八月",
+          "reading": "はちがつ",
+          "meaning": "agosto"
+        }
+      ],
+      "distractors": [
+        "はちつ",
+        "ここのつ"
+      ]
+    },
+    {
+      "id": "u4e5d",
+      "lesson": 2,
+      "glyph": "九",
+      "meaning": "nueve",
+      "examples": [
+        {
+          "written": "九つ",
+          "reading": "ここのつ",
+          "meaning": "nueve cosas"
+        },
+        {
+          "written": "九月",
+          "reading": "くがつ",
+          "meaning": "septiembre"
+        }
+      ],
+      "distractors": [
+        "きゅうつ",
+        "よっつ"
+      ]
+    },
+    {
+      "id": "u5341",
+      "lesson": 2,
+      "glyph": "十",
+      "meaning": "diez",
+      "examples": [
+        {
+          "written": "十日",
+          "reading": "とおか",
+          "meaning": "día diez del mes"
+        },
+        {
+          "written": "十円",
+          "reading": "じゅうえん",
+          "meaning": "diez yenes"
+        }
+      ],
+      "distractors": [
+        "とおく",
+        "はつか"
+      ]
+    },
+    {
+      "id": "u767e",
+      "lesson": 2,
+      "glyph": "百",
+      "meaning": "cien",
+      "examples": [
+        {
+          "written": "三百",
+          "reading": "さんびゃく",
+          "meaning": "trescientos"
+        },
+        {
+          "written": "百円",
+          "reading": "ひゃくえん",
+          "meaning": "cien yenes"
+        }
+      ],
+      "distractors": [
+        "さんひゃく",
+        "さんぴゃく"
+      ]
+    },
+    {
+      "id": "u5343",
+      "lesson": 2,
+      "glyph": "千",
+      "meaning": "mil",
+      "examples": [
+        {
+          "written": "三千",
+          "reading": "さんぜん",
+          "meaning": "tres mil"
+        },
+        {
+          "written": "千円",
+          "reading": "せんえん",
+          "meaning": "mil yenes"
+        }
+      ],
+      "distractors": [
+        "さんせん",
+        "さんねん"
+      ]
+    },
+    {
+      "id": "u4e07",
+      "lesson": 2,
+      "glyph": "万",
+      "meaning": "diez mil",
+      "examples": [
+        {
+          "written": "一万円",
+          "reading": "いちまんえん",
+          "meaning": "diez mil yenes"
+        },
+        {
+          "written": "万年筆",
+          "reading": "まんねんひつ",
+          "meaning": "pluma estilográfica"
+        }
+      ],
+      "distractors": [
+        "いちまんねん",
+        "いちせんえん"
+      ]
+    },
+    {
+      "id": "u5186",
+      "lesson": 2,
+      "glyph": "円",
+      "meaning": "yen, círculo",
+      "examples": [
+        {
+          "written": "五百円",
+          "reading": "ごひゃくえん",
+          "meaning": "quinientos yenes"
+        },
+        {
+          "written": "千円",
+          "reading": "せんえん",
+          "meaning": "mil yenes"
+        }
+      ],
+      "distractors": [
+        "ごびゃくえん",
+        "ごひゃくねん"
+      ]
+    },
+    {
+      "id": "u534a",
+      "lesson": 2,
+      "glyph": "半",
+      "meaning": "mitad",
+      "examples": [
+        {
+          "written": "一時半",
+          "reading": "いちじはん",
+          "meaning": "la una y media"
+        },
+        {
+          "written": "半分",
+          "reading": "はんぶん",
+          "meaning": "mitad"
+        }
+      ],
+      "distractors": [
+        "いちじばん",
+        "いちじなか"
+      ]
+    },
+    {
+      "id": "u5206",
+      "lesson": 2,
+      "glyph": "分",
+      "meaning": "minuto, parte",
+      "examples": [
+        {
+          "written": "十分間",
+          "reading": "じゅっぷんかん",
+          "meaning": "durante diez minutos"
+        },
+        {
+          "written": "五分",
+          "reading": "ごふん",
+          "meaning": "cinco minutos"
+        }
+      ],
+      "distractors": [
+        "じゅっふんかん",
+        "じゅうねんかん"
+      ]
+    },
+    {
+      "id": "u6642",
+      "lesson": 3,
+      "glyph": "時",
+      "meaning": "hora, tiempo",
+      "examples": [
+        {
+          "written": "三時",
+          "reading": "さんじ",
+          "meaning": "las tres"
+        },
+        {
+          "written": "時間",
+          "reading": "じかん",
+          "meaning": "tiempo o duración"
+        }
+      ],
+      "distractors": [
+        "さんとき",
+        "みじ"
+      ]
+    },
+    {
+      "id": "u9593",
+      "lesson": 3,
+      "glyph": "間",
+      "meaning": "intervalo",
+      "examples": [
+        {
+          "written": "二時間",
+          "reading": "にじかん",
+          "meaning": "dos horas"
+        },
+        {
+          "written": "間に",
+          "reading": "あいだに",
+          "meaning": "entre, durante"
+        }
+      ],
+      "distractors": [
+        "ふたじかん",
+        "にじま"
+      ]
+    },
+    {
+      "id": "u5348",
+      "lesson": 3,
+      "glyph": "午",
+      "meaning": "mediodía",
+      "examples": [
+        {
+          "written": "午前",
+          "reading": "ごぜん",
+          "meaning": "antes del mediodía"
+        },
+        {
+          "written": "午後",
+          "reading": "ごご",
+          "meaning": "después del mediodía"
+        }
+      ],
+      "distractors": [
+        "うままえ",
+        "ごぜんい"
+      ]
+    },
+    {
+      "id": "u524d",
+      "lesson": 3,
+      "glyph": "前",
+      "meaning": "antes, delante",
+      "examples": [
+        {
+          "written": "午前",
+          "reading": "ごぜん",
+          "meaning": "a. m."
+        },
+        {
+          "written": "名前",
+          "reading": "なまえ",
+          "meaning": "nombre"
+        }
+      ],
+      "distractors": [
+        "ごまえ",
+        "ごせん"
+      ]
+    },
+    {
+      "id": "u5f8c",
+      "lesson": 3,
+      "glyph": "後",
+      "meaning": "después, detrás",
+      "examples": [
+        {
+          "written": "午後",
+          "reading": "ごご",
+          "meaning": "p. m."
+        },
+        {
+          "written": "後ろ",
+          "reading": "うしろ",
+          "meaning": "detrás"
+        }
+      ],
+      "distractors": [
+        "ごあと",
+        "こうご"
+      ]
+    },
+    {
+      "id": "u6bce",
+      "lesson": 3,
+      "glyph": "毎",
+      "meaning": "cada",
+      "examples": [
+        {
+          "written": "毎日",
+          "reading": "まいにち",
+          "meaning": "cada día"
+        },
+        {
+          "written": "毎朝",
+          "reading": "まいあさ",
+          "meaning": "cada mañana"
+        }
+      ],
+      "distractors": [
+        "まいひ",
+        "まいじつ"
+      ]
+    },
+    {
+      "id": "u4eca",
+      "lesson": 3,
+      "glyph": "今",
+      "meaning": "ahora",
+      "examples": [
+        {
+          "written": "今週",
+          "reading": "こんしゅう",
+          "meaning": "esta semana"
+        },
+        {
+          "written": "今月",
+          "reading": "こんげつ",
+          "meaning": "este mes"
+        }
+      ],
+      "distractors": [
+        "いましゅう",
+        "こんしゅ"
+      ]
+    },
+    {
+      "id": "u6708",
+      "lesson": 3,
+      "glyph": "月",
+      "meaning": "mes, luna",
+      "examples": [
+        {
+          "written": "月曜日",
+          "reading": "げつようび",
+          "meaning": "lunes"
+        },
+        {
+          "written": "来月",
+          "reading": "らいげつ",
+          "meaning": "el próximo mes"
+        }
+      ],
+      "distractors": [
+        "つきようび",
+        "がつようび"
+      ]
+    },
+    {
+      "id": "u706b",
+      "lesson": 3,
+      "glyph": "火",
+      "meaning": "fuego",
+      "examples": [
+        {
+          "written": "火曜日",
+          "reading": "かようび",
+          "meaning": "martes"
+        },
+        {
+          "written": "火事",
+          "reading": "かじ",
+          "meaning": "incendio"
+        }
+      ],
+      "distractors": [
+        "ひようび",
+        "ほようび"
+      ]
+    },
+    {
+      "id": "u6c34",
+      "lesson": 3,
+      "glyph": "水",
+      "meaning": "agua",
+      "examples": [
+        {
+          "written": "水曜日",
+          "reading": "すいようび",
+          "meaning": "miércoles"
+        },
+        {
+          "written": "水着",
+          "reading": "みずぎ",
+          "meaning": "traje de baño"
+        }
+      ],
+      "distractors": [
+        "みずようび",
+        "みようび"
+      ]
+    },
+    {
+      "id": "u6728",
+      "lesson": 3,
+      "glyph": "木",
+      "meaning": "árbol, madera",
+      "examples": [
+        {
+          "written": "木曜日",
+          "reading": "もくようび",
+          "meaning": "jueves"
+        },
+        {
+          "written": "木",
+          "reading": "き",
+          "meaning": "árbol"
+        }
+      ],
+      "distractors": [
+        "きようび",
+        "ぼくようび"
+      ]
+    },
+    {
+      "id": "u91d1",
+      "lesson": 3,
+      "glyph": "金",
+      "meaning": "oro, dinero",
+      "examples": [
+        {
+          "written": "金曜日",
+          "reading": "きんようび",
+          "meaning": "viernes"
+        },
+        {
+          "written": "お金",
+          "reading": "おかね",
+          "meaning": "dinero"
+        }
+      ],
+      "distractors": [
+        "かねようび",
+        "こんようび"
+      ]
+    },
+    {
+      "id": "u571f",
+      "lesson": 3,
+      "glyph": "土",
+      "meaning": "tierra",
+      "examples": [
+        {
+          "written": "土曜日",
+          "reading": "どようび",
+          "meaning": "sábado"
+        },
+        {
+          "written": "土地",
+          "reading": "とち",
+          "meaning": "terreno"
+        }
+      ],
+      "distractors": [
+        "つちようび",
+        "とようび"
+      ]
+    },
+    {
+      "id": "u9031",
+      "lesson": 3,
+      "glyph": "週",
+      "meaning": "semana",
+      "examples": [
+        {
+          "written": "来週",
+          "reading": "らいしゅう",
+          "meaning": "la próxima semana"
+        },
+        {
+          "written": "毎週",
+          "reading": "まいしゅう",
+          "meaning": "cada semana"
+        }
+      ],
+      "distractors": [
+        "きしゅう",
+        "らいしゅ"
+      ]
+    },
+    {
+      "id": "u98df",
+      "lesson": 3,
+      "glyph": "食",
+      "meaning": "comer",
+      "examples": [
+        {
+          "written": "食べる",
+          "reading": "たべる",
+          "meaning": "comer"
+        },
+        {
+          "written": "食事",
+          "reading": "しょくじ",
+          "meaning": "comida (acto de comer)"
+        }
+      ],
+      "distractors": [
+        "しょくべる",
+        "くべる"
+      ]
+    },
+    {
+      "id": "u98f2",
+      "lesson": 3,
+      "glyph": "飲",
+      "meaning": "beber",
+      "examples": [
+        {
+          "written": "飲み物",
+          "reading": "のみもの",
+          "meaning": "bebida"
+        },
+        {
+          "written": "飲む",
+          "reading": "のむ",
+          "meaning": "beber"
+        }
+      ],
+      "distractors": [
+        "いんみもの",
+        "のみぶつ"
+      ]
+    },
+    {
+      "id": "u898b",
+      "lesson": 3,
+      "glyph": "見",
+      "meaning": "ver",
+      "examples": [
+        {
+          "written": "見る",
+          "reading": "みる",
+          "meaning": "ver"
+        },
+        {
+          "written": "見せる",
+          "reading": "みせる",
+          "meaning": "mostrar"
+        }
+      ],
+      "distractors": [
+        "けんる",
+        "みえる"
+      ]
+    },
+    {
+      "id": "u805e",
+      "lesson": 3,
+      "glyph": "聞",
+      "meaning": "oír, preguntar",
+      "examples": [
+        {
+          "written": "聞く",
+          "reading": "きく",
+          "meaning": "escuchar o preguntar"
+        },
+        {
+          "written": "新聞",
+          "reading": "しんぶん",
+          "meaning": "periódico"
+        }
+      ],
+      "distractors": [
+        "ぶんく",
+        "きこく"
+      ]
+    },
+    {
+      "id": "u8aad",
+      "lesson": 3,
+      "glyph": "読",
+      "meaning": "leer",
+      "examples": [
+        {
+          "written": "読む",
+          "reading": "よむ",
+          "meaning": "leer"
+        },
+        {
+          "written": "読書",
+          "reading": "どくしょ",
+          "meaning": "lectura de libros"
+        }
+      ],
+      "distractors": [
+        "どくむ",
+        "よぶ"
+      ]
+    },
+    {
+      "id": "u66f8",
+      "lesson": 3,
+      "glyph": "書",
+      "meaning": "escribir, libro",
+      "examples": [
+        {
+          "written": "書く",
+          "reading": "かく",
+          "meaning": "escribir"
+        },
+        {
+          "written": "図書館",
+          "reading": "としょかん",
+          "meaning": "biblioteca"
+        }
+      ],
+      "distractors": [
+        "しょく",
+        "かぶ"
+      ]
+    },
+    {
+      "id": "u884c",
+      "lesson": 3,
+      "glyph": "行",
+      "meaning": "ir",
+      "examples": [
+        {
+          "written": "行き先",
+          "reading": "いきさき",
+          "meaning": "destino"
+        },
+        {
+          "written": "旅行",
+          "reading": "りょこう",
+          "meaning": "viaje"
+        }
+      ],
+      "distractors": [
+        "ぎょうさき",
+        "いくさき"
+      ]
+    },
+    {
+      "id": "u6765",
+      "lesson": 3,
+      "glyph": "来",
+      "meaning": "venir",
+      "examples": [
+        {
+          "written": "来る",
+          "reading": "くる",
+          "meaning": "venir"
+        },
+        {
+          "written": "来月",
+          "reading": "らいげつ",
+          "meaning": "el próximo mes"
+        }
+      ],
+      "distractors": [
+        "らいる",
+        "きる"
+      ]
+    },
+    {
+      "id": "u4e0a",
+      "lesson": 4,
+      "glyph": "上",
+      "meaning": "arriba",
+      "examples": [
+        {
+          "written": "上着",
+          "reading": "うわぎ",
+          "meaning": "prenda de abrigo"
+        },
+        {
+          "written": "上手",
+          "reading": "じょうず",
+          "meaning": "hábil"
+        }
+      ],
+      "distractors": [
+        "うえぎ",
+        "じょうぎ"
+      ]
+    },
+    {
+      "id": "u4e0b",
+      "lesson": 4,
+      "glyph": "下",
+      "meaning": "abajo",
+      "examples": [
+        {
+          "written": "地下鉄",
+          "reading": "ちかてつ",
+          "meaning": "metro"
+        },
+        {
+          "written": "下手",
+          "reading": "へた",
+          "meaning": "poco hábil"
+        }
+      ],
+      "distractors": [
+        "ちしたてつ",
+        "ちげてつ"
+      ]
+    },
+    {
+      "id": "u4e2d",
+      "lesson": 4,
+      "glyph": "中",
+      "meaning": "dentro, centro",
+      "examples": [
+        {
+          "written": "中学校",
+          "reading": "ちゅうがっこう",
+          "meaning": "escuela secundaria inferior"
+        },
+        {
+          "written": "中",
+          "reading": "なか",
+          "meaning": "dentro"
+        }
+      ],
+      "distractors": [
+        "なかがっこう",
+        "ちゅがくこう"
+      ]
+    },
+    {
+      "id": "u5916",
+      "lesson": 4,
+      "glyph": "外",
+      "meaning": "fuera",
+      "examples": [
+        {
+          "written": "外国人",
+          "reading": "がいこくじん",
+          "meaning": "persona extranjera"
+        },
+        {
+          "written": "外",
+          "reading": "そと",
+          "meaning": "fuera"
+        }
+      ],
+      "distractors": [
+        "そとこくじん",
+        "がいこくにん"
+      ]
+    },
+    {
+      "id": "u53f3",
+      "lesson": 4,
+      "glyph": "右",
+      "meaning": "derecha",
+      "examples": [
+        {
+          "written": "右手",
+          "reading": "みぎて",
+          "meaning": "mano derecha"
+        },
+        {
+          "written": "右",
+          "reading": "みぎ",
+          "meaning": "derecha"
+        }
+      ],
+      "distractors": [
+        "うて",
+        "ひだりて"
+      ]
+    },
+    {
+      "id": "u5de6",
+      "lesson": 4,
+      "glyph": "左",
+      "meaning": "izquierda",
+      "examples": [
+        {
+          "written": "左手",
+          "reading": "ひだりて",
+          "meaning": "mano izquierda"
+        },
+        {
+          "written": "左",
+          "reading": "ひだり",
+          "meaning": "izquierda"
+        }
+      ],
+      "distractors": [
+        "さしゅ",
+        "みぎて"
+      ]
+    },
+    {
+      "id": "u5317",
+      "lesson": 4,
+      "glyph": "北",
+      "meaning": "norte",
+      "examples": [
+        {
+          "written": "北口",
+          "reading": "きたぐち",
+          "meaning": "salida norte"
+        },
+        {
+          "written": "北",
+          "reading": "きた",
+          "meaning": "norte"
+        }
+      ],
+      "distractors": [
+        "ほくくち",
+        "きたくち"
+      ]
+    },
+    {
+      "id": "u5357",
+      "lesson": 4,
+      "glyph": "南",
+      "meaning": "sur",
+      "examples": [
+        {
+          "written": "南口",
+          "reading": "みなみぐち",
+          "meaning": "salida sur"
+        },
+        {
+          "written": "南",
+          "reading": "みなみ",
+          "meaning": "sur"
+        }
+      ],
+      "distractors": [
+        "なんくち",
+        "みなみくち"
+      ]
+    },
+    {
+      "id": "u6771",
+      "lesson": 4,
+      "glyph": "東",
+      "meaning": "este",
+      "examples": [
+        {
+          "written": "東口",
+          "reading": "ひがしぐち",
+          "meaning": "salida este"
+        },
+        {
+          "written": "東京",
+          "reading": "とうきょう",
+          "meaning": "Tokio"
+        }
+      ],
+      "distractors": [
+        "とうくち",
+        "ひがしくち"
+      ]
+    },
+    {
+      "id": "u897f",
+      "lesson": 4,
+      "glyph": "西",
+      "meaning": "oeste",
+      "examples": [
+        {
+          "written": "西口",
+          "reading": "にしぐち",
+          "meaning": "salida oeste"
+        },
+        {
+          "written": "西",
+          "reading": "にし",
+          "meaning": "oeste"
+        }
+      ],
+      "distractors": [
+        "せいくち",
+        "にしくち"
+      ]
+    },
+    {
+      "id": "u51fa",
+      "lesson": 4,
+      "glyph": "出",
+      "meaning": "salir",
+      "examples": [
+        {
+          "written": "出口",
+          "reading": "でぐち",
+          "meaning": "salida"
+        },
+        {
+          "written": "出る",
+          "reading": "でる",
+          "meaning": "salir"
+        }
+      ],
+      "distractors": [
+        "でくち",
+        "しゅつくち"
+      ]
+    },
+    {
+      "id": "u5165",
+      "lesson": 4,
+      "glyph": "入",
+      "meaning": "entrar",
+      "examples": [
+        {
+          "written": "入口",
+          "reading": "いりぐち",
+          "meaning": "entrada"
+        },
+        {
+          "written": "入る",
+          "reading": "はいる",
+          "meaning": "entrar"
+        }
+      ],
+      "distractors": [
+        "いりくち",
+        "にゅうくち"
+      ]
+    },
+    {
+      "id": "u8eca",
+      "lesson": 4,
+      "glyph": "車",
+      "meaning": "vehículo",
+      "examples": [
+        {
+          "written": "電車",
+          "reading": "でんしゃ",
+          "meaning": "tren eléctrico"
+        },
+        {
+          "written": "自転車",
+          "reading": "じてんしゃ",
+          "meaning": "bicicleta"
+        }
+      ],
+      "distractors": [
+        "でんくるま",
+        "てんしゃ"
+      ]
+    },
+    {
+      "id": "u96fb",
+      "lesson": 4,
+      "glyph": "電",
+      "meaning": "electricidad",
+      "examples": [
+        {
+          "written": "電話",
+          "reading": "でんわ",
+          "meaning": "teléfono"
+        },
+        {
+          "written": "電気",
+          "reading": "でんき",
+          "meaning": "electricidad, luz"
+        }
+      ],
+      "distractors": [
+        "でんは",
+        "てんわ"
+      ]
+    },
+    {
+      "id": "u99c5",
+      "lesson": 4,
+      "glyph": "駅",
+      "meaning": "estación",
+      "examples": [
+        {
+          "written": "駅前",
+          "reading": "えきまえ",
+          "meaning": "frente de la estación"
+        },
+        {
+          "written": "駅",
+          "reading": "えき",
+          "meaning": "estación"
+        }
+      ],
+      "distractors": [
+        "えきさき",
+        "えきぜん"
+      ]
+    },
+    {
+      "id": "u5e97",
+      "lesson": 4,
+      "glyph": "店",
+      "meaning": "tienda",
+      "examples": [
+        {
+          "written": "店員",
+          "reading": "てんいん",
+          "meaning": "dependiente"
+        },
+        {
+          "written": "店",
+          "reading": "みせ",
+          "meaning": "tienda"
+        }
+      ],
+      "distractors": [
+        "みせいん",
+        "てんにん"
+      ]
+    },
+    {
+      "id": "u4f1a",
+      "lesson": 4,
+      "glyph": "会",
+      "meaning": "reunirse",
+      "examples": [
+        {
+          "written": "会社",
+          "reading": "かいしゃ",
+          "meaning": "empresa"
+        },
+        {
+          "written": "会う",
+          "reading": "あう",
+          "meaning": "encontrarse"
+        }
+      ],
+      "distractors": [
+        "あいしゃ",
+        "かいじゃ"
+      ]
+    },
+    {
+      "id": "u793e",
+      "lesson": 4,
+      "glyph": "社",
+      "meaning": "empresa, santuario",
+      "examples": [
+        {
+          "written": "会社員",
+          "reading": "かいしゃいん",
+          "meaning": "empleado de empresa"
+        },
+        {
+          "written": "神社",
+          "reading": "じんじゃ",
+          "meaning": "santuario sintoísta"
+        }
+      ],
+      "distractors": [
+        "かいしゃにん",
+        "かいじゃいん"
+      ]
+    },
+    {
+      "id": "u5927",
+      "lesson": 5,
+      "glyph": "大",
+      "meaning": "grande",
+      "examples": [
+        {
+          "written": "大きい",
+          "reading": "おおきい",
+          "meaning": "grande"
+        },
+        {
+          "written": "大学",
+          "reading": "だいがく",
+          "meaning": "universidad"
+        }
+      ],
+      "distractors": [
+        "だいきい",
+        "おうきい"
+      ]
+    },
+    {
+      "id": "u5c0f",
+      "lesson": 5,
+      "glyph": "小",
+      "meaning": "pequeño",
+      "examples": [
+        {
+          "written": "小さい",
+          "reading": "ちいさい",
+          "meaning": "pequeño"
+        },
+        {
+          "written": "小学校",
+          "reading": "しょうがっこう",
+          "meaning": "primaria"
+        }
+      ],
+      "distractors": [
+        "しょうさい",
+        "ちさい"
+      ]
+    },
+    {
+      "id": "u9577",
+      "lesson": 5,
+      "glyph": "長",
+      "meaning": "largo, jefe",
+      "examples": [
+        {
+          "written": "長い",
+          "reading": "ながい",
+          "meaning": "largo"
+        },
+        {
+          "written": "社長",
+          "reading": "しゃちょう",
+          "meaning": "presidente de empresa"
+        }
+      ],
+      "distractors": [
+        "ちょうい",
+        "なかい"
+      ]
+    },
+    {
+      "id": "u9ad8",
+      "lesson": 5,
+      "glyph": "高",
+      "meaning": "alto, caro",
+      "examples": [
+        {
+          "written": "高い",
+          "reading": "たかい",
+          "meaning": "alto o caro"
+        },
+        {
+          "written": "高校",
+          "reading": "こうこう",
+          "meaning": "secundaria superior"
+        }
+      ],
+      "distractors": [
+        "こうい",
+        "たがい"
+      ]
+    },
+    {
+      "id": "u5b89",
+      "lesson": 5,
+      "glyph": "安",
+      "meaning": "barato, tranquilo",
+      "examples": [
+        {
+          "written": "安い",
+          "reading": "やすい",
+          "meaning": "barato"
+        },
+        {
+          "written": "安心",
+          "reading": "あんしん",
+          "meaning": "tranquilidad"
+        }
+      ],
+      "distractors": [
+        "あんい",
+        "やさい"
+      ]
+    },
+    {
+      "id": "u65b0",
+      "lesson": 5,
+      "glyph": "新",
+      "meaning": "nuevo",
+      "examples": [
+        {
+          "written": "新しい",
+          "reading": "あたらしい",
+          "meaning": "nuevo"
+        },
+        {
+          "written": "新聞",
+          "reading": "しんぶん",
+          "meaning": "periódico"
+        }
+      ],
+      "distractors": [
+        "しんしい",
+        "あたらし"
+      ]
+    },
+    {
+      "id": "u53e4",
+      "lesson": 5,
+      "glyph": "古",
+      "meaning": "antiguo",
+      "examples": [
+        {
+          "written": "古い",
+          "reading": "ふるい",
+          "meaning": "antiguo"
+        },
+        {
+          "written": "古本",
+          "reading": "ふるほん",
+          "meaning": "libro de segunda mano"
+        }
+      ],
+      "distractors": [
+        "こい",
+        "ふりい"
+      ]
+    },
+    {
+      "id": "u591a",
+      "lesson": 5,
+      "glyph": "多",
+      "meaning": "mucho",
+      "examples": [
+        {
+          "written": "多い",
+          "reading": "おおい",
+          "meaning": "numeroso"
+        },
+        {
+          "written": "多分",
+          "reading": "たぶん",
+          "meaning": "probablemente"
+        }
+      ],
+      "distractors": [
+        "たい",
+        "おうい"
+      ]
+    },
+    {
+      "id": "u5c11",
+      "lesson": 5,
+      "glyph": "少",
+      "meaning": "poco",
+      "examples": [
+        {
+          "written": "少ない",
+          "reading": "すくない",
+          "meaning": "escaso"
+        },
+        {
+          "written": "少し",
+          "reading": "すこし",
+          "meaning": "un poco"
+        }
+      ],
+      "distractors": [
+        "しょうない",
+        "すこない"
+      ]
+    },
+    {
+      "id": "u767d",
+      "lesson": 5,
+      "glyph": "白",
+      "meaning": "blanco",
+      "examples": [
+        {
+          "written": "白い",
+          "reading": "しろい",
+          "meaning": "blanco"
+        },
+        {
+          "written": "白",
+          "reading": "しろ",
+          "meaning": "blanco (sustantivo)"
+        }
+      ],
+      "distractors": [
+        "はくい",
+        "しらい"
+      ]
+    },
+    {
+      "id": "u9ed2",
+      "lesson": 5,
+      "glyph": "黒",
+      "meaning": "negro",
+      "examples": [
+        {
+          "written": "黒い",
+          "reading": "くろい",
+          "meaning": "negro"
+        },
+        {
+          "written": "黒",
+          "reading": "くろ",
+          "meaning": "negro (sustantivo)"
+        }
+      ],
+      "distractors": [
+        "こくい",
+        "くらい"
+      ]
+    },
+    {
+      "id": "u8d64",
+      "lesson": 5,
+      "glyph": "赤",
+      "meaning": "rojo",
+      "examples": [
+        {
+          "written": "赤い",
+          "reading": "あかい",
+          "meaning": "rojo"
+        },
+        {
+          "written": "赤",
+          "reading": "あか",
+          "meaning": "rojo (sustantivo)"
+        }
+      ],
+      "distractors": [
+        "せきい",
+        "あがい"
+      ]
+    },
+    {
+      "id": "u9752",
+      "lesson": 5,
+      "glyph": "青",
+      "meaning": "azul, verde",
+      "examples": [
+        {
+          "written": "青い",
+          "reading": "あおい",
+          "meaning": "azul"
+        },
+        {
+          "written": "青空",
+          "reading": "あおぞら",
+          "meaning": "cielo azul"
+        }
+      ],
+      "distractors": [
+        "せいい",
+        "あうい"
+      ]
+    },
+    {
+      "id": "u53e3",
+      "lesson": 6,
+      "glyph": "口",
+      "meaning": "boca, abertura",
+      "examples": [
+        {
+          "written": "出口",
+          "reading": "でぐち",
+          "meaning": "salida"
+        },
+        {
+          "written": "口",
+          "reading": "くち",
+          "meaning": "boca"
+        }
+      ],
+      "distractors": [
+        "でくち",
+        "しゅつこう"
+      ]
+    },
+    {
+      "id": "u624b",
+      "lesson": 6,
+      "glyph": "手",
+      "meaning": "mano",
+      "examples": [
+        {
+          "written": "手紙",
+          "reading": "てがみ",
+          "meaning": "carta"
+        },
+        {
+          "written": "手",
+          "reading": "て",
+          "meaning": "mano"
+        }
+      ],
+      "distractors": [
+        "てかみ",
+        "しゅがみ"
+      ]
+    },
+    {
+      "id": "u8db3",
+      "lesson": 6,
+      "glyph": "足",
+      "meaning": "pie, pierna",
+      "examples": [
+        {
+          "written": "足りる",
+          "reading": "たりる",
+          "meaning": "ser suficiente"
+        },
+        {
+          "written": "足",
+          "reading": "あし",
+          "meaning": "pie o pierna"
+        }
+      ],
+      "distractors": [
+        "あしりる",
+        "そくる"
+      ]
+    },
+    {
+      "id": "u7acb",
+      "lesson": 6,
+      "glyph": "立",
+      "meaning": "ponerse de pie",
+      "examples": [
+        {
+          "written": "立つ",
+          "reading": "たつ",
+          "meaning": "ponerse de pie"
+        },
+        {
+          "written": "立てる",
+          "reading": "たてる",
+          "meaning": "poner algo en pie"
+        }
+      ],
+      "distractors": [
+        "りつ",
+        "たち"
+      ]
+    },
+    {
+      "id": "u4f11",
+      "lesson": 6,
+      "glyph": "休",
+      "meaning": "descanso",
+      "examples": [
+        {
+          "written": "休み",
+          "reading": "やすみ",
+          "meaning": "descanso"
+        },
+        {
+          "written": "休む",
+          "reading": "やすむ",
+          "meaning": "descansar"
+        }
+      ],
+      "distractors": [
+        "きゅうみ",
+        "やすむ"
+      ]
+    },
+    {
+      "id": "u96e8",
+      "lesson": 6,
+      "glyph": "雨",
+      "meaning": "lluvia",
+      "examples": [
+        {
+          "written": "雨の日",
+          "reading": "あめのひ",
+          "meaning": "día de lluvia"
+        },
+        {
+          "written": "大雨",
+          "reading": "おおあめ",
+          "meaning": "lluvia intensa"
+        }
+      ],
+      "distractors": [
+        "あまのひ",
+        "うのにち"
+      ]
+    },
+    {
+      "id": "u5c71",
+      "lesson": 6,
+      "glyph": "山",
+      "meaning": "montaña",
+      "examples": [
+        {
+          "written": "山道",
+          "reading": "やまみち",
+          "meaning": "sendero de montaña"
+        },
+        {
+          "written": "山",
+          "reading": "やま",
+          "meaning": "montaña"
+        }
+      ],
+      "distractors": [
+        "さんみち",
+        "やまどう"
+      ]
+    },
+    {
+      "id": "u5ddd",
+      "lesson": 6,
+      "glyph": "川",
+      "meaning": "río",
+      "examples": [
+        {
+          "written": "小川",
+          "reading": "おがわ",
+          "meaning": "arroyo"
+        },
+        {
+          "written": "川",
+          "reading": "かわ",
+          "meaning": "río"
+        }
+      ],
+      "distractors": [
+        "こかわ",
+        "しょうかわ"
+      ]
+    },
+    {
+      "id": "u7236",
+      "lesson": 7,
+      "glyph": "父",
+      "meaning": "padre",
+      "examples": [
+        {
+          "written": "お父さん",
+          "reading": "おとうさん",
+          "meaning": "padre de otra persona"
+        },
+        {
+          "written": "父",
+          "reading": "ちち",
+          "meaning": "mi padre"
+        }
+      ],
+      "distractors": [
+        "おちちさん",
+        "おふさん"
+      ]
+    },
+    {
+      "id": "u6bcd",
+      "lesson": 7,
+      "glyph": "母",
+      "meaning": "madre",
+      "examples": [
+        {
+          "written": "お母さん",
+          "reading": "おかあさん",
+          "meaning": "madre de otra persona"
+        },
+        {
+          "written": "母",
+          "reading": "はは",
+          "meaning": "mi madre"
+        }
+      ],
+      "distractors": [
+        "おははさん",
+        "おぼさん"
+      ]
+    },
+    {
+      "id": "u53cb",
+      "lesson": 7,
+      "glyph": "友",
+      "meaning": "amigo",
+      "examples": [
+        {
+          "written": "友達",
+          "reading": "ともだち",
+          "meaning": "amigo"
+        },
+        {
+          "written": "友人",
+          "reading": "ゆうじん",
+          "meaning": "amigo (registro formal)"
+        }
+      ],
+      "distractors": [
+        "ゆうだち",
+        "ともたち"
+      ]
+    },
+    {
+      "id": "u76ee",
+      "lesson": 7,
+      "glyph": "目",
+      "meaning": "ojo, orden",
+      "examples": [
+        {
+          "written": "目",
+          "reading": "め",
+          "meaning": "ojo"
+        },
+        {
+          "written": "一日目",
+          "reading": "いちにちめ",
+          "meaning": "primer día"
+        }
+      ],
+      "distractors": [
+        "もく",
+        "まな"
+      ]
+    },
+    {
+      "id": "u8033",
+      "lesson": 7,
+      "glyph": "耳",
+      "meaning": "oreja",
+      "examples": [
+        {
+          "written": "耳",
+          "reading": "みみ",
+          "meaning": "oreja"
+        },
+        {
+          "written": "耳元",
+          "reading": "みみもと",
+          "meaning": "junto al oído"
+        }
+      ],
+      "distractors": [
+        "じ",
+        "みめ"
+      ]
+    },
+    {
+      "id": "u6c17",
+      "lesson": 7,
+      "glyph": "気",
+      "meaning": "ánimo, energía",
+      "examples": [
+        {
+          "written": "元気",
+          "reading": "げんき",
+          "meaning": "bien, con energía"
+        },
+        {
+          "written": "天気",
+          "reading": "てんき",
+          "meaning": "tiempo atmosférico"
+        }
+      ],
+      "distractors": [
+        "げんけ",
+        "もとき"
+      ]
+    },
+    {
+      "id": "u5929",
+      "lesson": 7,
+      "glyph": "天",
+      "meaning": "cielo",
+      "examples": [
+        {
+          "written": "天気",
+          "reading": "てんき",
+          "meaning": "tiempo atmosférico"
+        },
+        {
+          "written": "天井",
+          "reading": "てんじょう",
+          "meaning": "techo interior"
+        }
+      ],
+      "distractors": [
+        "あまき",
+        "てんけ"
+      ]
+    },
+    {
+      "id": "u7a7a",
+      "lesson": 8,
+      "glyph": "空",
+      "meaning": "cielo, vacío",
+      "examples": [
+        {
+          "written": "空港",
+          "reading": "くうこう",
+          "meaning": "aeropuerto"
+        },
+        {
+          "written": "空",
+          "reading": "そら",
+          "meaning": "cielo"
+        }
+      ],
+      "distractors": [
+        "そらこう",
+        "くうごう"
+      ]
+    },
+    {
+      "id": "u8a71",
+      "lesson": 8,
+      "glyph": "話",
+      "meaning": "hablar, relato",
+      "examples": [
+        {
+          "written": "話す",
+          "reading": "はなす",
+          "meaning": "hablar"
+        },
+        {
+          "written": "電話",
+          "reading": "でんわ",
+          "meaning": "teléfono"
+        }
+      ],
+      "distractors": [
+        "わす",
+        "はなさ"
+      ]
+    },
+    {
+      "id": "u8a00",
+      "lesson": 8,
+      "glyph": "言",
+      "meaning": "decir",
+      "examples": [
+        {
+          "written": "言う",
+          "reading": "いう",
+          "meaning": "decir"
+        },
+        {
+          "written": "言葉",
+          "reading": "ことば",
+          "meaning": "palabra o lenguaje"
+        }
+      ],
+      "distractors": [
+        "げんう",
+        "ごんう"
+      ]
+    },
+    {
+      "id": "u6821",
+      "lesson": 9,
+      "glyph": "校",
+      "meaning": "escuela",
+      "examples": [
+        {
+          "written": "学校",
+          "reading": "がっこう",
+          "meaning": "escuela"
+        },
+        {
+          "written": "高校",
+          "reading": "こうこう",
+          "meaning": "secundaria superior"
+        }
+      ],
+      "distractors": [
+        "がくこう",
+        "がっこ"
+      ]
+    },
+    {
+      "id": "u5b57",
+      "lesson": 9,
+      "glyph": "字",
+      "meaning": "carácter escrito",
+      "examples": [
+        {
+          "written": "漢字",
+          "reading": "かんじ",
+          "meaning": "kanji"
+        },
+        {
+          "written": "文字",
+          "reading": "もじ",
+          "meaning": "carácter escrito"
+        }
+      ],
+      "distractors": [
+        "かんし",
+        "からじ"
+      ]
+    },
+    {
+      "id": "u6587",
+      "lesson": 9,
+      "glyph": "文",
+      "meaning": "frase, texto",
+      "examples": [
+        {
+          "written": "作文",
+          "reading": "さくぶん",
+          "meaning": "redacción"
+        },
+        {
+          "written": "文",
+          "reading": "ぶん",
+          "meaning": "oración escrita"
+        }
+      ],
+      "distractors": [
+        "さくもん",
+        "さくふみ"
+      ]
+    },
+    {
+      "id": "u9053",
+      "lesson": 9,
+      "glyph": "道",
+      "meaning": "camino",
+      "examples": [
+        {
+          "written": "山道",
+          "reading": "やまみち",
+          "meaning": "sendero de montaña"
+        },
+        {
+          "written": "道",
+          "reading": "みち",
+          "meaning": "camino"
+        }
+      ],
+      "distractors": [
+        "さんみち",
+        "やまどう"
+      ]
+    },
+    {
+      "id": "u6d77",
+      "lesson": 10,
+      "glyph": "海",
+      "meaning": "mar",
+      "examples": [
+        {
+          "written": "海",
+          "reading": "うみ",
+          "meaning": "mar"
+        },
+        {
+          "written": "海外",
+          "reading": "かいがい",
+          "meaning": "extranjero (ultramar)"
+        }
+      ],
+      "distractors": [
+        "かい",
+        "うめ"
+      ]
+    },
+    {
+      "id": "u82b1",
+      "lesson": 10,
+      "glyph": "花",
+      "meaning": "flor",
+      "examples": [
+        {
+          "written": "花屋",
+          "reading": "はなや",
+          "meaning": "floristería"
+        },
+        {
+          "written": "花",
+          "reading": "はな",
+          "meaning": "flor"
+        }
+      ],
+      "distractors": [
+        "かや",
+        "はなみせ"
+      ]
+    },
+    {
+      "id": "u7530",
+      "lesson": 10,
+      "glyph": "田",
+      "meaning": "arrozal",
+      "examples": [
+        {
+          "written": "田んぼ",
+          "reading": "たんぼ",
+          "meaning": "arrozal"
+        },
+        {
+          "written": "水田",
+          "reading": "すいでん",
+          "meaning": "arrozal inundado"
+        }
+      ],
+      "distractors": [
+        "でんぼ",
+        "たんぽ"
+      ]
+    },
+    {
+      "id": "u9b5a",
+      "lesson": 11,
+      "glyph": "魚",
+      "meaning": "pez",
+      "examples": [
+        {
+          "written": "魚屋",
+          "reading": "さかなや",
+          "meaning": "pescadería"
+        },
+        {
+          "written": "金魚",
+          "reading": "きんぎょ",
+          "meaning": "pez de colores"
+        }
+      ],
+      "distractors": [
+        "ぎょや",
+        "さがなや"
+      ]
+    },
+    {
+      "id": "u8089",
+      "lesson": 11,
+      "glyph": "肉",
+      "meaning": "carne",
+      "examples": [
+        {
+          "written": "牛肉",
+          "reading": "ぎゅうにく",
+          "meaning": "carne de vacuno"
+        },
+        {
+          "written": "肉",
+          "reading": "にく",
+          "meaning": "carne"
+        }
+      ],
+      "distractors": [
+        "うしにく",
+        "ぎゅうにっく"
+      ]
+    },
+    {
+      "id": "u8cb7",
+      "lesson": 11,
+      "glyph": "買",
+      "meaning": "comprar",
+      "examples": [
+        {
+          "written": "買い物",
+          "reading": "かいもの",
+          "meaning": "compras"
+        },
+        {
+          "written": "買う",
+          "reading": "かう",
+          "meaning": "comprar"
+        }
+      ],
+      "distractors": [
+        "ばいもの",
+        "かうもの"
+      ]
+    },
+    {
+      "id": "u533b",
+      "lesson": 12,
+      "glyph": "医",
+      "meaning": "medicina",
+      "examples": [
+        {
+          "written": "医者",
+          "reading": "いしゃ",
+          "meaning": "médico"
+        },
+        {
+          "written": "歯医者",
+          "reading": "はいしゃ",
+          "meaning": "dentista"
+        }
+      ],
+      "distractors": [
+        "いじゃ",
+        "いもの"
+      ]
+    },
+    {
+      "id": "u75c5",
+      "lesson": 12,
+      "glyph": "病",
+      "meaning": "enfermedad",
+      "examples": [
+        {
+          "written": "病院",
+          "reading": "びょういん",
+          "meaning": "hospital"
+        },
+        {
+          "written": "病気",
+          "reading": "びょうき",
+          "meaning": "enfermedad"
+        }
+      ],
+      "distractors": [
+        "びよういん",
+        "びょうえん"
+      ]
+    },
+    {
+      "id": "u9662",
+      "lesson": 12,
+      "glyph": "院",
+      "meaning": "institución",
+      "examples": [
+        {
+          "written": "病院",
+          "reading": "びょういん",
+          "meaning": "hospital"
+        },
+        {
+          "written": "入院",
+          "reading": "にゅういん",
+          "meaning": "ingreso hospitalario"
+        }
+      ],
+      "distractors": [
+        "びょうえん",
+        "びよういん"
+      ]
+    }
+  ]
+}

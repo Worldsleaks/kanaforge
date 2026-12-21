@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0 — Contextual kanji
+
+114 kanji, 228 whole-word reading/recall targets, expanded-stage only. Versioned `cf-130` exam bank, previous banks immutable.
+
 ## 0.12.0 — Optional audio and phonetics
 
 24 original audio scripts with comprehension questions and 24 written sound contrasts (48 targets). Host audio manifest, explicit transcript assistance, optional practice memory; cached exam bank stays pinned.

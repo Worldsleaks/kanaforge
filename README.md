@@ -1,6 +1,15 @@
 # KanaForge · かな
 
 
+## 0.13.0 — Contextual kanji
+
+114 frequent beginner kanji, each with two real vocabulary examples and their explicit kana readings. The 228 new targets teach whole-word reading (recognition and constrained production), exclusively in the expanded stage. `content.kanji({lesson,stage})` exposes glyphs and examples; new mixed exam bank `cf-130` incorporates these targets, but all previous banks and answer keys are preserved. This is a practical starter selection, not an official JLPT character inventory, stroke-order dataset or handwriting recognizer.
+
+### Current content summary
+
+Across the five original factory packs: 544 vocabulary records, 49 additional grammar subtopics, 25 readings, 24 conversations, 24 optional audio scripts, 24 sound contrast pairs and 114 kanji. Total: 1,583 new factory exercises; the entire engine now contains 2,387 expanded / 2,017 initial-stage exercises including historic targets (kana catalogue separate). Historical 36 anchor concepts remain the mastery criteria.
+
+
 ## 0.12.0 — Listening content and kana contrasts
 
 24 short original audio scripts with one explicit comprehension question each, plus 24 written contrast records with independent recognition and mora-count targets (72 exercises). `content.audio()`, `content.audioManifest()` and `content.sounds()` expose the editorial records. Audio is host-supplied: the package includes Japanese transcripts, not waveforms or speech scoring. These new optional listening targets remain outside the cached-audio exam bank and automatic sessions for hosts without audio capability. A host should mark transcript assistance separately, and must only credit unassisted auditory responses after successful playback. Optional practice is visible in memory history; no existing exam bank or scheduler changes.

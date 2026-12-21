@@ -204,7 +204,7 @@ test('personalized practice prioritizes actual errors, fresh related variants, c
 test('versioned exam bank and branch reconciliation: confirmed prefix, incompatible suffix, recovery',()=>{
  const v1={...k.exam.create([],{seed:123,lesson:12,length:20}),version:1};delete v1.bank;
  const v2=k.exam.create([],{seed:123,lesson:12,length:20});
- assert.equal(v2.bank,'cf-110');assert.deepEqual(k.exam.replay(v1),k.exam.replay({...v2,bank:'g1-060'}));
+ assert.equal(v2.bank,'cf-130');assert.deepEqual(k.exam.replay(v1),k.exam.replay({...v2,bank:'g1-060'}));
  const branch=(outcome,n)=>{let a=[],p='';for(let i=0;i<n;i++){let q=k.exam.replay(v1,a).next; a.push({id:q.id,outcome,step:i,path:p,key:outcome+i});p+=outcome==='correct'?'c':'i';}return a};
  const win=branch('correct',3),lose=branch('incorrect',10);
  let r=k.exam.reconcile(v1,[...win,...lose]);assert.equal(r.state.completed,3);assert.equal(r.path,'ccc');assert.equal(r.discarded,10);
@@ -260,7 +260,7 @@ test('Content Factory compiles deterministic original exercises, immutable recor
  assert.equal(new Set(all.map(e=>e.id)).size,all.length);assert.equal(new Set(all.map(e=>e.prompt)).size,all.length);
  for(const e of all){assert.ok(c.origin(e.id));assert.ok(c.record(c.origin(e.id)));assert.ok(Object.isFrozen(e));assert.equal(k.exercises.grade(e,e.answers[0]).correct,true,e.id);assert.equal(k.exercises.grade(e,e.answers[0],{assisted:true}).unassisted,false);assert.equal(k.exercises.grade(e,'∅').correct,false);if(e.options)for(const o of e.options.filter(o=>!e.answers.includes(o.id)))assert.equal(k.exercises.grade(e,o.id).correct,false);}
  assert.equal(c.coverage().reduce((n,r)=>n+r.exercises,0),all.length);
- assert.equal(c.words({stage:'expanded'}).length*2,all.filter(e=>e.domain==='vocabulary').length);
+ assert.equal(c.words({stage:'expanded'}).length*2,all.filter(e=>c.record(c.origin(e.id))?.id.includes('.word.')).length);
  assert.ok(c.catalogue().every(e=>e.stage==='beginner'&&!/[\p{Script=Han}\p{Script=Katakana}]/u.test(e.prompt)));
  assert.throws(()=>c.words({lesson:13}));assert.throws(()=>c.coverage({stage:'bogus'}));
  assert.ok(Object.isFrozen(c.words()[0]));assert.ok(Object.isFrozen(c.words()[0].alternatives));
@@ -312,4 +312,12 @@ test('optional listening and sound contrasts: explicit transcripts, host manifes
  for(const a of records){const [e]=c.catalogue({stage:'expanded',concept:a.id});assert.equal(e.type,'listening');assert.equal(e.audioText,a.japanese);assert.ok(!e.prompt.includes(a.japanese));assert.ok(e.hint.includes(a.japanese));assert.equal(k.exam.item(e.id),null);assert.ok(k.memory.profile([{kind:'answer',id:'audio-check',x:e.id,time:1000,ok:true,rate:'hard'}],{stage:'expanded',now:1000}).items.some(i=>i.id===e.id));}
  for(const s of sounds){const rows=c.catalogue({stage:'expanded',concept:s.id});assert.equal(rows.length,2);assert.equal(rows.find(e=>e.type==='mora').answers[0],String(k.phonetics.analyze(s.reading).moraCount));}
  const a=records[0],e=c.catalogue({concept:a.id})[0];assert.ok(!k.personalized.plan([{kind:'answer',id:'audio',x:e.id,time:1000,ok:false}],{now:1000}).some(p=>p.id===e.id));
+});
+
+
+test('kanji in context: 114 unique characters, separate example words, expanded only, stable exam configurations',()=>{
+ const c=k.content,kanji=c.kanji({stage:'expanded'});assert.equal(kanji.length,114);assert.equal(new Set(kanji.map(k=>k.glyph)).size,114);assert.equal(c.kanji().length,0);
+ for(const row of kanji){const [a,b]=row.examples,targets=c.catalogue({stage:'expanded',concept:row.id});assert.ok(a.written.includes(row.glyph)&&b.written.includes(row.glyph));assert.notEqual(a.written,b.written);assert.equal(targets.length,2);assert.ok(targets.every(e=>e.stage==='expanded'&&k.exam.item(e.id)));assert.equal(k.exercises.grade(targets[1],b.reading).correct,true);assert.equal(k.exercises.grade(targets[1],b.written).correct,false);}
+ assert.equal(k.exam.catalogue({stage:'expanded',bank:'cf-130'}).length,2291);assert.equal(k.exam.catalogue({stage:'beginner',bank:'cf-130'}).length,k.exam.catalogue({stage:'beginner',bank:'cf-110'}).length);
+ assert.equal(c.catalogue({stage:'expanded'}).length,1583);assert.equal(c.catalogue().length,1229);
 });

@@ -26,13 +26,13 @@
   }
   function compileContent(packs){
     if(!cfArray(packs,100))cfFail('packs','expected at most 100 packs');
-    const packMeta=[],packIds=new Set(),lexemeKeys=new Set(),glossKeys=new Set(),conceptIds=new Map(curriculumIndex.map(c=>[c.id,c.lesson])),records=new Set(),items=[],words=[],concepts=[],passages=[],dialogs=[],audio=[],sounds=[],labels=new Map(),origins=new Map(),promptKeys=new Set();
+    const packMeta=[],packIds=new Set(),lexemeKeys=new Set(),glossKeys=new Set(),conceptIds=new Map(curriculumIndex.map(c=>[c.id,c.lesson])),records=new Set(),items=[],words=[],concepts=[],passages=[],dialogs=[],audio=[],sounds=[],kanji=[],labels=new Map(),origins=new Map(),promptKeys=new Set();
     const reserve=(pack,row,kind)=>{const path=pack.id+'/'+kind+'/'+(row?.id||'?');if(!row||!cfSlug(row.id)||!cfLesson(row.lesson))cfFail(path,'invalid stable ID or lesson');const id=pack.id+'.'+kind+'.'+row.id;if(records.has(id))cfFail(path,'duplicate ID');records.add(id);return {id,path};};
     const put=(spec,origin)=>{const e=defineExercise(spec);const key=cfKey(e.prompt);if(promptKeys.has(key))cfFail(e.id,'duplicate exercise prompt');promptKeys.add(key);items.push(e);origins.set(e.id,origin);return e;};
     for(const pack of packs){
-      cfFields(pack,['schema','id','title','words','concepts','passages','dialogues','audio','sounds'],'pack');
+      cfFields(pack,['schema','id','title','words','concepts','passages','dialogues','audio','sounds','kanji'],'pack');
       if(pack.schema!==contentSchema||!cfSlug(pack.id)||!cfText(pack.title)||packIds.has(pack.id))cfFail('pack','invalid schema, ID, title or duplicate pack');packIds.add(pack.id);packMeta.push(Object.freeze({id:pack.id,title:pack.title}));
-      if(!['words','concepts','passages','dialogues','audio','sounds'].every(k=>pack[k]===undefined||cfArray(pack[k],1500)))cfFail(pack.id,'invalid or oversized record list');
+      if(!['words','concepts','passages','dialogues','audio','sounds','kanji'].every(k=>pack[k]===undefined||cfArray(pack[k],1500)))cfFail(pack.id,'invalid or oversized record list');
       const rows=(pack.words||[]).map(row=>{
         const {id,path}=reserve(pack,row,'word');cfFields(row,['id','lesson','category','reading','written','meaning','alternatives','note'],path);
         if(!cfSlug(row.category)||!cfKana(row.reading)||!cfText(row.meaning)||row.written!==undefined&&(!cfText(row.written,80)||!/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(row.written))||row.note!==undefined&&!cfText(row.note,240))cfFail(path,'invalid vocabulary fields');
@@ -98,15 +98,27 @@
         put({id:'@kf:'+concept+'.contrast',type:'choice',concept,lesson:row.lesson,stage,skill:'recognition',format:'choice',prompt,explanation,hint:'Compara los signos y la longitud.',options,answers:['a'],difficulty:1},concept);
         put({id:'@kf:'+concept+'.mora',type:'mora',concept,lesson:row.lesson,stage,skill:'production',format:'text',prompt:'Cuenta las moras de '+row.reading+' ('+row.meaning+').',explanation:a.tokens.map(t=>t.glyph).join(' + ')+': '+a.moraCount+' moras.',hint:'La っ pequeña y la ん cuentan una mora; una combinación con ゃ/ゅ/ょ pequeña cuenta como una sola.',normalizer:'number',answers:[String(a.moraCount)],difficulty:2},concept);
       }
+      for(const row of pack.kanji||[]){
+        const {id,path}=reserve(pack,row,'kanji');cfFields(row,['id','lesson','glyph','meaning','examples','distractors'],path);
+        if(typeof row.glyph!=='string'||!/^\p{Script=Han}$/u.test(row.glyph)||!cfText(row.meaning)||!cfArray(row.examples,2)||row.examples.length!==2)cfFail(path,'invalid contextual kanji record');
+        for(const ex of row.examples){cfFields(ex,['written','reading','meaning'],path);if(!cfText(ex.written,40)||!ex.written.includes(row.glyph)||!cfKana(ex.reading)||!cfText(ex.meaning))cfFail(path,'kanji example must contain the focus glyph and an explicit kana reading');}
+        const concept='cf.'+id;if(kanji.some(k=>k.glyph===row.glyph))cfFail(path,'duplicate focus kanji');const [a,b]=row.examples;
+        if(a.written===b.written)cfFail(path,'two different contextual words required');
+        if(!cfArray(row.distractors,3)||row.distractors.length<2||row.distractors.some(x=>!cfKana(x)))cfFail(path,'kanji distractors must be kana readings');
+        const record=cfFreeze({id:concept,sourceId:row.id,lesson:row.lesson,title:row.glyph,meaning:row.meaning,glyph:row.glyph,examples:row.examples.map(ex=>({...ex})),stage:'expanded',pack:pack.id});kanji.push(record);labels.set(concept,row.glyph+' · '+row.meaning);
+        const fields={type:'vocabulary',concept,lesson:row.lesson,domain:'vocabulary',stage:'expanded',hint:'Recuerda la lectura de la palabra completa, no una lectura aislada del carácter.'};
+        const key='@kf:'+concept+'.reading';put({...fields,id:key,skill:'recognition',format:'choice',prompt:'Kanji '+row.glyph+' · ¿Cómo se lee '+a.written+' («'+a.meaning+'»)?',explanation:a.written+' se lee '+a.reading+'.',difficulty:2,...cfOptions(key,a.reading,row.distractors,path)},concept);
+        put({...fields,id:'@kf:'+concept+'.recall',skill:'production',format:'text',prompt:'Kanji '+row.glyph+' · Escribe en kana la lectura de '+b.written+' («'+b.meaning+'»).',explanation:b.written+' se lee '+b.reading+'.',difficulty:2,normalizer:'ja',answers:[b.reading]},concept);
+      }
     }
     // Same-lesson references are allowed but may not form dependency cycles.
     const graph=new Map(concepts.map(c=>[c.id,c.prerequisites])),visiting=new Set(),visited=new Set();
     function visit(id){if(visiting.has(id))cfFail(id,'cyclic prerequisite');if(visited.has(id)||!graph.has(id))return;visiting.add(id);for(const dep of graph.get(id))visit(dep);visiting.delete(id);visited.add(id);}for(const id of graph.keys())visit(id);
     function select(rows,{stage='beginner',lesson,concept}={}){if(!['beginner','expanded','both'].includes(stage)||lesson!==undefined&&!cfLesson(lesson)||concept!==undefined&&!identifier(concept))throw new RangeError('Invalid content selection');return rows.filter(r=>(stage!=='beginner'||r.stage==='beginner')&&(lesson===undefined||r.lesson===lesson)&&(concept===undefined||(r.concept||r.id)===concept));}
     const list=filter=>select(items,filter);
-    const lookup=new Map([...words,...concepts,...passages,...dialogs,...audio,...sounds].map(r=>[r.id,r]));
-    const coverage=({stage='expanded'}={})=>Array.from({length:12},(_,i)=>{const lesson=i+1,f={stage,lesson};const exercises=list(f);return {lesson,words:select(words,f).length,concepts:select(concepts,f).length,passages:select(passages,f).length,dialogues:select(dialogs,f).length,audio:select(audio,f).length,sounds:select(sounds,f).length,exercises:exercises.length,recognition:exercises.filter(e=>e.skill==='recognition').length,production:exercises.filter(e=>e.skill==='production').length};});
-    return Object.freeze({schema:contentSchema,packs:()=>packMeta.slice(),catalogue:list,words:filter=>select(words,filter),concepts:filter=>select(concepts,filter),passages:filter=>select(passages,filter),dialogues:filter=>select(dialogs,filter),audio:filter=>select(audio,filter),sounds:filter=>select(sounds,filter),audioManifest:filter=>[...new Set(select(audio,filter).map(r=>r.japanese))],record:id=>lookup.get(id)||null,label:id=>labels.get(id)||null,origin:id=>origins.get(id)||null,coverage});
+    const lookup=new Map([...words,...concepts,...passages,...dialogs,...audio,...sounds,...kanji].map(r=>[r.id,r]));
+    const coverage=({stage='expanded'}={})=>Array.from({length:12},(_,i)=>{const lesson=i+1,f={stage,lesson};const exercises=list(f);return {lesson,words:select(words,f).length,concepts:select(concepts,f).length,passages:select(passages,f).length,dialogues:select(dialogs,f).length,audio:select(audio,f).length,sounds:select(sounds,f).length,kanji:select(kanji,f).length,exercises:exercises.length,recognition:exercises.filter(e=>e.skill==='recognition').length,production:exercises.filter(e=>e.skill==='production').length};});
+    return Object.freeze({schema:contentSchema,packs:()=>packMeta.slice(),catalogue:list,words:filter=>select(words,filter),concepts:filter=>select(concepts,filter),passages:filter=>select(passages,filter),dialogues:filter=>select(dialogs,filter),audio:filter=>select(audio,filter),sounds:filter=>select(sounds,filter),kanji:filter=>select(kanji,filter),audioManifest:filter=>[...new Set(select(audio,filter).map(r=>r.japanese))],record:id=>lookup.get(id)||null,label:id=>labels.get(id)||null,origin:id=>origins.get(id)||null,coverage});
   }
   // @CONTENT_PACKS_START@
   const contentPacks=[];

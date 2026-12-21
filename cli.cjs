@@ -12,7 +12,7 @@ try {
   else if(command==='verbs')console.log(JSON.stringify({verbs:k.conjugation.verbs(),forms:k.conjugation.forms()},null,2));
   else if(command==='exam'){const config=k.exam.create([],{lesson:args[0]?Number(args[0]):12,length:args[1]?Number(args[1]):20});console.log(JSON.stringify({config,state:k.exam.replay(config)},null,2));}
   else if(command==='curriculum')console.log(JSON.stringify(k.curriculum.catalogue(args[0]?{lesson:Number(args[0])}:{}),null,2));
-  else if(command==='content'){const lesson=args[0]?Number(args[0]):undefined;console.log(JSON.stringify({words:k.content.words({lesson,stage:'expanded'}),concepts:k.content.concepts({lesson,stage:'expanded'}),passages:k.content.passages({lesson,stage:'expanded'}),dialogues:k.content.dialogues({lesson,stage:'expanded'}),audio:k.content.audio?.({lesson,stage:'expanded'})||[],sounds:k.content.sounds?.({lesson,stage:'expanded'})||[]},null,2));}
+  else if(command==='content'){const lesson=args[0]?Number(args[0]):undefined;console.log(JSON.stringify({words:k.content.words({lesson,stage:'expanded'}),concepts:k.content.concepts({lesson,stage:'expanded'}),passages:k.content.passages({lesson,stage:'expanded'}),dialogues:k.content.dialogues({lesson,stage:'expanded'}),audio:k.content.audio?.({lesson,stage:'expanded'})||[],sounds:k.content.sounds?.({lesson,stage:'expanded'})||[],kanji:k.content.kanji({lesson,stage:'expanded'})},null,2));}
   else if(command==='audio-manifest'){console.log(JSON.stringify(k.content.audioManifest({stage:'expanded'}),null,2));}
   else if(command==='coverage'){console.log(JSON.stringify(k.content.coverage(),null,2));}
   else if(command==='lessons')console.log(JSON.stringify(k.curriculum.lessons(),null,2));
