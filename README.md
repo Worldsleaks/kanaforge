@@ -2,6 +2,17 @@
 
 A small, dependency-free Japanese kana learning engine for Node.js and classic browser scripts. Built for educational apps, local-first study and reproducible practice sessions.
 
+## Release 0.5.0 — curriculum and mastery
+
+Adds 144 original Spanish-language Genki I companion exercises across 12 lessons and 36 grammar concepts. All new prompts use hiragana; the earlier 24 starter exercises remain unchanged, giving 164 beginner/168 expanded exercises in total. Each concept has two recognition and two constrained production tasks. This is independent practice, not a textbook reproduction or certification.
+
+- `curriculum.lessons()`, `curriculum.catalogue({lesson,concept,stage})` — stable original content and metadata.
+- `curriculum.diagnose(history,{now,stage})` — latest outcomes per distinct target, both skills, recent errors, lesson recommendation, and evidence of delayed recall.
+- `curriculum.plan(history,{reviews,now,lesson,concept,skill,type,limit,newLimit,includeEarly})` — due and weak items alongside new targets from the earliest unfinished lesson. Explicit lesson/concept selection lets the learner study ahead.
+- Ready requires both recognition and production successes on all four distinct items, retained additionally requires delayed unassisted success at least 24 h apart for each skill, preserved through later unassisted success. These are conservative operational states, not proof of JLPT competence. Text grading accepts the listed constrained alternatives only.
+
+Sources: [official GENKI overview](https://genki3.japantimes.co.jp/en/intro), [official Spanish personal study room](https://genki3.japantimes.co.jp/es/student/), [publisher contents](https://store.jtpublishing.co.jp/en/products/1730). Lesson-topic alignment is approximate; all prompts and explanations are original and no publisher workbook or third-party exercise bank is included.
+
 ## Release 0.4.1 (0.4.0 + phonetics hotfix)
 
 `learning.review(previous, observation)` schedules a review and preserves the Hikari v2/v3 scheduling policy; `learning.scheduleCompatible` is the backwards-compatibility entry point. `learning.replay(specs, history, {now})` replays deduplicated ordered answer observations. `learning.summarize` separates production and recognition, and reports unassisted recall observations at ≥24 h, ≥7 d, ≥30 d with denominators (null when no evidence). Intervals refer to time since the preceding attempt on that item, not an experiment or JLPT score. `learning.plan` prioritizes due and weak items, then introduces a bounded number of new ones, and excludes ordinary early reviews unless explicitly requested. All computation is local and pure, with no learner storage or network.

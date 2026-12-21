@@ -1,7 +1,7 @@
 {
   "name": "@worldsleaks/kanaforge",
-  "version": "0.4.1",
-  "description": "Dependency-free Japanese kana learning engine",
+  "version": "0.5.0",
+  "description": "Dependency-free Japanese kana, grammar and adaptive learning engine",
   "main": "index.cjs",
   "bin": {"kanaforge": "cli.cjs"},
   "scripts": {"test": "node --test test.cjs"},
