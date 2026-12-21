@@ -1,0 +1,835 @@
+{
+  "schema": 1,
+  "id": "p150",
+  "title": "Estudio guiado · Gramática en contexto",
+  "guides": [
+    {
+      "id": "l01-identity",
+      "lesson": 1,
+      "concept": "g1.l01.identity",
+      "goal": "Presentarte e indicar la profesión o identidad de otra persona.",
+      "pattern": "Tema は + nombre です",
+      "explanation": "は presenta aquello de lo que hablas. Se escribe は y en esta función se lee wa. です permite identificar o clasificar con cortesía. No hace falta decir わたし cuando el contexto ya indica quién habla.",
+      "pitfall": "No traduzcas は siempre como «es»: es una partícula, no el verbo. です suele ocupar el final.",
+      "examples": [
+        {
+          "japanese": "わたしは なおです。",
+          "translation": "Soy Nao.",
+          "focus": "なおです",
+          "note": "El nombre va antes de です."
+        },
+        {
+          "japanese": "りくさんは いしゃです。",
+          "translation": "Riku es médico.",
+          "focus": "いしゃです",
+          "note": "La profesión se expresa con un nombre y です."
+        }
+      ]
+    },
+    {
+      "id": "l01-questions",
+      "lesson": 1,
+      "concept": "g1.l01.questions",
+      "goal": "Preguntar por la identidad y confirmar información de forma cortés.",
+      "pattern": "Oración con です + か",
+      "explanation": "En una pregunta cortés, か se añade al final sin invertir el orden. だれ pregunta quién y なん pregunta qué delante de です. La respuesta puede ser breve si el tema es evidente.",
+      "pitfall": "No añadas un pronombre interrogativo para una pregunta de sí o no; か es suficiente.",
+      "examples": [
+        {
+          "japanese": "ゆうさんは せんせいですか。",
+          "translation": "¿Yuu es docente?",
+          "focus": "ですか",
+          "note": "El orden es el mismo que en una afirmación."
+        },
+        {
+          "japanese": "あの ひとは だれですか。",
+          "translation": "¿Quién es aquella persona?",
+          "focus": "だれですか",
+          "note": "だれ ocupa el lugar de la identidad desconocida."
+        }
+      ]
+    },
+    {
+      "id": "l01-possession",
+      "lesson": 1,
+      "concept": "g1.l01.possession",
+      "goal": "Decir de quién es un objeto o qué relación existe entre dos nombres.",
+      "pattern": "Poseedor o categoría の + nombre",
+      "explanation": "El primer nombre modifica al segundo. En わたしの かぎ, el objeto del que hablamos es la llave. の expresa también afiliación o especialidad, no solamente propiedad.",
+      "pitfall": "El orden suele ser el inverso de una expresión española con «de»; empieza por el poseedor o la categoría.",
+      "examples": [
+        {
+          "japanese": "なおさんの かさです。",
+          "translation": "Es el paraguas de Nao.",
+          "focus": "なおさんの",
+          "note": "El poseedor precede al objeto."
+        },
+        {
+          "japanese": "すうがくの せんせいです。",
+          "translation": "Es docente de matemáticas.",
+          "focus": "すうがくの",
+          "note": "El primer nombre indica la especialidad."
+        }
+      ]
+    },
+    {
+      "id": "l02-demonstratives",
+      "lesson": 2,
+      "concept": "g1.l02.demonstratives",
+      "goal": "Elegir «esto», «eso» o «aquello» y señalar un objeto concreto.",
+      "pattern": "これ／それ／あれ · この／その／あの + nombre",
+      "explanation": "これ se asocia a lo cercano al hablante, それ a lo cercano al interlocutor y あれ a lo alejado de ambos. Cuando dices el nombre del objeto, usa この, その o あの.",
+      "pitfall": "No pongas un nombre directamente después de これ: para señalar un nombre usa この.",
+      "examples": [
+        {
+          "japanese": "この かぎは わたしのです。",
+          "translation": "Esta llave es mía.",
+          "focus": "この かぎ",
+          "note": "この necesita un nombre a continuación."
+        },
+        {
+          "japanese": "あれは ふねです。",
+          "translation": "Aquello es un barco.",
+          "focus": "あれは",
+          "note": "あれ puede funcionar por sí solo como nombre."
+        }
+      ]
+    },
+    {
+      "id": "l02-negation",
+      "lesson": 2,
+      "concept": "g1.l02.negation",
+      "goal": "Negar una identificación y añadir otra persona u objeto a la misma afirmación.",
+      "pattern": "Nombre じゃないです · Tema も + afirmación",
+      "explanation": "Después de un nombre, じゃないです expresa negación cortés; ではありません es una alternativa más formal. も puede sustituir a は para señalar que otro elemento comparte la misma característica.",
+      "pitfall": "No añadas じゃないです después de です. Es la forma que lo sustituye en la negación nominal.",
+      "examples": [
+        {
+          "japanese": "りくさんは かいしゃいんじゃないです。",
+          "translation": "Riku no es empleado de una empresa.",
+          "focus": "かいしゃいんじゃないです",
+          "note": "El nombre se conserva y です cambia de forma."
+        },
+        {
+          "japanese": "さきさんも がくせいです。",
+          "translation": "Saki también es estudiante.",
+          "focus": "さきさんも",
+          "note": "も añade a Saki a un caso que ya se conoce."
+        }
+      ]
+    },
+    {
+      "id": "l02-location",
+      "lesson": 2,
+      "concept": "g1.l02.location",
+      "goal": "Preguntar dónde está algo y cuánto cuesta.",
+      "pattern": "ここ／そこ／あそこ · どこですか · いくらですか",
+      "explanation": "ここ, そこ y あそこ señalan lugares; どこ pregunta por un lugar desconocido. いくら pregunta por un importe. Distingue señalar un lugar de señalar una cosa.",
+      "pitfall": "どこ es «dónde», mientras que どれ pregunta cuál de varios objetos.",
+      "examples": [
+        {
+          "japanese": "いりぐちは どこですか。",
+          "translation": "¿Dónde está la entrada?",
+          "focus": "どこですか",
+          "note": "Pregunta por una ubicación."
+        },
+        {
+          "japanese": "その とけいは いくらですか。",
+          "translation": "¿Cuánto cuesta ese reloj?",
+          "focus": "いくらですか",
+          "note": "Pregunta por el precio, no por el lugar."
+        }
+      ]
+    },
+    {
+      "id": "l03-polite-verbs",
+      "lesson": 3,
+      "concept": "g1.l03.polite-verbs",
+      "goal": "Hablar de hábitos y planes, afirmándolos o negándolos cortésmente.",
+      "pattern": "Raíz verbal + ます／ません",
+      "explanation": "La forma en ます puede describir una costumbre o una actividad futura según una expresión temporal. Su negación cortés no pasada termina en ません. La raíz permanece igual en estas dos formas.",
+      "pitfall": "No necesitas conjugar un futuro distinto de ます; el contexto temporal lo aclara.",
+      "examples": [
+        {
+          "japanese": "まいばん ほんを よみます。",
+          "translation": "Leo libros todas las noches.",
+          "focus": "よみます",
+          "note": "まいばん indica hábito."
+        },
+        {
+          "japanese": "あした はたらきません。",
+          "translation": "Mañana no trabajaré.",
+          "focus": "はたらきません",
+          "note": "La negación no pasada y あした expresan futuro."
+        }
+      ]
+    },
+    {
+      "id": "l03-object-place",
+      "lesson": 3,
+      "concept": "g1.l03.object-place",
+      "goal": "Indicar qué haces y en qué lugar realizas una acción.",
+      "pattern": "Objeto を + verbo · Lugar で + verbo",
+      "explanation": "を marca aquello sobre lo que recae una acción, como una bebida con el verbo beber. で marca el escenario de una actividad. Puedes expresar ambas funciones en la misma frase.",
+      "pitfall": "No uses で para marcar el objeto directo; tampoco convierte por sí solo un lugar en destino.",
+      "examples": [
+        {
+          "japanese": "うちで てがみを かきます。",
+          "translation": "Escribo una carta en casa.",
+          "focus": "うちで",
+          "note": "で indica dónde tiene lugar la escritura."
+        },
+        {
+          "japanese": "こうえんで おちゃを のみます。",
+          "translation": "Bebo té en el parque.",
+          "focus": "おちゃを",
+          "note": "を señala qué se bebe."
+        }
+      ]
+    },
+    {
+      "id": "l03-time-destination",
+      "lesson": 3,
+      "concept": "g1.l03.time-destination",
+      "goal": "Expresar una hora concreta y el destino al que vas.",
+      "pattern": "Hora に · Destino に／へ + verbo de movimiento",
+      "explanation": "に suele unir una hora concreta a la acción. Con ir o venir, に marca el destino; へ señala la dirección y se lee e como partícula. Expresiones como あした o まいにち normalmente no requieren に.",
+      "pitfall": "No pongas に automáticamente después de todas las palabras de tiempo.",
+      "examples": [
+        {
+          "japanese": "くじに しごとを はじめます。",
+          "translation": "Empiezo a trabajar a las nueve.",
+          "focus": "くじに",
+          "note": "に introduce un punto temporal concreto."
+        },
+        {
+          "japanese": "あした えきへ いきます。",
+          "translation": "Mañana iré a la estación.",
+          "focus": "えきへ",
+          "note": "へ señala el destino de la acción de ir."
+        }
+      ]
+    },
+    {
+      "id": "l04-existence",
+      "lesson": 4,
+      "concept": "g1.l04.existence",
+      "goal": "Describir qué hay en un lugar y dónde está una persona o un objeto.",
+      "pattern": "Lugar に + elemento が + あります／います",
+      "explanation": "Para objetos inanimados se utiliza あります; para personas y animales, います. に indica la ubicación de la existencia y が introduce lo que hay. Con un tema conocido puede emplearse は.",
+      "pitfall": "Una persona que está en una habitación requiere います, no あります. El lugar de existencia se marca con に, no con el で de acción.",
+      "examples": [
+        {
+          "japanese": "へやに つくえが あります。",
+          "translation": "Hay un escritorio en la habitación.",
+          "focus": "つくえが あります",
+          "note": "El escritorio es inanimado."
+        },
+        {
+          "japanese": "こうえんに こどもが います。",
+          "translation": "Hay un niño en el parque.",
+          "focus": "こどもが います",
+          "note": "Para una persona se usa います."
+        }
+      ]
+    },
+    {
+      "id": "l04-past-polite",
+      "lesson": 4,
+      "concept": "g1.l04.past-polite",
+      "goal": "Relatar acciones pasadas y explicar qué eras o cómo era un día.",
+      "pattern": "Verbo: ました／ませんでした · Nombre: でした",
+      "explanation": "Con un verbo cortés, cambia ます por ました para afirmar en pasado y por ませんでした para negar una acción pasada. Para un nombre seguido de です, el pasado afirmativo es でした.",
+      "pitfall": "No combines ました con でした: son terminaciones de construcciones distintas.",
+      "examples": [
+        {
+          "japanese": "きのう てがみを かきました。",
+          "translation": "Ayer escribí una carta.",
+          "focus": "かきました",
+          "note": "El verbo termina en ました."
+        },
+        {
+          "japanese": "せんしゅうは やすみでした。",
+          "translation": "La semana pasada estuve de vacaciones.",
+          "focus": "やすみでした",
+          "note": "El nombre やすみ va con でした."
+        }
+      ]
+    },
+    {
+      "id": "l04-relative-place",
+      "lesson": 4,
+      "concept": "g1.l04.relative-place",
+      "goal": "Describir la posición de un objeto respecto a otro.",
+      "pattern": "Referencia の + うえ／した／まえ／うしろ／となり",
+      "explanation": "El punto de referencia precede a の y a la expresión de posición. Después puedes usar です para identificar la ubicación o に con un verbo de existencia.",
+      "pitfall": "No confundas el objeto localizado con la referencia: en いすの となり, la silla es la referencia.",
+      "examples": [
+        {
+          "japanese": "かばんは いすの となりです。",
+          "translation": "El bolso está al lado de la silla.",
+          "focus": "いすの となり",
+          "note": "Primero se nombra el punto de referencia."
+        },
+        {
+          "japanese": "はこの なかに かぎが あります。",
+          "translation": "Hay una llave dentro de la caja.",
+          "focus": "はこの なかに",
+          "note": "に marca el lugar completo de la existencia."
+        }
+      ]
+    },
+    {
+      "id": "l05-i-adjectives",
+      "lesson": 5,
+      "concept": "g1.l05.i-adjectives",
+      "goal": "Cambiar los adjetivos en い a negativo y pasado.",
+      "pattern": "Final い → くない (negativo) ／ かった (pasado)",
+      "explanation": "En la mayoría de adjetivos en い, se elimina la い final antes de くない o かった. Para el pasado negativo se usa くなかった. いい es irregular y utiliza la base よ cuando se flexiona. En el estilo cortés se añade です.",
+      "pitfall": "No formes el pasado con simplemente でした después de un adjetivo en い. El adjetivo mismo se flexiona.",
+      "examples": [
+        {
+          "japanese": "この へやは せまくないです。",
+          "translation": "Esta habitación no es estrecha.",
+          "focus": "せまくないです",
+          "note": "せまい pierde la い y recibe くない."
+        },
+        {
+          "japanese": "きのうは すずしかったです。",
+          "translation": "Ayer hizo fresco.",
+          "focus": "すずしかったです",
+          "note": "すずしい pasa a すずしかった."
+        }
+      ]
+    },
+    {
+      "id": "l05-na-adjectives",
+      "lesson": 5,
+      "concept": "g1.l05.na-adjectives",
+      "goal": "Describir un nombre con un adjetivo de tipo な y usarlo al final de una frase.",
+      "pattern": "Adjetivo な + nombre · Adjetivo です／でした",
+      "explanation": "Delante de un nombre, un adjetivo de tipo な lleva な. Al final de una oración cortés va directamente antes de です; el pasado se expresa con でした. Algunos terminan en い, como きれい, pero pertenecen a este grupo.",
+      "pitfall": "No pongas な justo antes de です. Tampoco clasifiques un adjetivo solamente por su última letra.",
+      "examples": [
+        {
+          "japanese": "しずかな みちです。",
+          "translation": "Es una calle tranquila.",
+          "focus": "しずかな みち",
+          "note": "な enlaza el adjetivo con el nombre."
+        },
+        {
+          "japanese": "その へやは きれいでした。",
+          "translation": "Esa habitación estaba limpia.",
+          "focus": "きれいでした",
+          "note": "Aunque acaba en い, きれい se usa como adjetivo de tipo な."
+        }
+      ]
+    },
+    {
+      "id": "l05-likes",
+      "lesson": 5,
+      "concept": "g1.l05.likes",
+      "goal": "Expresar gustos, aversiones y aquello que gusta.",
+      "pattern": "Tema は + cosa が + すきです／きらいです",
+      "explanation": "すき y きらい se comportan como adjetivos de tipo な. En la construcción básica, が marca aquello que gusta o disgusta. El tema puede omitirse cuando está claro.",
+      "pitfall": "No traduzcas literalmente el verbo español «gustar»: practica el patrón cosa が すきです.",
+      "examples": [
+        {
+          "japanese": "わたしは さかなが すきです。",
+          "translation": "Me gusta el pescado.",
+          "focus": "さかなが すきです",
+          "note": "が señala qué me gusta."
+        },
+        {
+          "japanese": "あきさんは なっとうが きらいです。",
+          "translation": "A Aki no le gusta el natto (soja fermentada).",
+          "focus": "なっとうが きらいです",
+          "note": "きらい expresa desagrado."
+        }
+      ]
+    },
+    {
+      "id": "l06-te-form",
+      "lesson": 6,
+      "concept": "g1.l06.te-form",
+      "goal": "Reconocer cómo se transforma un verbo a la forma て.",
+      "pattern": "Grupo del verbo → terminación て／で",
+      "explanation": "Los cambios godan dependen del final: う・つ・る → って; む・ぶ・ぬ → んで; く → いて; ぐ → いで; す → して. En ichidan se cambia る a て. する pasa a して, くる a きて; いく es excepcional: いって.",
+      "pitfall": "No todos los verbos que terminan en る son ichidan. Comprueba el grupo antes de conjugar.",
+      "examples": [
+        {
+          "japanese": "まつ → まって",
+          "translation": "Esperar → forma te.",
+          "focus": "まって",
+          "note": "El final つ del godan pasa a って."
+        },
+        {
+          "japanese": "おきる → おきて",
+          "translation": "Levantarse → forma te.",
+          "focus": "おきて",
+          "note": "Este verbo ichidan pierde る y añade て."
+        }
+      ]
+    },
+    {
+      "id": "l06-permission",
+      "lesson": 6,
+      "concept": "g1.l06.permission",
+      "goal": "Pedir una acción, pedir permiso y reconocer una prohibición.",
+      "pattern": "てください · てもいいですか · てはいけません",
+      "explanation": "La forma て seguida de ください permite pedir algo. Con もいいですか, preguntas si puedes hacer una acción. Con はいけません, expresas una prohibición. Si la forma del verbo termina en で, se conserva.",
+      "pitfall": "No confundas てください, una petición a otra persona, con てもいいですか, una solicitud de permiso.",
+      "examples": [
+        {
+          "japanese": "ここに なまえを かいてください。",
+          "translation": "Escriba aquí su nombre, por favor.",
+          "focus": "かいてください",
+          "note": "Pide a alguien que haga la acción."
+        },
+        {
+          "japanese": "ここで しゃしんを とってもいいですか。",
+          "translation": "¿Puedo sacar fotos aquí?",
+          "focus": "とってもいいですか",
+          "note": "Solicita permiso para hacer una foto."
+        }
+      ]
+    },
+    {
+      "id": "l06-sequence-reason",
+      "lesson": 6,
+      "concept": "g1.l06.sequence-reason",
+      "goal": "Enlazar dos acciones y explicar el motivo de una decisión.",
+      "pattern": "Acción en forma て + acción · Motivo から + consecuencia",
+      "explanation": "La forma て conecta acciones; el último verbo suele marcar el tiempo y estilo de la oración. から después de una proposición puede introducir la razón de lo que sigue. El contexto permite distinguir motivo y secuencia.",
+      "pitfall": "No uses から como si fuera siempre «desde»: después de una oración puede expresar «porque».",
+      "examples": [
+        {
+          "japanese": "あさごはんを たべて、くじに でかけます。",
+          "translation": "Desayuno y salgo a las nueve.",
+          "focus": "たべて",
+          "note": "La primera acción se enlaza con la segunda."
+        },
+        {
+          "japanese": "きょうは ひまですから、さんぽします。",
+          "translation": "Como hoy tengo tiempo libre, daré un paseo.",
+          "focus": "ひまですから",
+          "note": "La razón aparece antes de la consecuencia."
+        }
+      ]
+    },
+    {
+      "id": "l07-progressive",
+      "lesson": 7,
+      "concept": "g1.l07.progressive",
+      "goal": "Distinguir una acción que está ocurriendo de un estado que se mantiene.",
+      "pattern": "Forma て／で + います",
+      "explanation": "Con acciones dinámicas, ています suele presentar una actividad en curso. Algunos verbos describen un estado resultante; por ejemplo, すむ en esta forma expresa residir. El significado depende del verbo y la situación.",
+      "pitfall": "No traduzcas automáticamente toda forma ています por «estar haciendo». También describe estados y hábitos.",
+      "examples": [
+        {
+          "japanese": "いま みずを のんでいます。",
+          "translation": "Ahora estoy bebiendo agua.",
+          "focus": "のんでいます",
+          "note": "Aquí la acción está en curso."
+        },
+        {
+          "japanese": "あきさんは おおさかに すんでいます。",
+          "translation": "Aki vive en Osaka.",
+          "focus": "すんでいます",
+          "note": "Expresa residencia, un estado mantenido."
+        }
+      ]
+    },
+    {
+      "id": "l07-adjective-link",
+      "lesson": 7,
+      "concept": "g1.l07.adjective-link",
+      "goal": "Combinar dos cualidades de una persona, lugar u objeto.",
+      "pattern": "Adjetivo en い → くて · Adjetivo de tipo な → で",
+      "explanation": "Para conectar dos adjetivos en una oración, flexiona el primero. Los de tipo い pierden la い y añaden くて; los de tipo な añaden で. El último predicado completa la oración.",
+      "pitfall": "No añadas て a un adjetivo en い sin cambiar la terminación. Tampoco añadas な antes de で.",
+      "examples": [
+        {
+          "japanese": "この みちは ひろくて あかるいです。",
+          "translation": "Esta calle es ancha y luminosa.",
+          "focus": "ひろくて",
+          "note": "ひろい se convierte en ひろくて."
+        },
+        {
+          "japanese": "その まちは しずかで べんりです。",
+          "translation": "Esa ciudad es tranquila y práctica.",
+          "focus": "しずかで",
+          "note": "Para enlazar しずか se usa で."
+        }
+      ]
+    },
+    {
+      "id": "l07-purpose",
+      "lesson": 7,
+      "concept": "g1.l07.purpose",
+      "goal": "Expresar para qué vas a un lugar o vienes de otro.",
+      "pattern": "Raíz de ます + に + いく／くる",
+      "explanation": "Con un verbo de movimiento, la raíz que queda al quitar ます puede preceder a に para marcar el propósito. Un lugar de destino puede estar marcado por otra partícula en la misma frase.",
+      "pitfall": "No emplees la forma de diccionario directamente delante de に en este patrón de propósito.",
+      "examples": [
+        {
+          "japanese": "としょかんへ べんきょうしに いきます。",
+          "translation": "Voy a la biblioteca a estudiar.",
+          "focus": "べんきょうしに",
+          "note": "べんきょうします pierde ます."
+        },
+        {
+          "japanese": "みずを かいに いきます。",
+          "translation": "Voy a comprar agua.",
+          "focus": "かいに",
+          "note": "かいます pasa a かい antes de に."
+        }
+      ]
+    },
+    {
+      "id": "l08-dictionary",
+      "lesson": 8,
+      "concept": "g1.l08.dictionary",
+      "goal": "Pasar de la forma cortés a la forma de diccionario.",
+      "pattern": "Raíz cortés → forma de diccionario según el grupo",
+      "explanation": "La forma de diccionario es la forma corta afirmativa no pasada. En verbos godan, la mora final pasa de la fila i a la fila u; en ichidan se recupera る. します pasa a する y きます (venir) a くる.",
+      "pitfall": "No conviertas sistemáticamente todos los verbos en ます añadiendo る. Identifica el grupo y aprende las excepciones.",
+      "examples": [
+        {
+          "japanese": "はしります → はしる",
+          "translation": "Correr: de forma cortés a diccionario.",
+          "focus": "はしる",
+          "note": "Es godan aunque termina en る."
+        },
+        {
+          "japanese": "ねます → ねる",
+          "translation": "Dormir: de forma cortés a diccionario.",
+          "focus": "ねる",
+          "note": "Es ichidan; se recupera る."
+        }
+      ]
+    },
+    {
+      "id": "l08-short-negative",
+      "lesson": 8,
+      "concept": "g1.l08.short-negative",
+      "goal": "Formar la negación corta de los diferentes grupos verbales.",
+      "pattern": "Godan: fila a + ない · Ichidan: sin る + ない",
+      "explanation": "En godan la última mora cambia a la fila a; si acaba en う, el final es わない. En ichidan se quita る y se añade ない. Los irregulares する y くる pasan a しない y こない. ある se niega con ない.",
+      "pitfall": "No confundas negativo corto ない con negativo cortés ません. El primero se usa en varias construcciones posteriores.",
+      "examples": [
+        {
+          "japanese": "あう → あわない",
+          "translation": "Encontrarse → no encontrarse.",
+          "focus": "あわない",
+          "note": "Con final う se usa わない."
+        },
+        {
+          "japanese": "あける → あけない",
+          "translation": "Abrir → no abrir.",
+          "focus": "あけない",
+          "note": "Este verbo ichidan pierde る."
+        }
+      ]
+    },
+    {
+      "id": "l08-quotations",
+      "lesson": 8,
+      "concept": "g1.l08.quotations",
+      "goal": "Expresar una opinión y pedir cortésmente que no se haga algo.",
+      "pattern": "Forma corta + とおもいます · Negativo corto + でください",
+      "explanation": "La forma corta antes de とおもいます expresa lo que se cree o piensa. En nombres y adjetivos de tipo な afirmativos no pasados se usa だ. Para pedir que no hagan algo, se parte del negativo en ない seguido de でください.",
+      "pitfall": "En este patrón de opinión no pongas una forma cortés en です o ます justo antes de とおもいます.",
+      "examples": [
+        {
+          "japanese": "あの みせは べんりだと おもいます。",
+          "translation": "Creo que aquella tienda es práctica.",
+          "focus": "べんりだと",
+          "note": "El adjetivo de tipo な requiere だ aquí."
+        },
+        {
+          "japanese": "ここで およがないでください。",
+          "translation": "Por favor, no nade aquí.",
+          "focus": "およがないでください",
+          "note": "Pedir que no se haga algo no es lo mismo que prohibirlo formalmente."
+        }
+      ]
+    },
+    {
+      "id": "l09-short-past",
+      "lesson": 9,
+      "concept": "g1.l09.short-past",
+      "goal": "Formar el pasado afirmativo y negativo sin usar las terminaciones corteses.",
+      "pattern": "Forma て／で → た／だ · ない → なかった",
+      "explanation": "El pasado corto afirmativo comparte los cambios de la forma て, cambiando て por た y で por だ. En el negativo corto se sustituye la い final de ない por かった. El registro depende del contexto.",
+      "pitfall": "No mezcles la raíz de ます con た directamente en los verbos godan.",
+      "examples": [
+        {
+          "japanese": "あそぶ → あそんだ",
+          "translation": "Jugar → jugó.",
+          "focus": "あそんだ",
+          "note": "あそんで pasa a あそんだ."
+        },
+        {
+          "japanese": "のまない → のまなかった",
+          "translation": "No beber → no bebió.",
+          "focus": "のまなかった",
+          "note": "El final ない cambia a なかった."
+        }
+      ]
+    },
+    {
+      "id": "l09-modification",
+      "lesson": 9,
+      "concept": "g1.l09.modification",
+      "goal": "Describir un sustantivo mediante una acción.",
+      "pattern": "Oración en forma corta + sustantivo",
+      "explanation": "La explicación va inmediatamente delante del sustantivo. No hay un pronombre relativo equivalente a «que». Cuando se expresa un sujeto dentro de la subordinada, が es habitual; aquí practicamos esa forma.",
+      "pitfall": "No insertes の entre la forma verbal corta y el sustantivo que modifica.",
+      "examples": [
+        {
+          "japanese": "あねが つくった りょうり",
+          "translation": "La comida que preparó mi hermana mayor.",
+          "focus": "つくった りょうり",
+          "note": "La acción pasada modifica el nombre りょうり."
+        },
+        {
+          "japanese": "いぬと あそぶ こども",
+          "translation": "Un niño que juega con un perro.",
+          "focus": "あそぶ こども",
+          "note": "La forma de diccionario modifica こども."
+        }
+      ]
+    },
+    {
+      "id": "l09-not-yet",
+      "lesson": 9,
+      "concept": "g1.l09.not-yet",
+      "goal": "Distinguir algo ya terminado de algo todavía pendiente.",
+      "pattern": "まだ + forma て／で + いません",
+      "explanation": "Todavía no haber realizado algo se puede expresar con まだ y ていません. もう con pasado afirmativo señala que el hecho ya ocurrió. まだ no siempre es negativo: también acompaña situaciones que continúan.",
+      "pitfall": "No traduzcas まだ como «ya». Antes de responder, distingue acción pendiente de acción completada.",
+      "examples": [
+        {
+          "japanese": "まだ てがみを かいていません。",
+          "translation": "Todavía no he escrito la carta.",
+          "focus": "かいていません",
+          "note": "Forma negativa de ています con まだ."
+        },
+        {
+          "japanese": "もう きっぷを かいました。",
+          "translation": "Ya he comprado el billete.",
+          "focus": "もう きっぷを かいました",
+          "note": "もう con pasado afirma que la compra ha ocurrido."
+        }
+      ]
+    },
+    {
+      "id": "l10-comparison",
+      "lesson": 10,
+      "concept": "g1.l10.comparison",
+      "goal": "Comparar dos elementos e identificar cuál posee más de una cualidad.",
+      "pattern": "A より B のほうが + predicado",
+      "explanation": "El elemento después de より no es el que destaca: es la referencia de comparación. B のほうが indica el elemento del que se dice que tiene más de la cualidad. El orden puede cambiar, pero estas funciones permanecen.",
+      "pitfall": "No traduzcas el primer elemento como el ganador automáticamente; localiza より y のほうが.",
+      "examples": [
+        {
+          "japanese": "きょうより あしたのほうが さむいです。",
+          "translation": "Mañana hace más frío que hoy.",
+          "focus": "あしたのほうが",
+          "note": "El día destacado es mañana."
+        },
+        {
+          "japanese": "いぬより ねこのほうが すきです。",
+          "translation": "Me gustan más los gatos que los perros.",
+          "focus": "ねこのほうが",
+          "note": "Los gatos son la preferencia en esta comparación."
+        }
+      ]
+    },
+    {
+      "id": "l10-superlative-change",
+      "lesson": 10,
+      "concept": "g1.l10.superlative-change",
+      "goal": "Señalar lo que destaca dentro de un grupo y describir un cambio.",
+      "pattern": "Grupo のなかで いちばん · い → くなる ／ な o nombre + になる",
+      "explanation": "いちばん destaca el máximo dentro del grupo indicado. Para expresar un cambio con なる, los adjetivos en い pasan a く y los de tipo な y nombres llevan に. La forma cortés de なる es なります.",
+      "pitfall": "No uses になる directamente con un adjetivo en い; cambia primero la terminación.",
+      "examples": [
+        {
+          "japanese": "この みせが いちばん やすいです。",
+          "translation": "Esta tienda es la más barata.",
+          "focus": "いちばん やすい",
+          "note": "Se sobreentiende el grupo de tiendas que se comparan."
+        },
+        {
+          "japanese": "へやが あかるく なりました。",
+          "translation": "La habitación se ha vuelto más luminosa.",
+          "focus": "あかるく なりました",
+          "note": "あかるい cambia a あかるく antes de なる."
+        }
+      ]
+    },
+    {
+      "id": "l10-intention",
+      "lesson": 10,
+      "concept": "g1.l10.intention",
+      "goal": "Comunicar una intención concreta sobre una actividad futura.",
+      "pattern": "Verbo en forma corta (no pasada) + つもりです",
+      "explanation": "つもりです expresa una intención del hablante o de alguien cuya intención se conoce por el contexto. La forma de diccionario indica lo que se pretende hacer; el negativo corto indica lo que se piensa evitar.",
+      "pitfall": "No pongas ます antes de つもり; aquí se usa forma corta. Una intención no garantiza que el hecho llegue a ocurrir.",
+      "examples": [
+        {
+          "japanese": "らいしゅう ともだちに あう つもりです。",
+          "translation": "Tengo pensado ver a un amigo la semana que viene.",
+          "focus": "あう つもりです",
+          "note": "あう es forma de diccionario."
+        },
+        {
+          "japanese": "こんやは でかけない つもりです。",
+          "translation": "No tengo pensado salir esta noche.",
+          "focus": "でかけない つもりです",
+          "note": "El negativo corto expresa una intención de no hacer."
+        }
+      ]
+    },
+    {
+      "id": "l11-desire",
+      "lesson": 11,
+      "concept": "g1.l11.desire",
+      "goal": "Expresar el deseo de realizar una acción y negarlo.",
+      "pattern": "Raíz de ます + たい · たくない",
+      "explanation": "たい se añade a la raíz del verbo para expresar lo que se quiere hacer. Se flexiona como un adjetivo en い: la negación se forma con たくない. Para describir deseos de terceros suele hacer falta más contexto; aquí se practica el deseo propio.",
+      "pitfall": "No confundas たい, que se añade a verbos, con ほしい, que expresa querer una cosa.",
+      "examples": [
+        {
+          "japanese": "わたしは ほっかいどうへ いきたいです。",
+          "translation": "Quiero ir a Hokkaido.",
+          "focus": "いきたいです",
+          "note": "いきます pierde ます y añade たい."
+        },
+        {
+          "japanese": "きょうは およぎたくないです。",
+          "translation": "Hoy no quiero nadar.",
+          "focus": "およぎたくないです",
+          "note": "たい pasa a たくない."
+        }
+      ]
+    },
+    {
+      "id": "l11-examples",
+      "lesson": 11,
+      "concept": "g1.l11.examples",
+      "goal": "Contar actividades como ejemplos sin afirmar que sean una lista exhaustiva.",
+      "pattern": "Forma た／だ + り · ...たり します",
+      "explanation": "Añade り a la forma pasada corta de cada verbo. Al final se utiliza する, que expresa el tiempo y la cortesía. Las acciones son representativas; no necesariamente están ordenadas ni son las únicas.",
+      "pitfall": "No confundas たり con una sucesión estricta de acciones en forma て. Con たり, el último します indica el tiempo.",
+      "examples": [
+        {
+          "japanese": "やすみの ひに りょうりしたり、ほんを よんだり します。",
+          "translation": "En los días libres hago cosas como cocinar y leer.",
+          "focus": "りょうりしたり",
+          "note": "Cada actividad se expresa con la forma たり."
+        },
+        {
+          "japanese": "きのう あるいたり、しゃしんを とったり しました。",
+          "translation": "Ayer hice cosas como caminar y sacar fotos.",
+          "focus": "とったり しました",
+          "note": "しました al final indica que ocurrió en el pasado."
+        }
+      ]
+    },
+    {
+      "id": "l11-experience",
+      "lesson": 11,
+      "concept": "g1.l11.experience",
+      "goal": "Hablar de experiencias vividas alguna vez.",
+      "pattern": "Forma た／だ + ことが あります／ありません",
+      "explanation": "Esta construcción expresa haber hecho algo alguna vez, no una fecha específica. En negativo indica que nunca se ha tenido esa experiencia. El verbo que describe la experiencia sigue en forma た incluso si la respuesta es negativa.",
+      "pitfall": "No cambies la forma pasada a negativo para decir «nunca»: se niega あります, no el verbo anterior.",
+      "examples": [
+        {
+          "japanese": "うまに のった ことがあります。",
+          "translation": "He montado a caballo alguna vez.",
+          "focus": "のった ことがあります",
+          "note": "Expresa una experiencia previa sin fecha concreta."
+        },
+        {
+          "japanese": "ふねに のった ことがありません。",
+          "translation": "Nunca he viajado en barco.",
+          "focus": "のった ことがありません",
+          "note": "La negación recae sobre la existencia de esa experiencia."
+        }
+      ]
+    },
+    {
+      "id": "l12-explanation",
+      "lesson": 12,
+      "concept": "g1.l12.explanation",
+      "goal": "Pedir o dar una explicación contextual de una situación.",
+      "pattern": "Forma corta + んです · Nombre o tipo な + なんです",
+      "explanation": "んです presenta una explicación, motivo o contexto. Con un verbo o adjetivo en い se añade a la forma corta; con un nombre o adjetivo de tipo な afirmativo no pasado se usa なんです. Las preguntas con んですか suelen pedir el contexto.",
+      "pitfall": "No añadas だ antes de んです con nombres: el patrón es nombre + なんです. No es simplemente otra forma de decir です.",
+      "examples": [
+        {
+          "japanese": "きょうは あたまが いたいんです。",
+          "translation": "Es que hoy me duele la cabeza.",
+          "focus": "いたいんです",
+          "note": "El adjetivo en い va directamente antes de んです."
+        },
+        {
+          "japanese": "あしたは やすみなんです。",
+          "translation": "Es que mañana tengo el día libre.",
+          "focus": "やすみなんです",
+          "note": "El nombre requiere な antes de んです."
+        }
+      ]
+    },
+    {
+      "id": "l12-advice",
+      "lesson": 12,
+      "concept": "g1.l12.advice",
+      "goal": "Recomendar una acción, recomendar no hacerla y expresar exceso.",
+      "pattern": "Forma た + ほうがいい · Forma ない + ほうがいい · Raíz + すぎる",
+      "explanation": "La forma pasada corta seguida de ほうがいい suele expresar un consejo afirmativo. La forma negativa corta expresa un consejo para evitar una acción. Para un exceso verbal, quita ます y añade すぎる.",
+      "pitfall": "No interpretes la forma た en たほうがいい como una acción ya terminada; aquí es parte de un consejo.",
+      "examples": [
+        {
+          "japanese": "きょうは はやく かえったほうがいいです。",
+          "translation": "Hoy te conviene volver pronto.",
+          "focus": "かえったほうがいいです",
+          "note": "Consejo afirmativo."
+        },
+        {
+          "japanese": "おかしを たべすぎました。",
+          "translation": "Comí demasiados dulces.",
+          "focus": "たべすぎました",
+          "note": "たべます pierde ます y recibe すぎました."
+        }
+      ]
+    },
+    {
+      "id": "l12-obligation",
+      "lesson": 12,
+      "concept": "g1.l12.obligation",
+      "goal": "Expresar lo que es obligatorio y lo que no resulta necesario.",
+      "pattern": "ない → なければ いけません · ない → なくても いいです",
+      "explanation": "La forma en なければいけません significa tener que hacer algo. La forma en なくてもいいです indica que es aceptable no hacerlo, es decir, que no es necesario. Ambas parten del negativo corto.",
+      "pitfall": "No confundas «no hace falta» con «está prohibido». La segunda expresión no indica una prohibición.",
+      "examples": [
+        {
+          "japanese": "あした はやく おきなければ いけません。",
+          "translation": "Mañana tengo que levantarme temprano.",
+          "focus": "おきなければ いけません",
+          "note": "La obligación se expresa con la forma condicional negativa."
+        },
+        {
+          "japanese": "きょうは こなくても いいです。",
+          "translation": "Hoy no hace falta que vengas.",
+          "focus": "こなくても いいです",
+          "note": "こない cambia a こなくても; se puede no venir."
+        }
+      ]
+    }
+  ]
+}

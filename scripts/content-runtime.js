@@ -26,13 +26,13 @@
   }
   function compileContent(packs){
     if(!cfArray(packs,100))cfFail('packs','expected at most 100 packs');
-    const packMeta=[],packIds=new Set(),lexemeKeys=new Set(),glossKeys=new Set(),conceptIds=new Map(curriculumIndex.map(c=>[c.id,c.lesson])),records=new Set(),items=[],words=[],concepts=[],passages=[],dialogs=[],audio=[],sounds=[],kanji=[],labels=new Map(),origins=new Map(),promptKeys=new Set(),retired=new Map(),itemIndex=new Map();
+    const packMeta=[],packIds=new Set(),lexemeKeys=new Set(),glossKeys=new Set(),conceptIds=new Map(curriculumIndex.map(c=>[c.id,c.lesson])),records=new Set(),items=[],words=[],concepts=[],passages=[],dialogs=[],audio=[],sounds=[],kanji=[],guides=[],guideAnchors=new Set(),guideExamples=new Set(),labels=new Map(),origins=new Map(),promptKeys=new Set(),retired=new Map(),itemIndex=new Map();
     const reserve=(pack,row,kind)=>{const path=pack.id+'/'+kind+'/'+(row?.id||'?');if(!row||!cfSlug(row.id)||!cfLesson(row.lesson))cfFail(path,'invalid stable ID or lesson');const id=pack.id+'.'+kind+'.'+row.id;if(records.has(id))cfFail(path,'duplicate ID');records.add(id);return {id,path};};
     const put=(spec,origin)=>{const e=defineExercise(spec);const key=cfKey(e.prompt);if(promptKeys.has(key))cfFail(e.id,'duplicate exercise prompt');promptKeys.add(key);items.push(e);itemIndex.set(e.id,e);origins.set(e.id,origin);return e;};
     for(const pack of packs){
-      cfFields(pack,['schema','id','title','words','concepts','passages','dialogues','audio','sounds','kanji','revisions'],'pack');
+      cfFields(pack,['schema','id','title','words','concepts','passages','dialogues','audio','sounds','kanji','guides','revisions'],'pack');
       if(pack.schema!==contentSchema||!cfSlug(pack.id)||!cfText(pack.title)||packIds.has(pack.id))cfFail('pack','invalid schema, ID, title or duplicate pack');packIds.add(pack.id);packMeta.push(Object.freeze({id:pack.id,title:pack.title}));
-      if(!['words','concepts','passages','dialogues','audio','sounds','kanji','revisions'].every(k=>pack[k]===undefined||cfArray(pack[k],1500)))cfFail(pack.id,'invalid or oversized record list');
+      if(!['words','concepts','passages','dialogues','audio','sounds','kanji','guides','revisions'].every(k=>pack[k]===undefined||cfArray(pack[k],1500)))cfFail(pack.id,'invalid or oversized record list');
       const rows=(pack.words||[]).map(row=>{
         const {id,path}=reserve(pack,row,'word');cfFields(row,['id','lesson','category','reading','written','meaning','alternatives','note'],path);
         if(!cfSlug(row.category)||!cfKana(row.reading)||!cfText(row.meaning)||row.written!==undefined&&(!cfText(row.written,80)||!/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(row.written))||row.note!==undefined&&!cfText(row.note,240))cfFail(path,'invalid vocabulary fields');
@@ -110,6 +110,23 @@
         const key='@kf:'+concept+'.reading';put({...fields,id:key,skill:'recognition',format:'choice',prompt:'Kanji '+row.glyph+' · ¿Cómo se lee '+a.written+' («'+a.meaning+'»)?',explanation:a.written+' se lee '+a.reading+'.',difficulty:2,...cfOptions(key,a.reading,row.distractors,path)},concept);
         put({...fields,id:'@kf:'+concept+'.recall',skill:'production',format:'text',prompt:'Kanji '+row.glyph+' · Escribe en kana la lectura de '+b.written+' («'+b.meaning+'»).',explanation:b.written+' se lee '+b.reading+'.',difficulty:2,normalizer:'ja',answers:[b.reading]},concept);
       }
+      // Guided explanations are study records, never exercise or mastery targets.
+      for(const row of pack.guides||[]){
+        const {id,path}=reserve(pack,row,'guide');
+        cfFields(row,['id','lesson','concept','goal','pattern','explanation','pitfall','examples'],path);
+        const anchor=curriculumIndex.find(c=>c.id===row.concept&&c.lesson===row.lesson);
+        if(!anchor||guideAnchors.has(anchor.id)||!cfText(row.goal,180)||!cfText(row.pattern,240)||!cfText(row.explanation,650)||!cfText(row.pitfall,300)||!cfArray(row.examples,2)||row.examples.length!==2)cfFail(path,'invalid, duplicate or unscoped guide');
+        for(const ex of row.examples){
+          cfFields(ex,['japanese','translation','focus','note'],path);
+          if(!cfText(ex.japanese,140)||!/[\p{Script=Hiragana}]/u.test(ex.japanese)||!cfText(ex.translation,200)||!cfText(ex.focus,80)||!/[\p{Script=Hiragana}]/u.test(ex.focus)||!ex.japanese.includes(ex.focus)||!cfText(ex.note,240)||guideExamples.has(cfKey(ex.japanese)))cfFail(path,'invalid example, focus or duplicate study example');
+          guideExamples.add(cfKey(ex.japanese));
+        }
+        // Every guide accompanies a beginner anchor; all displayed fields are checked.
+        cfStage([anchor.label,row.goal,row.pattern,row.explanation,row.pitfall,...row.examples.flatMap(ex=>[ex.japanese,ex.translation,ex.focus,ex.note])],'beginner',path);
+        guideAnchors.add(anchor.id);
+        const record=cfFreeze({id:'cf.'+id,sourceId:row.id,pack:pack.id,lesson:row.lesson,concept:anchor.id,title:anchor.label,stage:'beginner',goal:row.goal,pattern:row.pattern,explanation:row.explanation,pitfall:row.pitfall,examples:row.examples.map(ex=>({...ex}))});
+        guides.push(record);labels.set(record.id,record.title);
+      }
       for(const row of pack.revisions||[]){
         const {id,path}=reserve(pack,row,'revision');
         cfFields(row,['id','lesson','replaces','reason','prompt','hint','explanation','correct','distractors','answers'],path);
@@ -134,9 +151,9 @@
     function visit(id){if(visiting.has(id))cfFail(id,'cyclic prerequisite');if(visited.has(id)||!graph.has(id))return;visiting.add(id);for(const dep of graph.get(id))visit(dep);visiting.delete(id);visited.add(id);}for(const id of graph.keys())visit(id);
     function select(rows,{stage='beginner',lesson,concept}={}){if(!['beginner','expanded','both'].includes(stage)||lesson!==undefined&&!cfLesson(lesson)||concept!==undefined&&!identifier(concept))throw new RangeError('Invalid content selection');return rows.filter(r=>(stage!=='beginner'||r.stage==='beginner')&&(lesson===undefined||r.lesson===lesson)&&(concept===undefined||(r.concept||r.id)===concept));}
     const list=filter=>select(items,filter),activeList=filter=>list(filter).filter(e=>!retired.has(e.id));
-    const lookup=new Map([...words,...concepts,...passages,...dialogs,...audio,...sounds,...kanji].map(r=>[r.id,r]));
-    const coverage=({stage='expanded'}={})=>Array.from({length:12},(_,i)=>{const lesson=i+1,f={stage,lesson};const exercises=activeList(f);return {lesson,words:select(words,f).length,concepts:select(concepts,f).length,passages:select(passages,f).length,dialogues:select(dialogs,f).length,audio:select(audio,f).length,sounds:select(sounds,f).length,kanji:select(kanji,f).length,exercises:exercises.length,recognition:exercises.filter(e=>e.skill==='recognition').length,production:exercises.filter(e=>e.skill==='production').length};});
-    return Object.freeze({schema:contentSchema,packs:()=>packMeta.slice(),catalogue:list,activeCatalogue:activeList,isRetired:id=>retired.has(id),revisions:()=>[...retired.values()],words:filter=>select(words,filter),concepts:filter=>select(concepts,filter),passages:filter=>select(passages,filter),dialogues:filter=>select(dialogs,filter),audio:filter=>select(audio,filter),sounds:filter=>select(sounds,filter),kanji:filter=>select(kanji,filter),audioManifest:filter=>[...new Set(select(audio,filter).map(r=>r.japanese))],record:id=>lookup.get(id)||null,label:id=>labels.get(id)||null,origin:id=>origins.get(id)||null,coverage});
+    const lookup=new Map([...words,...concepts,...passages,...dialogs,...audio,...sounds,...kanji,...guides].map(r=>[r.id,r]));
+    const coverage=({stage='expanded'}={})=>Array.from({length:12},(_,i)=>{const lesson=i+1,f={stage,lesson};const exercises=activeList(f);return {lesson,words:select(words,f).length,concepts:select(concepts,f).length,passages:select(passages,f).length,dialogues:select(dialogs,f).length,audio:select(audio,f).length,sounds:select(sounds,f).length,kanji:select(kanji,f).length,guides:select(guides,f).length,exercises:exercises.length,recognition:exercises.filter(e=>e.skill==='recognition').length,production:exercises.filter(e=>e.skill==='production').length};});
+    return Object.freeze({schema:contentSchema,packs:()=>packMeta.slice(),catalogue:list,activeCatalogue:activeList,isRetired:id=>retired.has(id),revisions:()=>[...retired.values()],words:filter=>select(words,filter),concepts:filter=>select(concepts,filter),passages:filter=>select(passages,filter),dialogues:filter=>select(dialogs,filter),audio:filter=>select(audio,filter),sounds:filter=>select(sounds,filter),kanji:filter=>select(kanji,filter),guides:filter=>select(guides,filter),audioManifest:filter=>[...new Set(select(audio,filter).map(r=>r.japanese))],record:id=>lookup.get(id)||null,label:id=>labels.get(id)||null,origin:id=>origins.get(id)||null,coverage});
   }
   // @CONTENT_PACKS_START@
   const contentPacks=[];

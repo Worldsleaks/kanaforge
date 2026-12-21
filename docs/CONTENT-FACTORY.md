@@ -16,3 +16,8 @@ All content is original and static. No user-data, model calls or network are nee
 - `kanji`: one Han glyph, Spanish meaning, two different containing vocabulary words with explicit kana readings, and distinct kana distractors for the first word. Only expanded stage. No stroke-order or handwriting evaluation is claimed.
 
 The full factory is independent of historical exam banks. Each release appends a frozen bank derived from explicit pack IDs; the optional listening bank remains excluded from the fixed cached-audio exam. Test fixtures assert both hashes and historical mixed-outcome question sequences.
+
+
+## Guided study records (0.15)
+
+A pack may contain `guides` (non-scored). One guide per existing curriculum anchor, with explicit `id`, `lesson`, `concept` (existing anchor ID), `goal`, `pattern`, `explanation`, `pitfall` and exactly two `examples` (`japanese`, `translation`, exact substring `focus`, explanatory `note`). Every displayed field must be compatible with the beginner kana stage. A guide's stable `cf.<pack>.guide.<id>` is a study-record identifier, never an exercise key. `content.guides({lesson,stage,concept})` returns the immutable records; `content.record(id)` can resolve them. Guide coverage is reported separately from scored targets. See GUIDED-STUDY.md.

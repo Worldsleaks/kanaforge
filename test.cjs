@@ -358,3 +358,47 @@ test('Genki I reinforcement: original scoped targets, valid grading, independent
  for(const e of audio){assert.ok(!e.prompt.includes(e.audioText));assert.ok(e.hint.includes(e.audioText));assert.equal(k.exam.item(e.id),null);}
  assert.ok(!k.personalized.plan(audio.map((e,i)=>({kind:'answer',id:'optional-'+i,x:e.id,time:1000,ok:false,rate:'again'})),{now:1000,lesson:12,limit:30}).some(e=>audio.some(a=>a.id===e.id)));
 });
+
+test('guided lessons: 36 immutable anchor-linked study records, 72 examples and zero new targets',()=>{
+ const c=k.content,source=require('./content/packs/150.json'),all=c.guides({stage:'expanded'});
+ assert.equal(all.length,36);assert.deepEqual(c.guides(),all);
+ assert.equal(new Set(all.map(g=>g.id)).size,36);assert.equal(new Set(all.map(g=>g.concept)).size,36);
+ assert.equal(new Set(all.flatMap(g=>g.examples.map(e=>e.japanese))).size,72);
+ assert.equal(c.catalogue({stage:'expanded'}).filter(e=>e.id.startsWith('@kf:cf.p150.')).length,0);
+ assert.equal(c.coverage().reduce((n,r)=>n+r.guides,0),36);
+ for(const l of k.curriculum.lessons()){
+  const gs=c.guides({lesson:l.lesson});
+  assert.deepEqual(gs.map(g=>g.concept),l.concepts.map(x=>x.id));
+  for(const g of gs){
+   assert.equal(g.stage,'beginner');assert.equal(g.pack,'p150');assert.equal(c.record(g.id),g);assert.deepEqual(c.guides({concept:g.concept}),[g]);
+   assert.ok(Object.isFrozen(g)&&Object.isFrozen(g.examples)&&g.examples.every(Object.isFrozen));
+   assert.equal(c.origin(g.id),null);
+   assert.ok(!/[\p{Script=Han}\p{Script=Katakana}ー]/u.test([g.title,g.goal,g.pattern,g.explanation,g.pitfall,...g.examples.flatMap(e=>Object.values(e))].join(' ')));
+   assert.ok(g.examples.every(e=>e.japanese.includes(e.focus)&&e.translation&&e.note));
+   const targets=k.curriculum.catalogue({concept:g.concept,stage:'beginner'});assert.equal(targets.length,4);assert.equal(targets.filter(e=>e.skill==='recognition').length,2);assert.equal(targets.filter(e=>e.skill==='production').length,2);
+  }
+ }
+ const before=JSON.stringify(source);const compiled=c.compile([source]);assert.equal(JSON.stringify(source),before);assert.deepEqual(compiled.guides(),all);assert.equal(compiled.catalogue({stage:'expanded'}).length,0);
+ assert.throws(()=>c.guides({lesson:0}));assert.throws(()=>c.guides({stage:'unknown'}));
+});
+
+test('guided study compilation rejects invalid references, duplicates, unsafe scripts and false emphasis',()=>{
+ const make=()=>JSON.parse(JSON.stringify(require('./content/packs/150.json')));
+ for(const mutate of [
+  p=>p.guides[0].concept='g1.l02.negation',p=>p.guides[0].concept='cf.p140.grammar.whose',
+  p=>p.guides.push({...p.guides[0],id:'duplicate-anchor'}),
+  p=>p.guides[1].examples[0]={...p.guides[0].examples[0]},
+  p=>p.guides[0].examples[0].focus='みず',p=>p.guides[0].examples.pop(),
+  p=>p.guides[0].goal='漢字',p=>p.guides[0].examples[1].note='コーヒー',
+  p=>p.guides[0].pitfall=' ',p=>p.guides[0].extra='unknown'
+ ]){const p=make();mutate(p);assert.throws(()=>k.content.compile([p]),/Content Factory/);}
+});
+
+test('study-only release preserves every published exercise and curriculum byte-for-byte',()=>{
+ const hash=a=>require('crypto').createHash('sha256').update(JSON.stringify(a)).digest('hex');
+ const expected={
+  beginner:['b34cf757785466e1e770d809e1db7d6663c2a0f64fa7c35351274be9862b076e','01065d1cd713554af160e8e27100c3c4c4b4bffb45a8a8f4d18d11213d948960'],
+  expanded:['3ce370462318ff3319e7507efb316f4859d296584a43a7d14957d2e8cb0cc8bc','2e5212f8dec3fb1bb6f679d9306aef73da60e27c25d335c117d9d3024f3f574d']
+ };
+ for(const stage of Object.keys(expected)){assert.equal(hash(k.content.catalogue({stage})),expected[stage][0]);assert.equal(hash(k.advanced.catalogue({stage})),expected[stage][1]);assert.equal(hash(k.curriculum.catalogue({stage})),'337a575558b03d4109618bfc20e6d9be3c93e80adb3896189b876158feab0525');}
+});
