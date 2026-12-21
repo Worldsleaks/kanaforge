@@ -1,7 +1,7 @@
-/* KanaForge 0.1.0 — dependency-free kana catalogue, checking and practice planning. */
+/* KanaForge 0.2.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.1.0';
+  const version = '0.2.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -66,6 +66,51 @@ const KanaForge = (() => {
     }
     return result;
   }
-  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan});
+  // 0.2: kana orthography and mora segmentation. Not an IPA or speech recognizer.
+  const loanwords = Object.freeze(Object.fromEntries([
+    ['イェ','ye'],['ウィ','wi'],['ウェ','we'],['ウォ','wo'],['ヴァ','va'],['ヴィ','vi'],['ヴ','vu'],['ヴェ','ve'],['ヴォ','vo'],['ヴュ','vyu'],
+    ['シェ','she'],['ジェ','je'],['チェ','che'],['ティ','ti'],['ディ','di'],['トゥ','tu'],['ドゥ','du'],['テュ','tyu'],['デュ','dyu'],
+    ['ファ','fa'],['フィ','fi'],['フェ','fe'],['フォ','fo'],['フュ','fyu'],['ツァ','tsa'],['ツィ','tsi'],['ツェ','tse'],['ツォ','tso'],['クァ','kwa'],['グァ','gwa']
+  ]));
+  const extendedCatalogue=()=>Object.entries(loanwords).map(([glyph,reading])=>({glyph,reading,script:'katakana',group:'loanword',id:'kf.loanword.'+[...glyph].map(c=>c.codePointAt(0).toString(16)).join('-')}));
+  function analyzeKana(input,{particleIndices=[]}={}) {
+    if(typeof input!=='string'||input.length>512||!Array.isArray(particleIndices)||particleIndices.some(i=>!Number.isInteger(i)||i<0))throw new TypeError('Expected bounded kana text and explicit mora indices');
+    const source=input.normalize('NFKC'), chars=[...source], tokens=[],issues=[];let count=0;
+    const particleSet=new Set(particleIndices), used=new Set();
+    for(let i=0;i<chars.length;){
+      const c=chars[i],pair=c+(chars[i+1]||''), pairCard=byGlyph.get(pair), single=byGlyph.get(c);
+      if(/[\s、。！？・,.!?「」『』]/u.test(c)){tokens.push({glyph:c,reading:c,kind:'separator',mora:0,index:null});i++;continue;}
+      let glyph=c, reading='',kind='kana';
+      if(pairCard||Object.hasOwn(loanwords,pair)){glyph=pair;reading=pairCard?.reading||loanwords[pair];kind=pairCard?'yoon':'loanword';}
+      else if(c==='っ'||c==='ッ')kind='sokuon';
+      else if(c==='ー')kind='long';
+      else if(c==='ん'||c==='ン'){kind='nasal';reading='n';}
+      else if(single||Object.hasOwn(loanwords,c)){reading=single?.reading||loanwords[c];if(!single)kind='loanword';}
+      else{issues.push({index:i,glyph:c,code:'unsupported-glyph'});tokens.push({glyph:c,reading:null,kind:'unsupported',mora:null,index:null});i++;continue;}
+      const index=count++;
+      if(particleSet.has(index)){
+        used.add(index);const r={は:'wa',へ:'e',を:'o'}[glyph];
+        if(r){reading=r;kind='particle';}else issues.push({index,glyph,code:'invalid-particle-index'});
+      }
+      tokens.push({glyph,reading,kind,mora:1,index});i+=[...glyph].length;
+    }
+    for(const index of particleSet)if(!used.has(index))issues.push({index,code:'invalid-particle-index'});
+    function vowel(r){return typeof r==='string'?r.match(/[aeiou]$/)?.[0]:undefined;}
+    for(let i=0;i<tokens.length;i++){
+      const t=tokens[i], prev=tokens[i-1],next=tokens[i+1];
+      if(t.kind==='long'){
+        const v=vowel(prev?.reading);if(v)t.reading=v;else issues.push({index:t.index,glyph:t.glyph,code:'unresolved-long-mark'});
+      }else if(t.kind==='sokuon'){
+        const r=next?.reading;
+        if(!r||!(/^[bcdfghjklmpqrstvwxyz]/.test(r))||next.kind==='nasal')issues.push({index:t.index,glyph:t.glyph,code:'unresolved-sokuon'});
+        else t.reading=r.startsWith('ch')?'t':r[0];
+      }else if(t.kind==='nasal'&&/^[aeiouy]/.test(next?.reading||''))t.reading="n'";
+      if(t.kind==='kana'&&/^[aeiou]$/.test(t.reading)&&prev?.mora===1){const v=vowel(prev.reading);if(v&&(t.reading===v||(v==='o'&&t.reading==='u')||(v==='e'&&t.reading==='i')))t.longVowelCandidate=true;}
+    }
+    const supported=tokens.every(t=>t.kind!=='unsupported');
+    return {text:source,complete:issues.length===0,moraCount:supported?count:null,knownMoraCount:count,tokens,romanized:issues.length===0?tokens.map(t=>t.reading).join(''):null,issues};
+  }
+  const phonetics=Object.freeze({analyze:analyzeKana,extendedCatalogue});
+  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;

@@ -28,3 +28,16 @@ test('classic browser script works without Node, network or storage',()=>{
  assert.equal(vm.runInContext("KanaForge.checkAnswer('ぬ','nu')",ctx),true);
  assert.equal(vm.runInContext('KanaForge.catalogue("both").length',ctx),208);
 });
+
+
+test('phonetics segments yoon, nasal, sokuon, long mark and extended kana without changing legacy catalogue',()=>{
+ const p=k.phonetics;
+ for(const [text,n,r] of [['きょう',2,'kyou'],['がっこう',4,'gakkou'],['コンピューター',6,'konpyuutaa'],['マッチ',3,'matchi'],['ファイル',3,'fairu'],['しんよう',4,"shin'you"],['ｺｰﾋｰ',4,'koohii'],['か\u3099',1,'ga'],['きゃ',1,'kya']]){
+  const a=p.analyze(text);assert.equal(a.complete,true,text);assert.equal(a.moraCount,n,text);assert.equal(a.romanized,r,text);
+ }
+ assert.equal(p.analyze('わたしは',{particleIndices:[3]}).romanized,'watashiwa');assert.equal(p.analyze('は').romanized,'ha');
+ assert.equal(p.analyze('おばあさん').tokens[2].longVowelCandidate,true);
+ assert.equal(p.analyze('猫').moraCount,null);assert.equal(p.analyze('っあ').complete,false);assert.equal(p.analyze('ー').complete,false);
+ assert.equal(p.analyze('あ',{particleIndices:[0]}).complete,false);assert.equal(p.analyze('にゃ',{particleIndices:[9]}).complete,false);
+ assert.equal(k.catalogue('both').length,208);assert.ok(p.extendedCatalogue().some(x=>x.glyph==='ティ'));
+});

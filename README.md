@@ -2,6 +2,14 @@
 
 A small, dependency-free Japanese kana learning engine for Node.js and classic browser scripts. Built for educational apps, local-first study and reproducible practice sessions.
 
+## Release 0.2.0
+
+`phonetics.analyze(text, {particleIndices})` splits common modern kana into moras and reports orthographic rōmaji, explicit particle readings, candidate long-vowel sequences and unsupported glyphs. `phonetics.extendedCatalogue()` lists 30 common loanword kana entries separately from the original 208. This is a conservative writing aid: it is not IPA, accent, speech scoring, a dictionary for kanji or a guarantee of vowel pronunciation.
+
+```sh
+node cli.cjs analyze がっこう
+```
+
 ## Release 0.1.0
 
 - 208 modern kana entries: 104 hiragana + 104 katakana (46 basic, 33 yōon combinations, 25 voiced and semi-voiced entries per script).
