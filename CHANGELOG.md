@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 — Adaptive diagnostic, audio comprehension and conjugation
+
+276 extra items, deterministic bounded adaptive assessment, 24 verbs × 8 forms with irregular handling, host audio keys, recognition/production and domain results, personalized review and related variants; previous curriculum and scheduler remain compatible.
+
 ## 0.5.0 — Curriculum and mastery
 
 144 independent original exercises, 12 lessons, 36 concepts, stable IDs, two distinct targets per skill, latest-outcome diagnosis and delayed retention, recommended lesson, targeted bounded review and CLI catalogue.

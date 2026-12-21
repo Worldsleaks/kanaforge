@@ -143,3 +143,61 @@ test('curriculum planner recommends first unfinished lesson, admits due advanced
  assert.equal(targeted.length,3);assert.ok(targeted.every(p=>p.skill==='production'&&p.id.includes('l10')));
  assert.equal(k.curriculum.plan([], {now:t,concept:L1[0].concept,newLimit:2}).length,2);
 });
+test('conjugation golden forms: 24 verbs, eight forms, explicit classes and exceptions',()=>{
+ const expected={
+  kaku:['かきます','かきません','かきました','かきませんでした','かいて','かかない','かいた','かかなかった'],
+  iku:['いきます','いきません','いきました','いきませんでした','いって','いかない','いった','いかなかった'],
+  oyogu:['およぎます','およぎません','およぎました','およぎませんでした','およいで','およがない','およいだ','およがなかった'],
+  hanasu:['はなします','はなしません','はなしました','はなしませんでした','はなして','はなさない','はなした','はなさなかった'],
+  matsu:['まちます','まちません','まちました','まちませんでした','まって','またない','まった','またなかった'],
+  shinu:['しにます','しにません','しにました','しにませんでした','しんで','しなない','しんだ','しななかった'],
+  yomu:['よみます','よみません','よみました','よみませんでした','よんで','よまない','よんだ','よまなかった'],
+  asobu:['あそびます','あそびません','あそびました','あそびませんでした','あそんで','あそばない','あそんだ','あそばなかった'],
+  kau:['かいます','かいません','かいました','かいませんでした','かって','かわない','かった','かわなかった'],
+  kaeru:['かえります','かえりません','かえりました','かえりませんでした','かえって','かえらない','かえった','かえらなかった'],
+  hairu:['はいります','はいりません','はいりました','はいりませんでした','はいって','はいらない','はいった','はいらなかった'],
+  aru:['あります','ありません','ありました','ありませんでした','あって','ない','あった','なかった'],
+  taberu:['たべます','たべません','たべました','たべませんでした','たべて','たべない','たべた','たべなかった'],
+  suru:['します','しません','しました','しませんでした','して','しない','した','しなかった'],
+  kuru:['きます','きません','きました','きませんでした','きて','こない','きた','こなかった']
+ };
+ const forms=k.conjugation.forms();
+ assert.equal(k.conjugation.verbs().length,24);assert.equal(forms.length,8);
+ assert.equal(k.conjugation.catalogue().length,192);
+ for(const [id,answers] of Object.entries(expected))assert.deepEqual(forms.map(f=>k.conjugation.conjugate(id,f.id)),answers,id);
+ for(const row of k.conjugation.catalogue()){assert.equal(row.skill,'production');assert.equal(k.exercises.grade(row,row.answers[0]).correct,true);assert.equal(k.exercises.grade(row,'∅').correct,false);}
+ assert.throws(()=>k.conjugation.conjugate('unknown','te'));assert.throws(()=>k.conjugation.conjugate('iku','bad'));assert.equal(k.conjugation.catalogue({form:'te'}).length,24);
+});
+test('new bank: 276 unique original targets; stage protection and twelve audio prompts',()=>{
+ const beginner=k.advanced.catalogue(),expanded=k.advanced.catalogue({stage:'expanded'}),all=k.exercises.starter('expanded').concat(k.curriculum.catalogue(),expanded);
+ assert.equal(beginner.length,264);assert.equal(expanded.length,276);assert.equal(all.length,444);assert.equal(new Set(all.map(e=>e.id)).size,444);
+ assert.equal(k.listening.catalogue().length,24);assert.equal(new Set(k.listening.catalogue().map(e=>e.audioText)).size,12);
+ assert.equal(k.exam.catalogue({stage:'expanded'}).length,420);assert.equal(k.exam.catalogue().length,408);
+ for(const e of expanded){assert.equal(k.exercises.grade(e,e.answers[0]).correct,true,e.id);assert.equal(k.exercises.grade(e,'∅').correct,false,e.id);assert.equal(k.exercises.grade(e,e.answers[0],{assisted:true}).unassisted,false);if(e.options)for(const o of e.options.filter(o=>!e.answers.includes(o.id)))assert.equal(k.exercises.grade(e,o.id).correct,false);}
+ assert.throws(()=>k.exercises.define({...k.listening.catalogue()[0],audioText:undefined}));assert.throws(()=>k.advanced.catalogue({lesson:13}));
+});
+test('adaptive replay, quotas, scope, skip, deterministic response-dependent difficulty and history estimates',()=>{
+ const config=k.exam.create([],{seed:123,lesson:12,length:20,now:1000}),run=(c,outcome)=>{
+  let a=[],s=k.exam.replay(c);while(!s.complete){a.push({id:s.next.id,outcome});s=k.exam.replay(c,a);}return {a,s};
+ };
+ const correct=run(config,'correct'),wrong=run(config,'incorrect'),skip=run(config,'skipped');
+ assert.equal(correct.s.correct,20);assert.equal(wrong.s.correct,0);assert.equal(skip.s.skipped,20);
+ for(const d of k.exam.domains()){assert.equal(correct.s.domains[d].target,4);assert.equal(correct.s.domains[d].answered,4);assert.equal(correct.s.domains[d].nextLevel,3);assert.equal(wrong.s.domains[d].nextLevel,1);}
+ assert.notDeepEqual(correct.a.map(a=>a.id),wrong.a.map(a=>a.id));assert.deepEqual(run(config,'correct'),correct);
+ assert.equal(new Set(correct.a.map(a=>a.id)).size,20);assert.equal(new Set(correct.s.detail.filter(e=>e.domain==='listening').map(e=>k.exam.item(e.id).audioText)).size,4);
+ assert.throws(()=>k.exam.replay(config,[{id:'bogus',outcome:'correct'}]));assert.throws(()=>k.exam.replay(config,[{id:correct.a[0].id,outcome:'unknown'}]));
+ const short=run(k.exam.create([],{lesson:1,length:30,seed:1,now:1000}),'correct');
+ assert.ok(short.s.total<30);assert.ok(short.a.every(a=>k.exam.item(a.id).lesson===1));assert.equal(short.s.domains.conjugation.answered,0);
+ const history=correct.s.detail.filter(a=>a.domain==='grammar').map((a,i)=>({kind:'answer',id:'h'+i,x:a.id,ok:false,time:100}));
+ assert.equal(k.exam.create(history,{now:200}).levels.grammar,1);
+});
+test('personalized practice prioritizes actual errors, fresh related variants, crosswalk signals and caps',()=>{
+ const item=k.conjugation.catalogue({form:'te'})[0],t=10000,history=[{kind:'answer',id:'bad',x:item.id,time:t,ok:false,rate:'again'}];
+ const reviews=k.learning.replay(k.conjugation.catalogue(),history,{now:t});
+ const p=k.personalized.plan(history,{reviews,now:t,lesson:12,limit:10,newLimit:3});
+ assert.equal(p[0].id,item.id);assert.equal(p[0].reason,'error');assert.ok(p.some(x=>x.reason==='variant'&&x.concept===item.concept));assert.ok(p.filter(x=>x.reason==='variant'||x.reason==='new').length<=3);
+ const signals=[{id:'n5:1',concept:'g1.l06.te-form',form:'te',time:t,ok:false,assisted:false}];
+ const signalPlan=k.personalized.plan([],{now:t,lesson:6,signals,newLimit:2});
+ assert.ok(signalPlan.some(e=>e.reason==='variant'&&e.concept==='g1.l06.te-form'));
+ assert.equal(k.curriculum.diagnose([],{now:t}).ready,0);assert.throws(()=>k.personalized.plan([],{limit:0}));
+});
