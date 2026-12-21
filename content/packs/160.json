@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "id": "p160",
+  "title": "Content Factory · Respuestas alternativas y feedback",
+  "revisions": [
+    {
+      "id": "small-quantity",
+      "lesson": 4,
+      "replaces": "@kf:cf.p140.grammar.quantity-existence.p2",
+      "reason": "Aceptar dos expresiones naturales de cantidad pequeña.",
+      "prompt": "Completa solo «un poco» en hiragana: みずが __ あります。",
+      "hint": "Cantidad pequeña; hay más de una expresión válida.",
+      "explanation": "すこし y ちょっと pueden indicar una cantidad pequeña. ちょっと suele resultar más coloquial.",
+      "answers": [
+        "すこし",
+        "ちょっと"
+      ]
+    },
+    {
+      "id": "polite-na-negative",
+      "lesson": 5,
+      "replaces": "@kf:cf.p100.grammar.na-negative.p",
+      "reason": "Aceptar variantes corteses de la negación de adjetivos de tipo な.",
+      "prompt": "Completa la negación cortés de べんり: ここはべんり __。 Escribe solo la terminación.",
+      "hint": "La cópula negativa va directamente detrás del adjetivo, sin な.",
+      "explanation": "じゃないです y じゃありません son alternativas corteses; ではないです y ではありません son variantes con では, sin la contracción.",
+      "answers": [
+        "じゃないです",
+        "じゃありません",
+        "ではないです",
+        "ではありません"
+      ]
+    },
+    {
+      "id": "nothing-to-eat",
+      "lesson": 8,
+      "replaces": "@kf:cf.p140.grammar.indefinite-nani.r1",
+      "reason": "Evitar una traducción española indirecta y ambigua.",
+      "prompt": "¿Qué significa なにも たべません?",
+      "hint": "なにも junto con un verbo negativo expresa nada.",
+      "explanation": "なにも たべません significa que no se come nada. なにか, en cambio, expresa algo.",
+      "correct": "No como nada",
+      "distractors": [
+        "Como algo",
+        "Solo como pescado"
+      ]
+    },
+    {
+      "id": "convenient-one",
+      "lesson": 10,
+      "replaces": "@kf:cf.p140.grammar.substitute-no.p2",
+      "reason": "Elegir una traducción más natural de べんり.",
+      "prompt": "Escribe «el que resulta práctico» con べんり y el sustituto の, en hiragana.",
+      "hint": "El adjetivo de tipo な necesita な delante de の.",
+      "explanation": "べんりなの sustituye a un sustantivo sobreentendido: el que resulta práctico. No se omite な.",
+      "answers": [
+        "べんりなの"
+      ]
+    },
+    {
+      "id": "japan-readings",
+      "lesson": 1,
+      "replaces": "@kf:cf.p130.kanji.u672c.reading",
+      "reason": "Reconocer que el nombre de Japón tiene dos lecturas habituales.",
+      "prompt": "Kanji 本 · Selecciona una lectura válida de 日本 («Japón»).",
+      "hint": "Lee el nombre completo del país.",
+      "explanation": "日本 admite にほん y にっぽん. Entre las opciones de este ejercicio, solo にほん es válida.",
+      "correct": "にほん",
+      "distractors": [
+        "ひほん",
+        "にぼん"
+      ]
+    },
+    {
+      "id": "ten-minute-readings",
+      "lesson": 2,
+      "replaces": "@kf:cf.p130.kanji.u5206.reading",
+      "reason": "Explicar dos lecturas admitidas del contador de minutos.",
+      "prompt": "Kanji 分 · Elige una lectura válida de 十分間 («durante diez minutos»).",
+      "hint": "La lectura de 分 cambia con el número; recuerda la consonante doble.",
+      "explanation": "じゅっぷんかん y じっぷんかん son válidas. De las opciones mostradas, じゅっぷんかん es la correcta.",
+      "correct": "じゅっぷんかん",
+      "distractors": [
+        "じゅうねんかん",
+        "じゅっふんかん"
+      ]
+    }
+  ]
+}
