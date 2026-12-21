@@ -570,3 +570,50 @@ test('historical conceptual difficulty is outcome-only, scope-bound, deduplicate
  assert.equal(d.profile([answer('legacy',source,t,true,undefined)],{lesson:1,now:t}).rows.length,0);
  assert.equal(d.profile(base,{lesson:2,now:t,limit:1}).selected.length,1);
 });
+
+test('cumulative assessment covers immutable anchors, reports distinct denominators and separate horizons',()=>{
+ const A=k.assessment,day=86400000,t=1700000000000;
+ const source='@kf:g1.l01.identity.1',target='@kf:g1.l01.identity.3';
+ const answer=(id,x,time,ok=true,rate='good',extra={})=>({kind:'answer',id,x,time,ok,rate,method:x===target?'kf-production':'kf-recognition',...extra});
+ const a=answer('a',source,t-31*day),b=answer('b',source,t-day),c=answer('c',source,t);
+ const r=A.profile([a,b,c,c,answer('target',target,t-8*day)],{now:t});
+ assert.equal(r.total.available,144);assert.equal(r.lessons.length,12);assert.equal(r.concepts.length,36);assert.ok(r.lessons.every(l=>l.available===12));
+ assert.equal(r.total.practiced,2);assert.equal(r.total.clean,2);assert.equal(r.skills.recognition.available,72);assert.equal(r.skills.production.available,72);assert.equal(r.skills.recognition.horizons[30].confirmed,1);assert.equal(r.skills.production.horizons[30].confirmed,0);assert.equal(r.total.horizons[30].confirmed,1);
+ assert.equal(r.total.horizons[30].attempts,1);assert.equal(r.total.horizons[7].confirmed,1);assert.equal(r.total.horizons[1].attempts,2);
+ assert.equal(r.total.horizons[7].eligible,1);assert.equal(r.total.horizons[30].eligible,0);
+ assert.equal(A.profile([],{stage:'expanded',lesson:2,now:t}).total.available,24);
+ assert.equal(A.profile([],{now:t}).total.horizons[30].confirmed,0);
+ const failure=answer('fail',source,t+day,false,'again');
+ assert.equal(A.profile([a,b,c,failure],{now:t+day}).total.horizons[30].confirmed,0);
+ assert.equal(A.profile([a,b,c,failure,answer('recover',source,t+2*day)],{now:t+2*day}).total.horizons[30].confirmed,0);
+ assert.equal(A.profile([a,b,c,failure,answer('recover',source,t+2*day),answer('delayed',source,t+32*day)],{now:t+32*day}).total.horizons[30].confirmed,1);
+});
+test('exam exposure, skips, assisted/legacy, future and method mismatches cannot inflate cumulative evidence',()=>{
+ const A=k.assessment,d=86400000,t=1700000000000,id='@kf:g1.l01.identity.1';
+ const a=(key,time,extra={})=>({id:key,kind:'answer',x:id,time,ok:true,rate:'good',method:'kf-recognition',...extra});
+ const early=a('early',t-40*d),last=a('last',t);
+ const r=h=>A.profile(h,{now:t}).total;
+ assert.equal(r([early,last]).horizons[30].confirmed,1);
+ assert.equal(r([early,a('exam',t-d,{exam:true}),last]).horizons[30].confirmed,0);
+ assert.equal(r([early,{id:'skip',kind:'exposure',x:id,time:t-2*d},last]).horizons[7].confirmed,0);
+ assert.equal(r([early,a('exam',t,{exam:true})]).horizons[30].confirmed,0);
+ assert.equal(r([early,a('assisted',t,{rate:'hard'})]).horizons[30].confirmed,0);
+ assert.equal(r([early,a('legacy',t,{rate:undefined})]).horizons[30].confirmed,0);
+ assert.equal(r([early,a('wrongmethod',t,{method:'n5grammar'}),a('future',t+1),a('negative',-1)]).practiced,1);
+ assert.equal(r([a('only-exam',t-40*d,{exam:true}),last]).horizons[30].confirmed,0);
+ assert.equal(r([early,a('confirmed',t-d),a('exam-fail',t,{exam:true,ok:false,rate:'again'})]).horizons[30].confirmed,0);
+});
+test('cumulative recall plan spreads across lessons and skills, respects due, scope and reservation; deterministic no phantom evidence',()=>{
+ const A=k.assessment,t=1700000000000,d=86400000,pool=k.curriculum.catalogue();
+ const history=pool.map((q,i)=>({kind:'answer',id:'s'+i,x:q.id,time:t-31*d+i,ok:true,rate:'good',method:'kf-'+q.skill}));
+ const snapshot=JSON.stringify(history),p=A.plan(history,{now:t,horizon:30,limit:12});
+ assert.equal(p.selected.length,12);assert.equal(p.coveredLessons.length,12);assert.equal(p.skills.recognition,6);assert.equal(p.skills.production,6);
+ assert.deepEqual(p,A.plan([...history].reverse(),{now:t,horizon:30,limit:12}));
+ const reserved=p.selected.map(q=>q.id),reviews=new Map([[pool[0].id,{due:t+1}]]);
+ const q=A.plan(history,{lesson:2,now:t,horizon:7,limit:30,reserved,reviews});
+ assert.ok(q.selected.every(r=>r.lesson<=2&&!reserved.includes(r.id)&&r.id!==pool[0].id));
+ assert.equal(new Set(q.selected.map(r=>r.id)).size,q.selected.length);
+ assert.equal(A.plan([],{now:t}).selected.length,0);assert.equal(JSON.stringify(history),snapshot);
+ assert.equal(A.profile(history,{now:t}).total.horizons[30].confirmed,0);
+ assert.throws(()=>A.plan(history,{now:t,horizon:14}));
+});

@@ -1,7 +1,7 @@
 /* KanaForge 0.19.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.20.0';
+  const version = '0.21.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -1256,6 +1256,80 @@ const KanaForge = (() => {
     return {stage,lesson,available:all.length,observed:all.filter(r=>latest.has(r.id)).length,rows,selected};
   }
   const diagnostics=Object.freeze({catalogue:()=>[...diagnosticRules.values()].map(({cases,...r})=>({...r,targets:[...r.targets]})),explain:diagnosticExplain,profile:diagnosticProfile});
-  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics});
+  // Cumulative observations cover the 144 immutable course anchors, not
+  // raw answer counts or the changing size of the factory exercise bank.
+  const assessmentHorizons=Object.freeze([1,7,30]);
+  function assessmentScope(stage,lesson,now){
+    if(!['beginner','expanded'].includes(stage)||!cfLesson(lesson)||!Number.isFinite(now)||now<0)throw new TypeError('Invalid assessment scope');
+    return curriculumCatalogue({stage}).filter(q=>q.lesson<=lesson&&!content.isRetired(q.id));
+  }
+  function assessmentProfile(history,{stage='beginner',lesson=12,now=Date.now()}={}){
+    const pool=assessmentScope(stage,lesson,now);
+    if(!Array.isArray(history))throw new TypeError('Invalid assessment history');
+    const known=new Map(pool.map(q=>[q.id,q])),seen=new Set(),byKey=new Map();
+    const events=history.filter(e=>e&&['answer','exposure'].includes(e.kind)&&identifier(e.id)&&known.has(e.x)&&Number.isFinite(e.time)&&e.time>=0&&e.time<=now&&
+      (e.kind==='exposure'||typeof e.ok==='boolean'&&(e.method===undefined||e.method==='kf-'+known.get(e.x).skill))).slice().sort((a,b)=>a.time-b.time||(a.id<b.id?-1:a.id>b.id?1:0));
+    for(const e of events){
+      if(seen.has(e.id))continue;seen.add(e.id);
+      if(!byKey.has(e.x))byKey.set(e.x,[]);
+      const outcome=e.kind==='exposure'?'exposure':e.exam===true?(e.ok?'exposure':'exam-incorrect'):!e.ok?'incorrect':e.assisted===true||e.rate==='hard'?'assisted':['good','easy'].includes(e.rate)||e.rate===undefined&&e.assisted===false?'clean':'unconfirmed';
+      byKey.get(e.x).push({time:e.time,outcome});
+    }
+    const rows=pool.map(q=>{
+      let latest=null,lastExposure=null,attempts=0,disrupted=-1;
+      const horizons=Object.fromEntries(assessmentHorizons.map(d=>[d,{attempts:0,successes:0,lastAttempt:null,lastSuccess:null,successSeq:-1}]));
+      for(const [seq,e] of (byKey.get(q.id)||[]).entries()){
+        const practice=!['exposure','exam-incorrect'].includes(e.outcome);
+        if(practice){
+          if(latest?.outcome==='clean'&&lastExposure!==null){
+            const interval=e.time-lastExposure;
+            for(const d of assessmentHorizons)if(interval>=d*DAY_MS){
+              const h=horizons[d];h.attempts++;h.lastAttempt=e.time;
+              if(e.outcome==='clean'){h.successes++;h.lastSuccess=e.time;h.successSeq=seq;}
+            }
+          }
+          latest={time:e.time,outcome:e.outcome};attempts++;
+          if(e.outcome!=='clean')disrupted=seq;
+        }else if(e.outcome==='exam-incorrect'){disrupted=seq;}
+        lastExposure=e.time;
+      }
+      const result=Object.fromEntries(assessmentHorizons.map(d=>{
+        const {successSeq,...h}=horizons[d];
+        const current=latest?.outcome==='clean'&&successSeq>disrupted&&h.lastSuccess!==null;
+        const eligible=latest?.outcome==='clean'&&lastExposure!==null&&now-lastExposure>=d*DAY_MS;
+        return [d,{...h,current,eligible}];
+      }));
+      return {id:q.id,concept:q.concept,lesson:q.lesson,skill:q.skill,latest,lastExposure,attempts,horizons:result};
+    });
+    const summarize=items=>({available:items.length,practiced:items.filter(x=>x.latest).length,clean:items.filter(x=>x.latest?.outcome==='clean').length,
+      weak:items.filter(x=>['incorrect','assisted'].includes(x.latest?.outcome)).length,unconfirmed:items.filter(x=>x.latest?.outcome==='unconfirmed').length,
+      horizons:Object.fromEntries(assessmentHorizons.map(d=>[d,{observed:items.filter(x=>x.horizons[d].attempts>0).length,
+        confirmed:items.filter(x=>x.horizons[d].current).length,eligible:items.filter(x=>x.horizons[d].eligible).length,
+        attempts:items.reduce((sum,x)=>sum+x.horizons[d].attempts,0),successes:items.reduce((sum,x)=>sum+x.horizons[d].successes,0)}])),
+      recognition:items.filter(x=>x.skill==='recognition'&&x.latest?.outcome==='clean').length,
+      production:items.filter(x=>x.skill==='production'&&x.latest?.outcome==='clean').length});
+    return {stage,lesson,now,rows,total:summarize(rows),skills:Object.fromEntries(['recognition','production'].map(skill=>[skill,summarize(rows.filter(r=>r.skill===skill))])),lessons:Array.from({length:lesson},(_,i)=>({lesson:i+1,...summarize(rows.filter(x=>x.lesson===i+1))})),
+      concepts:curriculumIndex.filter(x=>x.lesson<=lesson).map(c=>({id:c.id,lesson:c.lesson,label:c.label,...summarize(rows.filter(x=>x.concept===c.id))}))};
+  }
+  // Optional cumulative practice. No target is considered new or credited
+  // just for selection. Prefer breadth (lessons/concepts), then alternate
+  // recognition and production, then oldest actual exposure.
+  function assessmentPlan(history,{stage='beginner',lesson=12,now=Date.now(),horizon=7,limit=12,reviews={},reserved=[]}={}){
+    if(!assessmentHorizons.includes(horizon)||!Number.isInteger(limit)||limit<1||limit>30||!reviews||typeof reviews!=='object'||!Array.isArray(reserved))throw new TypeError('Invalid cumulative practice bounds');
+    const profile=assessmentProfile(history,{stage,lesson,now}),blocked=new Set(reserved);
+    const get=id=>reviews instanceof Map?reviews.get(id):Object.hasOwn(reviews,id)?reviews[id]:undefined;
+    const pool=profile.rows.filter(r=>r.horizons[horizon].eligible&&!blocked.has(r.id)&&(!get(r.id)||Number.isFinite(get(r.id).due)&&get(r.id).due<=now));
+    const selected=[],lessonCounts=new Map(),conceptCounts=new Map(),skillCounts={recognition:0,production:0};
+    const count=(m,x)=>m.get(x)||0;
+    while(pool.length&&selected.length<limit){
+      pool.sort((a,b)=>count(lessonCounts,a.lesson)-count(lessonCounts,b.lesson)||count(conceptCounts,a.concept)-count(conceptCounts,b.concept)||skillCounts[a.skill]-skillCounts[b.skill]||
+        a.lastExposure-b.lastExposure||a.lesson-b.lesson||a.id.localeCompare(b.id));
+      const q=pool.shift();selected.push({id:q.id,lesson:q.lesson,concept:q.concept,skill:q.skill,horizon,reason:'delayed-cumulative-recall'});
+      lessonCounts.set(q.lesson,count(lessonCounts,q.lesson)+1);conceptCounts.set(q.concept,count(conceptCounts,q.concept)+1);skillCounts[q.skill]++;
+    }
+    return {stage,lesson,horizon,eligible:profile.total.horizons[horizon].eligible,available:pool.length+selected.length,selected,coveredLessons:[...lessonCounts.keys()].sort((a,b)=>a-b),skills:skillCounts};
+  }
+  const assessment=Object.freeze({horizons:()=>assessmentHorizons.slice(),profile:assessmentProfile,plan:assessmentPlan});
+  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;

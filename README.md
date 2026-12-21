@@ -1,6 +1,12 @@
 # KanaForge · かな
 
 
+## 0.21.0 — Cumulative assessment and delayed recall
+
+`assessment.profile` projects all 144 immutable course anchors by scope, lesson, concept and skill. It separates practiced/clean/weak/unconfirmed targets from distinct delayed opportunities and current confirmations at 1, 7 and 30 days. A delayed opportunity requires a prior clean practice answer and enough time since the last recorded exposure; exams and skips interrupt the interval without awarding success. Incorrect, assisted, unconfirmed practice or a later failed exam interrupts current confirmation, while historical opportunities remain visible.
+
+`assessment.plan` offers optional already-practiced, new-or-due-calendar-compatible recall checks within scope: diversified across lessons, concepts and recognition/production; never fills with unpracticed items, duplicates or reserved targets. This is a descriptive teaching tool, not a standardized exam or JLPT score prediction. No corpus, existing scheduler, grade or bank changes. See [cumulative assessment](docs/CUMULATIVE-ASSESSMENT.md).
+
 ## 0.20.0 — Editorial conceptual diagnostics
 
 24 selected recognition anchors, two per lesson, carry 48 explicit pedagogical contrasts for their incorrect choices and linked same-concept production reinforcement. `diagnostics.explain` is immediate, opt-in and does not return the choice or raw answer; `diagnostics.profile` derives recent unresolved practice difficulties from outcomes only, excludes exams and respects fresh/due/reserved targets. It never asserts the learner's cause of error from a saved incorrect result. No new grades, corpus items, bank, mastery or scheduler changes. See [conceptual diagnostics](docs/CONCEPTUAL-DIAGNOSTICS.md).
