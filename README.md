@@ -1,6 +1,10 @@
 # KanaForge · かな
 
 
+## 0.20.0 — Editorial conceptual diagnostics
+
+24 selected recognition anchors, two per lesson, carry 48 explicit pedagogical contrasts for their incorrect choices and linked same-concept production reinforcement. `diagnostics.explain` is immediate, opt-in and does not return the choice or raw answer; `diagnostics.profile` derives recent unresolved practice difficulties from outcomes only, excludes exams and respects fresh/due/reserved targets. It never asserts the learner's cause of error from a saved incorrect result. No new grades, corpus items, bank, mastery or scheduler changes. See [conceptual diagnostics](docs/CONCEPTUAL-DIAGNOSTICS.md).
+
 ## 0.19.0 — Delayed context transfer evidence
 
 `transfer.profile(history, {stage, lesson, now})` provides opt-in, read-only observations for the 24 authored context pairs. It distinguishes independent clean practice, assisted/incorrect answers, unconfirmed legacy ratings, first recorded delayed variant success, and currently confirmed delayed success. A candidate is offered only after a clean source attempt, at least 24 hours since the most recent recorded pair exposure and no recorded variant exposure. Exam answers and explicit skips interrupt the interval without earning practice evidence. Recognition and production are reported separately.
