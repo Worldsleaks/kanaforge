@@ -1,0 +1,657 @@
+{
+  "schema": 1,
+  "id": "p120",
+  "title": "Escucha guiada y contrastes de escritura",
+  "audio": [
+    {
+      "id": "name",
+      "lesson": 1,
+      "title": "Datos personales",
+      "japanese": "わたしは まつだです。だいがくの さんねんせいです。",
+      "translation": "Soy Matsuda. Estoy en tercer curso de universidad.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿En qué curso está?",
+          "correct": "Tercero",
+          "distractors": [
+            "Segundo",
+            "Cuarto"
+          ],
+          "evidence": "さんねんせいです。"
+        }
+      ]
+    },
+    {
+      "id": "job",
+      "lesson": 1,
+      "title": "Profesión",
+      "japanese": "あきさんは いしゃです。わたしは きょうしです。",
+      "translation": "Aki es médica. Yo soy docente.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué profesión tiene quien habla?",
+          "correct": "Docente",
+          "distractors": [
+            "Médico",
+            "Estudiante"
+          ],
+          "evidence": "わたしは きょうしです。"
+        }
+      ]
+    },
+    {
+      "id": "station",
+      "lesson": 2,
+      "title": "Ubicación",
+      "japanese": "すみません。おてあらいは あそこです。",
+      "translation": "Disculpe. El aseo está allí, lejos de ambos.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Dónde está el aseo?",
+          "correct": "Allí, lejos de ambos",
+          "distractors": [
+            "Aquí",
+            "Ahí, junto al interlocutor"
+          ],
+          "evidence": "あそこです。"
+        }
+      ]
+    },
+    {
+      "id": "prices",
+      "lesson": 2,
+      "title": "Precio",
+      "japanese": "この じしょは にせんえんです。その ほんは せんえんです。",
+      "translation": "Este diccionario cuesta dos mil yenes. Ese libro cuesta mil.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Cuánto cuesta el diccionario?",
+          "correct": "2.000 yenes",
+          "distractors": [
+            "1.000 yenes",
+            "200 yenes"
+          ],
+          "evidence": "じしょは にせんえんです。"
+        }
+      ]
+    },
+    {
+      "id": "schedule",
+      "lesson": 3,
+      "title": "Horario",
+      "japanese": "まいあさ ごじはんに おきます。ごぜん しちじに がっこうに いきます。",
+      "translation": "Cada mañana me levanto a las cinco y media. Voy a la escuela a las siete de la mañana.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿A qué hora se levanta?",
+          "correct": "5:30",
+          "distractors": [
+            "7:00",
+            "6:30"
+          ],
+          "evidence": "ごじはんに おきます。"
+        }
+      ]
+    },
+    {
+      "id": "activity",
+      "lesson": 3,
+      "title": "Actividades",
+      "japanese": "きょうは みせで ほんを かいます。よる うちで よみます。",
+      "translation": "Hoy compro un libro en la tienda. Por la noche lo leo en casa.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué hace por la noche?",
+          "correct": "Lee en casa",
+          "distractors": [
+            "Compra un libro",
+            "Va a la tienda"
+          ],
+          "evidence": "よる うちで よみます。"
+        }
+      ]
+    },
+    {
+      "id": "cat-location",
+      "lesson": 4,
+      "title": "Un animal",
+      "japanese": "ねこは いすの うしろに います。いぬは いえの そとに います。",
+      "translation": "El gato está detrás de la silla. El perro está fuera de casa.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Dónde está el gato?",
+          "correct": "Detrás de la silla",
+          "distractors": [
+            "Encima de la silla",
+            "Fuera de casa"
+          ],
+          "evidence": "ねこは いすの うしろに います。"
+        }
+      ]
+    },
+    {
+      "id": "weekend",
+      "lesson": 4,
+      "title": "Una salida",
+      "japanese": "せんしゅう ともだちと えいがを みました。きのうは うちに いました。",
+      "translation": "La semana pasada vi una película con un amigo. Ayer estuve en casa.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Dónde estuvo ayer?",
+          "correct": "En casa",
+          "distractors": [
+            "En el cine",
+            "En el parque"
+          ],
+          "evidence": "きのうは うちに いました。"
+        }
+      ]
+    },
+    {
+      "id": "room",
+      "lesson": 5,
+      "title": "Descripción",
+      "japanese": "わたしの へやは ひろいです。でも あまり あかるくないです。",
+      "translation": "Mi habitación es amplia, pero no es muy luminosa.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué cualidad afirma de la habitación?",
+          "correct": "Amplia",
+          "distractors": [
+            "Muy luminosa",
+            "Estrecha"
+          ],
+          "evidence": "へやは ひろいです。"
+        }
+      ]
+    },
+    {
+      "id": "taste",
+      "lesson": 5,
+      "title": "Preferencias",
+      "japanese": "わたしは くだものが すきです。でも あまい おかしは あまり すきじゃないです。",
+      "translation": "Me gusta la fruta, pero los dulces no me gustan mucho.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué le gusta?",
+          "correct": "Fruta",
+          "distractors": [
+            "Dulces",
+            "Carne"
+          ],
+          "evidence": "くだものが すきです。"
+        }
+      ]
+    },
+    {
+      "id": "instruction",
+      "lesson": 6,
+      "title": "Instrucciones",
+      "japanese": "ここで まってください。それから、おなまえを かいてください。",
+      "translation": "Espere aquí, por favor. Después, escriba su nombre.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué debe hacer primero?",
+          "correct": "Esperar",
+          "distractors": [
+            "Escribir su nombre",
+            "Entrar"
+          ],
+          "evidence": "ここで まってください。"
+        }
+      ]
+    },
+    {
+      "id": "rules",
+      "lesson": 6,
+      "title": "Normas",
+      "japanese": "ここで ほんを よんでも いいです。でも しゃしんを とっては いけません。",
+      "translation": "Aquí se puede leer un libro, pero no hacer fotos.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué está prohibido?",
+          "correct": "Hacer fotos",
+          "distractors": [
+            "Leer un libro",
+            "Estar allí"
+          ],
+          "evidence": "しゃしんを とっては いけません。"
+        }
+      ]
+    },
+    {
+      "id": "family",
+      "lesson": 7,
+      "title": "Qué están haciendo",
+      "japanese": "あには いま てがみを かいています。あねは ほんを よんでいます。",
+      "translation": "Mi hermano mayor está escribiendo una carta. Mi hermana mayor está leyendo un libro.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué hace la hermana?",
+          "correct": "Lee",
+          "distractors": [
+            "Escribe una carta",
+            "Duerme"
+          ],
+          "evidence": "あねは ほんを よんでいます。"
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "lesson": 7,
+      "title": "Lugar de trabajo",
+      "japanese": "わたしは おおさかに すんでいて、きょうとで はたらいています。",
+      "translation": "Vivo en Osaka y trabajo en Kioto.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Dónde trabaja?",
+          "correct": "Kioto",
+          "distractors": [
+            "Osaka",
+            "Tokio"
+          ],
+          "evidence": "きょうとで はたらいています。"
+        }
+      ]
+    },
+    {
+      "id": "forecast",
+      "lesson": 8,
+      "title": "Una previsión",
+      "japanese": "あしたは さむくなると おもいます。やまには いかないと おもいます。",
+      "translation": "Creo que mañana hará más frío. Creo que no iré a la montaña.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué cree que pasará mañana?",
+          "correct": "Hará más frío",
+          "distractors": [
+            "Hará más calor",
+            "Lloverá"
+          ],
+          "evidence": "さむくなると おもいます。"
+        }
+      ]
+    },
+    {
+      "id": "friend",
+      "lesson": 8,
+      "title": "Lo que dice un amigo",
+      "japanese": "ともだちは きょう しごとが あると いっていました。わたしは あした あいます。",
+      "translation": "Mi amigo dijo que hoy tiene trabajo. Me reuniré con él mañana.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Cuándo se reunirán?",
+          "correct": "Mañana",
+          "distractors": [
+            "Hoy",
+            "Ayer"
+          ],
+          "evidence": "あした あいます。"
+        }
+      ]
+    },
+    {
+      "id": "borrowed",
+      "lesson": 9,
+      "title": "Algo prestado",
+      "japanese": "せんしゅう かりた ほんを、まだ よんでいません。こんしゅう よみます。",
+      "translation": "Todavía no he leído el libro que tomé prestado la semana pasada. Lo leeré esta semana.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Cuándo lo leerá?",
+          "correct": "Esta semana",
+          "distractors": [
+            "La semana pasada",
+            "El mes pasado"
+          ],
+          "evidence": "こんしゅう よみます。"
+        }
+      ]
+    },
+    {
+      "id": "present",
+      "lesson": 9,
+      "title": "Un regalo recibido",
+      "japanese": "これは たんじょうびに ともだちに もらった とけいです。とても すきです。",
+      "translation": "Este es el reloj que me dio un amigo por mi cumpleaños. Me gusta mucho.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿De quién recibió el reloj?",
+          "correct": "Un amigo",
+          "distractors": [
+            "Su madre",
+            "Su profesor"
+          ],
+          "evidence": "ともだちに もらった とけい。"
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "lesson": 10,
+      "title": "Distancias",
+      "japanese": "ぎんこうは としょかんより ちかいです。びょういんは いちばん とおいです。",
+      "translation": "El banco está más cerca que la biblioteca. El hospital es el más lejano.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué lugar está más lejos?",
+          "correct": "Hospital",
+          "distractors": [
+            "Banco",
+            "Biblioteca"
+          ],
+          "evidence": "びょういんは いちばん とおいです。"
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "lesson": 10,
+      "title": "Un plan",
+      "japanese": "らいねん にほんに いく つもりです。はるに いく つもりです。",
+      "translation": "Tengo intención de ir a Japón el año que viene. Pienso ir en primavera.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿En qué estación irá?",
+          "correct": "Primavera",
+          "distractors": [
+            "Otoño",
+            "Invierno"
+          ],
+          "evidence": "はるに いく つもりです。"
+        }
+      ]
+    },
+    {
+      "id": "experience",
+      "lesson": 11,
+      "title": "Experiencias",
+      "japanese": "ふじさんに のぼったことが ありません。こんど のぼりたいです。",
+      "translation": "Nunca he subido al monte Fuji. Quiero subir próximamente.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Ha subido ya al Fuji?",
+          "correct": "No",
+          "distractors": [
+            "Sí",
+            "No se indica"
+          ],
+          "evidence": "のぼったことが ありません。"
+        }
+      ]
+    },
+    {
+      "id": "free-day",
+      "lesson": 11,
+      "title": "Tiempo libre",
+      "japanese": "やすみのひは ほんを よんだり、こうえんを あるいたり します。",
+      "translation": "En mis días libres leo libros y paseo por el parque, entre otras cosas.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué actividad menciona?",
+          "correct": "Pasear por el parque",
+          "distractors": [
+            "Nadar",
+            "Ir al cine"
+          ],
+          "evidence": "こうえんを あるいたり します。"
+        }
+      ]
+    },
+    {
+      "id": "advice",
+      "lesson": 12,
+      "title": "Un consejo",
+      "japanese": "あしたは はやく おきなければ なりません。きょうは はやく ねたほうが いいです。",
+      "translation": "Mañana tengo que levantarme temprano. Hoy es mejor acostarme temprano.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué recomienda para hoy?",
+          "correct": "Acostarse temprano",
+          "distractors": [
+            "Levantarse tarde",
+            "No dormir"
+          ],
+          "evidence": "はやく ねたほうが いいです。"
+        }
+      ]
+    },
+    {
+      "id": "obligation",
+      "lesson": 12,
+      "title": "Sin obligación",
+      "japanese": "あした しゅくだいを もってこなくても いいです。らいしゅうは もってこなければ なりません。",
+      "translation": "Mañana no hace falta traer los deberes. La semana que viene hay que traerlos.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Cuándo es obligatorio traerlos?",
+          "correct": "La próxima semana",
+          "distractors": [
+            "Mañana",
+            "Nunca"
+          ],
+          "evidence": "らいしゅうは もってこなければ なりません。"
+        }
+      ]
+    }
+  ],
+  "sounds": [
+    {
+      "id": "aunt-grandma",
+      "lesson": 1,
+      "reading": "おばさん",
+      "meaning": "tía (tratamiento)",
+      "contrast": "おばあさん",
+      "contrastMeaning": "abuela (tratamiento)"
+    },
+    {
+      "id": "uncle-grandpa",
+      "lesson": 1,
+      "reading": "おじさん",
+      "meaning": "tío (tratamiento)",
+      "contrast": "おじいさん",
+      "contrastMeaning": "abuelo (tratamiento)"
+    },
+    {
+      "id": "room-beauty",
+      "lesson": 1,
+      "reading": "びよういん",
+      "meaning": "salón de belleza",
+      "contrast": "びょういん",
+      "contrastMeaning": "hospital"
+    },
+    {
+      "id": "sound-husband",
+      "lesson": 2,
+      "reading": "おっと",
+      "meaning": "marido propio",
+      "contrast": "おと",
+      "contrastMeaning": "sonido"
+    },
+    {
+      "id": "slope-author",
+      "lesson": 2,
+      "reading": "さっか",
+      "meaning": "escritor",
+      "contrast": "さか",
+      "contrastMeaning": "cuesta"
+    },
+    {
+      "id": "kiyo-kyo",
+      "lesson": 3,
+      "reading": "きょう",
+      "meaning": "hoy",
+      "contrast": "きよう",
+      "contrastMeaning": "hábil"
+    },
+    {
+      "id": "cat-sleep",
+      "lesson": 3,
+      "reading": "ねこ",
+      "meaning": "gato",
+      "contrast": "ねっこ",
+      "contrastMeaning": "raíz (coloquial)"
+    },
+    {
+      "id": "loan-cake-case",
+      "lesson": 5,
+      "reading": "ケーキ",
+      "meaning": "pastel",
+      "contrast": "ケース",
+      "contrastMeaning": "estuche o funda"
+    },
+    {
+      "id": "loan-hotel-hostel",
+      "lesson": 5,
+      "reading": "ホテル",
+      "meaning": "hotel",
+      "contrast": "ホステル",
+      "contrastMeaning": "hostal"
+    },
+    {
+      "id": "loan-bag-back",
+      "lesson": 6,
+      "reading": "バッグ",
+      "meaning": "bolso (préstamo)",
+      "contrast": "バック",
+      "contrastMeaning": "parte trasera (préstamo)"
+    },
+    {
+      "id": "news-photo",
+      "lesson": 7,
+      "reading": "しんぶん",
+      "meaning": "periódico",
+      "contrast": "しゃしん",
+      "contrastMeaning": "fotografía"
+    },
+    {
+      "id": "book-truth",
+      "lesson": 7,
+      "reading": "ほん",
+      "meaning": "libro",
+      "contrast": "ほんとう",
+      "contrastMeaning": "verdad"
+    },
+    {
+      "id": "stamp-cut",
+      "lesson": 2,
+      "reading": "きって",
+      "meaning": "sello postal",
+      "contrast": "きて",
+      "contrastMeaning": "forma て de くる"
+    },
+    {
+      "id": "one-day",
+      "lesson": 3,
+      "reading": "いちにち",
+      "meaning": "un día",
+      "contrast": "いちじ",
+      "contrastMeaning": "la una en punto"
+    },
+    {
+      "id": "trip-cook",
+      "lesson": 3,
+      "reading": "りょこう",
+      "meaning": "viaje",
+      "contrast": "りょうり",
+      "contrastMeaning": "cocina"
+    },
+    {
+      "id": "ticket-request",
+      "lesson": 4,
+      "reading": "きっぷ",
+      "meaning": "billete",
+      "contrast": "きふ",
+      "contrastMeaning": "donación"
+    },
+    {
+      "id": "loan-bread-panda",
+      "lesson": 5,
+      "reading": "パン",
+      "meaning": "pan",
+      "contrast": "パンダ",
+      "contrastMeaning": "panda"
+    },
+    {
+      "id": "loan-coat-code",
+      "lesson": 5,
+      "reading": "コート",
+      "meaning": "abrigo",
+      "contrast": "コード",
+      "contrastMeaning": "código o cable"
+    },
+    {
+      "id": "loan-cup",
+      "lesson": 6,
+      "reading": "カップ",
+      "meaning": "taza (préstamo)",
+      "contrast": "カブ",
+      "contrastMeaning": "nabo (escritura katakana)"
+    },
+    {
+      "id": "loan-coffee",
+      "lesson": 6,
+      "reading": "コーヒー",
+      "meaning": "café (bebida)",
+      "contrast": "コーヒーカップ",
+      "contrastMeaning": "taza de café"
+    },
+    {
+      "id": "nasal-table",
+      "lesson": 7,
+      "reading": "さん",
+      "meaning": "tres",
+      "contrast": "さ",
+      "contrastMeaning": "diferencia (sustantivo)"
+    },
+    {
+      "id": "night-snow",
+      "lesson": 8,
+      "reading": "ゆうがた",
+      "meaning": "final de la tarde",
+      "contrast": "ゆき",
+      "contrastMeaning": "nieve"
+    },
+    {
+      "id": "study-busy",
+      "lesson": 8,
+      "reading": "べんきょう",
+      "meaning": "estudio",
+      "contrast": "びょうき",
+      "contrastMeaning": "enfermedad"
+    },
+    {
+      "id": "birthday-school",
+      "lesson": 9,
+      "reading": "たんじょうび",
+      "meaning": "cumpleaños",
+      "contrast": "たんじょう",
+      "contrastMeaning": "nacimiento"
+    }
+  ]
+}

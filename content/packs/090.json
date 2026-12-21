@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "id": "p090",
+  "title": "Content Factory · Presentaciones",
+  "words": [
+    {
+      "id": "office",
+      "lesson": 1,
+      "category": "places",
+      "reading": "じむしょ",
+      "written": "事務所",
+      "meaning": "oficina administrativa"
+    },
+    {
+      "id": "reception",
+      "lesson": 1,
+      "category": "places",
+      "reading": "うけつけ",
+      "written": "受付",
+      "meaning": "recepción (mostrador)"
+    },
+    {
+      "id": "visitor",
+      "lesson": 1,
+      "category": "people",
+      "reading": "おきゃくさん",
+      "written": "お客さん",
+      "meaning": "cliente o visitante"
+    },
+    {
+      "id": "surname",
+      "lesson": 1,
+      "category": "people",
+      "reading": "みょうじ",
+      "written": "名字",
+      "meaning": "apellido"
+    },
+    {
+      "id": "age",
+      "lesson": 1,
+      "category": "people",
+      "reading": "ねんれい",
+      "written": "年齢",
+      "meaning": "edad"
+    },
+    {
+      "id": "address",
+      "lesson": 1,
+      "category": "people",
+      "reading": "じゅうしょ",
+      "written": "住所",
+      "meaning": "dirección postal"
+    },
+    {
+      "id": "nationality",
+      "lesson": 1,
+      "category": "people",
+      "reading": "こくせき",
+      "written": "国籍",
+      "meaning": "nacionalidad"
+    },
+    {
+      "id": "occupation",
+      "lesson": 1,
+      "category": "people",
+      "reading": "しょくぎょう",
+      "written": "職業",
+      "meaning": "profesión"
+    },
+    {
+      "id": "teacher",
+      "lesson": 1,
+      "category": "people",
+      "reading": "きょうし",
+      "written": "教師",
+      "meaning": "docente (profesión)"
+    },
+    {
+      "id": "student-school",
+      "lesson": 1,
+      "category": "people",
+      "reading": "せいと",
+      "written": "生徒",
+      "meaning": "alumno de una escuela"
+    },
+    {
+      "id": "classmate",
+      "lesson": 1,
+      "category": "people",
+      "reading": "どうきゅうせい",
+      "written": "同級生",
+      "meaning": "compañero de clase"
+    },
+    {
+      "id": "greeting",
+      "lesson": 1,
+      "category": "expressions",
+      "reading": "あいさつ",
+      "written": "挨拶",
+      "meaning": "saludo"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "greetings",
+      "lesson": 1,
+      "title": "Saludos según el momento",
+      "explanation": "おはようございます es un saludo de mañana; こんにちは se usa comúnmente durante el día; こんばんは, por la tarde-noche.",
+      "prerequisites": [
+        "g1.l01.identity"
+      ],
+      "recognition": [
+        {
+          "id": "r",
+          "prompt": "Llegas a clase a las ocho de la mañana. ¿Qué saludo cortés usarías?",
+          "correct": "おはようございます",
+          "distractors": [
+            "こんばんは",
+            "おやすみなさい"
+          ],
+          "hint": "Saludas al empezar la mañana."
+        }
+      ],
+      "production": [
+        {
+          "id": "p",
+          "prompt": "Escribe el saludo de tarde-noche que empieza por こん:",
+          "answers": [
+            "こんばんは"
+          ],
+          "hint": "Termina en は, que se pronuncia wa."
+        }
+      ]
+    }
+  ],
+  "passages": [
+    {
+      "id": "office-card",
+      "lesson": 1,
+      "title": "Una tarjeta de presentación",
+      "japanese": "わたしは さとうです。きょうしです。",
+      "translation": "Soy Sato. Soy docente.",
+      "questions": [
+        {
+          "id": "job",
+          "prompt": "¿Cuál es su profesión?",
+          "correct": "Docente",
+          "distractors": [
+            "Médico",
+            "Estudiante"
+          ],
+          "evidence": "きょうしです: es docente."
+        }
+      ]
+    }
+  ]
+}

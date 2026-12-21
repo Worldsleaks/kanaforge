@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.13.0 — Contextual kanji
+
+114 kanji, 228 whole-word reading/recall targets, expanded-stage only. Versioned `cf-130` exam bank, previous banks immutable.
+
+## 0.12.0 — Optional audio and phonetics
+
+24 original audio scripts with comprehension questions and 24 written sound contrasts (48 targets). Host audio manifest, explicit transcript assistance, optional practice memory; cached exam bank stays pinned.
+
+## 0.11.0 — Daily conversations
+
+24 original dialogues, 48 comprehension targets, speaker turns and translations as study records; new versioned bank. Linear exam and distractor selection preserve prior question and answer order.
+
+## 0.10.0 — N5 editorial expansion
+
+1,208 additional original exercises: 532 vocabulary records × two skills, 48 supplementary grammar subtopics × two distinct targets, 24 original readings × two comprehension targets. New versioned exam bank; old banks unchanged.
+
+## 0.9.0 — Content Factory
+
+Append-only structured editorial packs, deterministic exercises, validation, stable keys, coverage reports, CLI and 27 pilot exercises; versioned exam bank.
+
 ## 0.8.0 — Memory intelligence
 
 Local relative forgetting-priority estimates, delayed-recall evidence, 7/30/90-day comparisons (with previous-period denominators), weak kana contrast clusters without inferring wrong responses, configurable 5/10/15/30-minute practice with bounded new items and balanced recognition/production where eligible. The compatibility scheduler and historical item keys are unchanged. Not calibrated recall probability.

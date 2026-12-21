@@ -1,6 +1,41 @@
 # KanaForge · かな
 
 
+## 0.13.0 — Contextual kanji
+
+114 frequent beginner kanji, each with two real vocabulary examples and their explicit kana readings. The 228 new targets teach whole-word reading (recognition and constrained production), exclusively in the expanded stage. `content.kanji({lesson,stage})` exposes glyphs and examples; new mixed exam bank `cf-130` incorporates these targets, but all previous banks and answer keys are preserved. This is a practical starter selection, not an official JLPT character inventory, stroke-order dataset or handwriting recognizer.
+
+### Current content summary
+
+Across the five original factory packs: 544 vocabulary records, 49 additional grammar subtopics, 25 readings, 24 conversations, 24 optional audio scripts, 24 sound contrast pairs and 114 kanji. Total: 1,583 new factory exercises; the entire engine now contains 2,387 expanded / 2,017 initial-stage exercises including historic targets (kana catalogue separate). Historical 36 anchor concepts remain the mastery criteria.
+
+
+## 0.12.0 — Listening content and kana contrasts
+
+24 short original audio scripts with one explicit comprehension question each, plus 24 written contrast records with independent recognition and mora-count targets (72 exercises). `content.audio()`, `content.audioManifest()` and `content.sounds()` expose the editorial records. Audio is host-supplied: the package includes Japanese transcripts, not waveforms or speech scoring. These new optional listening targets remain outside the cached-audio exam bank and automatic sessions for hosts without audio capability. A host should mark transcript assistance separately, and must only credit unassisted auditory responses after successful playback. Optional practice is visible in memory history; no existing exam bank or scheduler changes.
+
+
+## 0.11.0 — Daily conversations
+
+24 original dialogues spread across twelve lesson groupings, with two independently scored comprehension questions per dialogue (48 new exercises), speaker-labelled turns and Spanish translations as reusable study records. The exam bank `cf-110` includes the reading questions; old exam sequences remain unchanged. No listening is implied by these reading exercises. Selection of exam targets now uses an equivalent linear minimum instead of sorting the entire candidate pool; pack compilation similarly keeps only the three best deterministic distractors.
+
+
+## 0.10.0 — N5 editorial expansion
+
+532 new vocabulary entries, 48 supplementary grammar subtopics and 24 original short readings (48 comprehension targets), for 1,208 additional exercises in `p100`; the full Content Factory contains 544 words, 49 subtopics, 25 readings and 1,235 items (1,123 in hiragana stage). Across the entire engine there are 2,039 exercises in the expanded stage / 1,911 in hiragana stage, including the historic bank. These are counts of explicit practice targets, not unique Japanese lemmas across other apps or a guarantee of official JLPT coverage. All twelve lesson groupings have material. New exams use `cf-100`; previous banks are pinned. The 36 prior mastery anchors and scheduler are unchanged.
+
+
+## 0.9.0 — Content Factory
+
+An append-only content compiler with structured vocabulary, grammar, reading and dialogue records. `content.compile(packs)` is deterministic, dependency-free and does not mutate its input. It validates stable IDs, bounded fields, lesson ranges, explicit distractors/accepted answers, duplicate cues, kana-stage eligibility, prerequisite references and cycles. Each immutable pack has its own IDs; adding a later pack cannot change previous distractors or scoring. The initial pilot includes 12 lexemes, one grammar subtopic and one original mini-reading (27 exercises). Content is Spanish-language, independently authored and complementary to, not copied from, GENKI or official JLPT material.
+
+- `content.words({lesson,stage})`, `concepts`, `passages`, `dialogues`: reusable learning records, separate from test prompts.
+- `content.catalogue({lesson,stage,concept})`, `record(id)`, `origin(exerciseId)`, `label(id)`, `coverage({stage})`: stable immutable item records, a lookup and counts per lesson; filtered arrays are disposable.
+- `npm run build:content` embeds `content/packs/*.json` and `scripts/content-runtime.js` in the same standalone `index.cjs`; `npm run check:content` rejects stale output. No host dependency or dynamic asset loading is introduced.
+- New items use the existing scheduling interface; 0.6/0.7 exam banks and original glyph/curriculum keys are retained. The newly created exam configurations use `cf-090`. The original 36 mastery anchors are unchanged; new subtopics are supplementary, not retroactive mastery requirements.
+- Text grading is bounded and explicit, not semantic translation assessment. Structural validation is not native-language editorial approval.
+
+
 ## 0.8.0 — Memory intelligence
 
 Local relative forgetting-priority estimates, delayed-recall evidence, 7/30/90-day comparisons (with previous-period denominators), weak kana contrast clusters without inferring wrong responses, configurable 5/10/15/30-minute practice with bounded new items and balanced recognition/production where eligible. The compatibility scheduler and historical item keys are unchanged. Not calibrated recall probability.
