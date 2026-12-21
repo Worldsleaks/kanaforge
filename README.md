@@ -1,6 +1,11 @@
 # KanaForge · かな
 
 
+## 0.12.0 — Listening content and kana contrasts
+
+24 short original audio scripts with one explicit comprehension question each, plus 24 written contrast records with independent recognition and mora-count targets (72 exercises). `content.audio()`, `content.audioManifest()` and `content.sounds()` expose the editorial records. Audio is host-supplied: the package includes Japanese transcripts, not waveforms or speech scoring. These new optional listening targets remain outside the cached-audio exam bank and automatic sessions for hosts without audio capability. A host should mark transcript assistance separately, and must only credit unassisted auditory responses after successful playback. Optional practice is visible in memory history; no existing exam bank or scheduler changes.
+
+
 ## 0.11.0 — Daily conversations
 
 24 original dialogues spread across twelve lesson groupings, with two independently scored comprehension questions per dialogue (48 new exercises), speaker-labelled turns and Spanish translations as reusable study records. The exam bank `cf-110` includes the reading questions; old exam sequences remain unchanged. No listening is implied by these reading exercises. Selection of exam targets now uses an equivalent linear minimum instead of sorting the entire candidate pool; pack compilation similarly keeps only the three best deterministic distractors.

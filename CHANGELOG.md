@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.0 — Optional audio and phonetics
+
+24 original audio scripts with comprehension questions and 24 written sound contrasts (48 targets). Host audio manifest, explicit transcript assistance, optional practice memory; cached exam bank stays pinned.
+
 ## 0.11.0 — Daily conversations
 
 24 original dialogues, 48 comprehension targets, speaker turns and translations as study records; new versioned bank. Linear exam and distractor selection preserve prior question and answer order.

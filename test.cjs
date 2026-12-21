@@ -281,13 +281,13 @@ test('Content Factory rejects duplicates, ambiguous bare readings, unsafe stage 
 
 test('historical exam banks remain byte-for-byte unchanged across releases',()=>{
  const hash=a=>require('node:crypto').createHash('sha256').update(JSON.stringify(a)).digest('hex');
- const expected={'g1-060':'8822b3e300146522b4af80290f13443b325e57066f1cce6589ae9aa807df8064','g1-070':'ebb7e0f89bf71aab81c42f92e5ce71c60e8a50b5f92a5414e166bbb7af73768a','cf-090':'44a540a0bda398237b78fecd228046b46b49f36a1bbfbb541c2147351fed2afa','cf-100':'689cc62fb15e7f8335c53f58485990015ff201981b65ed9125de5a12d589284e'};
+ const expected={'g1-060':'8822b3e300146522b4af80290f13443b325e57066f1cce6589ae9aa807df8064','g1-070':'ebb7e0f89bf71aab81c42f92e5ce71c60e8a50b5f92a5414e166bbb7af73768a','cf-090':'44a540a0bda398237b78fecd228046b46b49f36a1bbfbb541c2147351fed2afa','cf-100':'689cc62fb15e7f8335c53f58485990015ff201981b65ed9125de5a12d589284e','cf-110':'7714dbe36a2664609cd2c2e34f8aad07b3d39180a0a59f71044158f1153f19f9'};
  for(const [bank,digest] of Object.entries(expected))assert.equal(hash(k.exam.catalogue({stage:'expanded',bank})),digest,bank);
 });
 
 
 test('N5 expansion covers all 12 lessons and keeps mastery anchors separate',()=>{
- const c=k.content;const coverage=c.coverage();assert.equal(c.words({stage:'expanded'}).length,544);assert.equal(c.concepts({stage:'expanded'}).length,49);assert.equal(c.passages({stage:'expanded'}).length,25);assert.equal(c.catalogue({stage:'expanded'}).filter(e=>c.record(c.origin(e.id)).pack!=='p110').length,1235);
+ const c=k.content;const coverage=c.coverage();assert.equal(c.words({stage:'expanded'}).length,544);assert.equal(c.concepts({stage:'expanded'}).length,49);assert.equal(c.passages({stage:'expanded'}).length,25);assert.equal(c.catalogue({stage:'expanded'}).filter(e=>['p090','p100'].includes(c.record(c.origin(e.id)).pack)).length,1235);
  assert.ok(coverage.every(l=>l.words>=35&&l.concepts>=4&&l.passages>=2&&l.recognition&&l.production));
  assert.equal(k.curriculum.lessons().flatMap(l=>l.concepts).length,36);
  assert.equal(k.exam.catalogue({bank:'cf-090',stage:'expanded'}).length,807);
@@ -304,4 +304,12 @@ test('original dialogue library: 24 scenarios, two reading targets, exact transl
 test('optimized exam selection reproduces historical mixed-outcome question sequences',()=>{
  const rows=[];for(const bank of ['g1-060','g1-070'])for(const stage of ['beginner','expanded'])for(const seed of [0,42,1234567]){const cfg={...k.exam.create([],{stage,seed,lesson:12,length:20,now:1000}),bank};let a=[];for(let i=0;i<20;i++){const q=k.exam.replay(cfg,a).next;if(!q)break;a.push({id:q.id,outcome:['correct','incorrect','skipped'][i%3]})}rows.push([bank,stage,seed,a]);}
  assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(rows)).digest('hex'),'37a0ccffc00be55aabc0a81487c30bb8a23893e569c79b41cd3d95fb53fb1fa1');
+});
+
+
+test('optional listening and sound contrasts: explicit transcripts, host manifest, correct mora counts, no exam or automatic audio dependency',()=>{
+ const c=k.content,records=c.audio({stage:'expanded'}),sounds=c.sounds({stage:'expanded'});assert.equal(records.length,24);assert.equal(sounds.length,24);assert.equal(c.audioManifest({stage:'expanded'}).length,24);
+ for(const a of records){const [e]=c.catalogue({stage:'expanded',concept:a.id});assert.equal(e.type,'listening');assert.equal(e.audioText,a.japanese);assert.ok(!e.prompt.includes(a.japanese));assert.ok(e.hint.includes(a.japanese));assert.equal(k.exam.item(e.id),null);assert.ok(k.memory.profile([{kind:'answer',id:'audio-check',x:e.id,time:1000,ok:true,rate:'hard'}],{stage:'expanded',now:1000}).items.some(i=>i.id===e.id));}
+ for(const s of sounds){const rows=c.catalogue({stage:'expanded',concept:s.id});assert.equal(rows.length,2);assert.equal(rows.find(e=>e.type==='mora').answers[0],String(k.phonetics.analyze(s.reading).moraCount));}
+ const a=records[0],e=c.catalogue({concept:a.id})[0];assert.ok(!k.personalized.plan([{kind:'answer',id:'audio',x:e.id,time:1000,ok:false}],{now:1000}).some(p=>p.id===e.id));
 });

@@ -26,13 +26,13 @@
   }
   function compileContent(packs){
     if(!cfArray(packs,100))cfFail('packs','expected at most 100 packs');
-    const packMeta=[],packIds=new Set(),lexemeKeys=new Set(),glossKeys=new Set(),conceptIds=new Map(curriculumIndex.map(c=>[c.id,c.lesson])),records=new Set(),items=[],words=[],concepts=[],passages=[],dialogs=[],labels=new Map(),origins=new Map(),promptKeys=new Set();
+    const packMeta=[],packIds=new Set(),lexemeKeys=new Set(),glossKeys=new Set(),conceptIds=new Map(curriculumIndex.map(c=>[c.id,c.lesson])),records=new Set(),items=[],words=[],concepts=[],passages=[],dialogs=[],audio=[],sounds=[],labels=new Map(),origins=new Map(),promptKeys=new Set();
     const reserve=(pack,row,kind)=>{const path=pack.id+'/'+kind+'/'+(row?.id||'?');if(!row||!cfSlug(row.id)||!cfLesson(row.lesson))cfFail(path,'invalid stable ID or lesson');const id=pack.id+'.'+kind+'.'+row.id;if(records.has(id))cfFail(path,'duplicate ID');records.add(id);return {id,path};};
     const put=(spec,origin)=>{const e=defineExercise(spec);const key=cfKey(e.prompt);if(promptKeys.has(key))cfFail(e.id,'duplicate exercise prompt');promptKeys.add(key);items.push(e);origins.set(e.id,origin);return e;};
     for(const pack of packs){
-      cfFields(pack,['schema','id','title','words','concepts','passages','dialogues'],'pack');
+      cfFields(pack,['schema','id','title','words','concepts','passages','dialogues','audio','sounds'],'pack');
       if(pack.schema!==contentSchema||!cfSlug(pack.id)||!cfText(pack.title)||packIds.has(pack.id))cfFail('pack','invalid schema, ID, title or duplicate pack');packIds.add(pack.id);packMeta.push(Object.freeze({id:pack.id,title:pack.title}));
-      if(!['words','concepts','passages','dialogues'].every(k=>pack[k]===undefined||cfArray(pack[k],1500)))cfFail(pack.id,'invalid or oversized record list');
+      if(!['words','concepts','passages','dialogues','audio','sounds'].every(k=>pack[k]===undefined||cfArray(pack[k],1500)))cfFail(pack.id,'invalid or oversized record list');
       const rows=(pack.words||[]).map(row=>{
         const {id,path}=reserve(pack,row,'word');cfFields(row,['id','lesson','category','reading','written','meaning','alternatives','note'],path);
         if(!cfSlug(row.category)||!cfKana(row.reading)||!cfText(row.meaning)||row.written!==undefined&&(!cfText(row.written,80)||!/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(row.written))||row.note!==undefined&&!cfText(row.note,240))cfFail(path,'invalid vocabulary fields');
@@ -81,15 +81,32 @@
         for(const q of row.questions){cfFields(q,['id','prompt','correct','distractors','evidence'],path);if(!cfSlug(q.id)||questionIds.has(q.id)||!cfText(q.prompt,160)||!cfText(q.evidence,240))cfFail(path,'invalid reading question');questionIds.add(q.id);const exerciseId='@kf:'+concept+'.'+q.id;put({id:exerciseId,type:'reading',domain:'reading',concept,lesson:row.lesson,stage,skill:'recognition',format:'choice',prompt:japanese+'\n'+q.prompt,hint:'Busca la información explícita en '+(kind==='dialogue'?'el diálogo.':'el texto.'),explanation:q.evidence,difficulty:Math.min(3,1+Math.floor((row.lesson-1)/4)),...cfOptions(exerciseId,q.correct,q.distractors,path)},concept);}
       };
       for(const row of pack.passages||[])addText(row,'passage');for(const row of pack.dialogues||[])addText(row,'dialogue');
+      for(const row of pack.audio||[]){
+        const {id,path}=reserve(pack,row,'audio');cfFields(row,['id','lesson','title','japanese','translation','questions'],path);
+        if(!cfText(row.title)||!cfText(row.japanese,160)||!/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(row.japanese)||!cfText(row.translation,400)||!cfArray(row.questions,4)||!row.questions.length)cfFail(path,'invalid audio metadata');
+        const concept='cf.'+id,stage=cfStage([row.japanese,...row.questions.flatMap(q=>[q?.prompt||'',q?.correct||'',...(Array.isArray(q?.distractors)?q.distractors:[])])],undefined,path),seen=new Set();
+        const record=cfFreeze({id:concept,sourceId:row.id,lesson:row.lesson,title:row.title,japanese:row.japanese,translation:row.translation,stage,pack:pack.id});audio.push(record);labels.set(concept,row.title);
+        for(const q of row.questions){cfFields(q,['id','prompt','correct','distractors','evidence'],path);if(!cfSlug(q.id)||seen.has(q.id)||!cfText(q.prompt,300)||!cfText(q.evidence,240)||cfKey(q.prompt).includes(cfKey(row.japanese)))cfFail(path,'invalid or transcript-leaking audio question');seen.add(q.id);const exerciseId='@kf:'+concept+'.'+q.id;put({id:exerciseId,type:'listening',domain:'listening',concept,lesson:row.lesson,stage,skill:'recognition',format:'choice',audioText:row.japanese,prompt:'Escucha · '+row.title+'\n'+q.prompt,hint:'Transcripción: '+row.japanese,explanation:q.evidence+' '+row.translation,difficulty:Math.min(3,1+Math.floor((row.lesson-1)/4)),...cfOptions(exerciseId,q.correct,q.distractors,path)},concept);}
+      }
+      for(const row of pack.sounds||[]){
+        const {id,path}=reserve(pack,row,'sound');cfFields(row,['id','lesson','reading','meaning','contrast','contrastMeaning'],path);
+        if(!cfKana(row.reading)||!cfKana(row.contrast)||cfKey(row.reading)===cfKey(row.contrast)||!cfText(row.meaning)||!cfText(row.contrastMeaning)||cfKey(row.meaning)===cfKey(row.contrastMeaning))cfFail(path,'invalid written sound contrast');
+        const a=analyzeKana(row.reading),b=analyzeKana(row.contrast);if(!a.complete||!b.complete)cfFail(path,'unsupported kana contrast');
+        const concept='cf.'+id,stage=cfStage([row.reading,row.contrast],undefined,path),record=cfFreeze({id:concept,sourceId:row.id,lesson:row.lesson,title:row.reading+' / '+row.contrast,reading:row.reading,meaning:row.meaning,contrast:row.contrast,contrastMeaning:row.contrastMeaning,moras:a.moraCount,contrastMoras:b.moraCount,stage,pack:pack.id});sounds.push(record);labels.set(concept,record.title);
+        const prompt='Contraste escrito: ¿qué palabra significa «'+row.meaning+'»?',explanation=row.reading+' = '+row.meaning+'; '+row.contrast+' = '+row.contrastMeaning+'.';
+        const options=cfHash(concept)%2?[{id:'a',label:row.reading},{id:'b',label:row.contrast}]:[{id:'b',label:row.contrast},{id:'a',label:row.reading}];
+        put({id:'@kf:'+concept+'.contrast',type:'choice',concept,lesson:row.lesson,stage,skill:'recognition',format:'choice',prompt,explanation,hint:'Compara los signos y la longitud.',options,answers:['a'],difficulty:1},concept);
+        put({id:'@kf:'+concept+'.mora',type:'mora',concept,lesson:row.lesson,stage,skill:'production',format:'text',prompt:'Cuenta las moras de '+row.reading+' ('+row.meaning+').',explanation:a.tokens.map(t=>t.glyph).join(' + ')+': '+a.moraCount+' moras.',hint:'La っ pequeña y la ん cuentan una mora; una combinación con ゃ/ゅ/ょ pequeña cuenta como una sola.',normalizer:'number',answers:[String(a.moraCount)],difficulty:2},concept);
+      }
     }
     // Same-lesson references are allowed but may not form dependency cycles.
     const graph=new Map(concepts.map(c=>[c.id,c.prerequisites])),visiting=new Set(),visited=new Set();
     function visit(id){if(visiting.has(id))cfFail(id,'cyclic prerequisite');if(visited.has(id)||!graph.has(id))return;visiting.add(id);for(const dep of graph.get(id))visit(dep);visiting.delete(id);visited.add(id);}for(const id of graph.keys())visit(id);
     function select(rows,{stage='beginner',lesson,concept}={}){if(!['beginner','expanded','both'].includes(stage)||lesson!==undefined&&!cfLesson(lesson)||concept!==undefined&&!identifier(concept))throw new RangeError('Invalid content selection');return rows.filter(r=>(stage!=='beginner'||r.stage==='beginner')&&(lesson===undefined||r.lesson===lesson)&&(concept===undefined||(r.concept||r.id)===concept));}
     const list=filter=>select(items,filter);
-    const lookup=new Map([...words,...concepts,...passages,...dialogs].map(r=>[r.id,r]));
-    const coverage=({stage='expanded'}={})=>Array.from({length:12},(_,i)=>{const lesson=i+1,f={stage,lesson};const exercises=list(f);return {lesson,words:select(words,f).length,concepts:select(concepts,f).length,passages:select(passages,f).length,dialogues:select(dialogs,f).length,exercises:exercises.length,recognition:exercises.filter(e=>e.skill==='recognition').length,production:exercises.filter(e=>e.skill==='production').length};});
-    return Object.freeze({schema:contentSchema,packs:()=>packMeta.slice(),catalogue:list,words:filter=>select(words,filter),concepts:filter=>select(concepts,filter),passages:filter=>select(passages,filter),dialogues:filter=>select(dialogs,filter),record:id=>lookup.get(id)||null,label:id=>labels.get(id)||null,origin:id=>origins.get(id)||null,coverage});
+    const lookup=new Map([...words,...concepts,...passages,...dialogs,...audio,...sounds].map(r=>[r.id,r]));
+    const coverage=({stage='expanded'}={})=>Array.from({length:12},(_,i)=>{const lesson=i+1,f={stage,lesson};const exercises=list(f);return {lesson,words:select(words,f).length,concepts:select(concepts,f).length,passages:select(passages,f).length,dialogues:select(dialogs,f).length,audio:select(audio,f).length,sounds:select(sounds,f).length,exercises:exercises.length,recognition:exercises.filter(e=>e.skill==='recognition').length,production:exercises.filter(e=>e.skill==='production').length};});
+    return Object.freeze({schema:contentSchema,packs:()=>packMeta.slice(),catalogue:list,words:filter=>select(words,filter),concepts:filter=>select(concepts,filter),passages:filter=>select(passages,filter),dialogues:filter=>select(dialogs,filter),audio:filter=>select(audio,filter),sounds:filter=>select(sounds,filter),audioManifest:filter=>[...new Set(select(audio,filter).map(r=>r.japanese))],record:id=>lookup.get(id)||null,label:id=>labels.get(id)||null,origin:id=>origins.get(id)||null,coverage});
   }
   // @CONTENT_PACKS_START@
   const contentPacks=[];
