@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.1 — Editorial stage validation
+
+The content compiler rejects beginner-stage script leaks in learner-facing titles, hints, explanations, translations and evidence (including dialogue turns and sound contrasts). Active exercises are validated after append-only revisions, so retired targets and existing exam banks remain replayable without changing any published IDs, grading, or catalogue hashes. Vocabulary written forms remain explicit optional metadata; historical retired wording is not rewritten. Adds negative regression fixtures across record types. No new content or claims of native-speaker review.
+
 ## 0.15.0 — Guided grammar study
 
 36 anchor-linked non-scored study guides and 72 original annotated examples in Spanish, with compact patterns and common pitfalls. Strict guide schema, linked lesson/stage validation, immutable retrieval and duplicate/focus checks. All published exercise and exam banks remain byte-for-byte unchanged; no new mastery requirements.

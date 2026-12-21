@@ -1,6 +1,10 @@
 # KanaForge · かな
 
 
+## 0.15.1 — Editorial stage validation
+
+The content compiler rejects beginner-stage script leaks in learner-facing titles, hints, explanations, translations and evidence (including dialogue turns and sound contrasts). Active exercises are validated after append-only revisions, so retired targets and existing exam banks remain replayable without changing any published IDs, grading, or catalogue hashes. Vocabulary written forms remain explicit optional metadata; historical retired wording is not rewritten. Adds negative regression fixtures across record types. No new content or claims of native-speaker review.
+
 ## 0.15.0 — Guided grammar study
 
 36 original Spanish-language study guides, one for each existing curriculum anchor across all 12 lesson groupings. Each has a learning goal, reusable grammar pattern, explanation, two contextualized Japanese examples with Spanish meaning, a highlighted phrase and explanatory note, and a common pitfall. The 72 examples are non-scored: reading a guide or revealing its meaning cannot create learning evidence. `content.guides({lesson,stage,concept})` retrieves immutable records linked to the existing anchors; hosts can use `curriculum.catalogue({concept,stage})` for the four existing practice targets.
