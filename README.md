@@ -1,5 +1,10 @@
 # KanaForge · かな
 
+
+## 0.6.1 — Exam integrity
+
+Legacy exam bank pinned, new exam configurations declare bank; conflicting branch steps are reconciled by outcome prefix, old recovered errors no longer drive new variants.
+
 A small, dependency-free Japanese kana learning engine for Node.js and classic browser scripts. Built for educational apps, local-first study and reproducible practice sessions.
 
 ## Release 0.6.0 — adaptive N5 diagnostic practice

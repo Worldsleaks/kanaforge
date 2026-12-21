@@ -1,7 +1,7 @@
-/* KanaForge 0.6.0 — dependency-free kana catalogue, checking and practice planning. */
+/* KanaForge 0.6.1 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.6.0';
+  const version = '0.6.1';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -609,14 +609,17 @@ const KanaForge = (() => {
   }});
   // Exam uses fixed domain quotas, but chooses a different difficulty tier after
   // outcomes in each domain. It never uses the learner's typed answer as data.
-  const examBank=Object.freeze([...curriculumRows.map(e=>defineExercise({...e,domain:'grammar',difficulty:e.skill==='production'?3:1+(e.lesson%2)})),...advancedRows]);
+  const examBank060=Object.freeze([...curriculumRows.map(e=>defineExercise({...e,domain:'grammar',difficulty:e.skill==='production'?3:1+(e.lesson%2)})),...advancedRows]);
+  const examBanks=Object.freeze({"g1-060":examBank060});
+  const currentBank="g1-060";
+  const examBank=examBanks[currentBank];
   const examById=new Map(examBank.map(e=>[e.id,e]));
   function examPool(config){
-    return examBank.filter(e=>e.lesson<=config.lesson&&(config.stage!=='beginner'||e.stage==='beginner'));
+    return (examBanks[config.bank||"g1-060"]||examBank).filter(e=>e.lesson<=config.lesson&&(config.stage!=='beginner'||e.stage==='beginner'));
   }
   function validateExam(config){
-    if(!config||config.version!==1||!['beginner','expanded'].includes(config.stage)||!Number.isInteger(config.lesson)||config.lesson<1||config.lesson>12||![15,20,30].includes(config.length)||!Number.isInteger(config.seed)||config.seed<0||config.seed>0xffffffff||!config.levels||Object.keys(config.levels).length!==domains.length||domains.some(d=>!Number.isInteger(config.levels[d])||config.levels[d]<1||config.levels[d]>3))throw new TypeError('Invalid exam configuration');
-    return {version:1,stage:config.stage,lesson:config.lesson,length:config.length,seed:config.seed,levels:Object.fromEntries(domains.map(d=>[d,config.levels[d]]))};
+    if(!config||![1,2].includes(config.version)||config.version===2&&!Object.hasOwn(examBanks,config.bank)||!['beginner','expanded'].includes(config.stage)||!Number.isInteger(config.lesson)||config.lesson<1||config.lesson>12||![15,20,30].includes(config.length)||!Number.isInteger(config.seed)||config.seed<0||config.seed>0xffffffff||!config.levels||Object.keys(config.levels).length!==domains.length||domains.some(d=>!Number.isInteger(config.levels[d])||config.levels[d]<1||config.levels[d]>3))throw new TypeError('Invalid exam configuration');
+    return {version:config.version,...(config.version===2?{bank:config.bank}:{}),stage:config.stage,lesson:config.lesson,length:config.length,seed:config.seed,levels:Object.fromEntries(domains.map(d=>[d,config.levels[d]]))};
   }
   function examCreate(history,{stage='beginner',lesson=12,length=20,seed=1,now=Date.now()}={}){
     const obs=observed(examBank.filter(e=>e.lesson<=lesson&&(stage!=='beginner'||e.stage==='beginner')),history,now);
@@ -624,7 +627,7 @@ const KanaForge = (() => {
       const a=obs.filter(o=>o.spec.domain===d).slice(-8),rate=a.length?a.filter(o=>o.correct&&!o.assisted).length/a.length:.6;
       return [d,a.length>=3?(rate<.5?1:rate>=.85?3:2):2];
     }));
-    return validateExam({version:1,stage,lesson,length,seed,levels});
+    return validateExam({version:2,bank:currentBank,stage,lesson,length,seed,levels});
   }
   function examQuotas(config,pool){
     const available=Object.fromEntries(domains.map(d=>[d,pool.filter(e=>e.domain===d).length]));
@@ -668,29 +671,49 @@ const KanaForge = (() => {
     const correct=detail.filter(a=>a.outcome==='correct').length,skipped=detail.filter(a=>a.outcome==='skipped').length;
     return {total,completed:detail.length,correct,skipped,complete:detail.length===total,domains:counts,detail,next:next()};
   }
-  const exam=Object.freeze({create:examCreate,replay:examReplay,validate:validateExam,catalogue:({stage='beginner',lesson=12}={})=>examPool(validateExam({version:1,stage,lesson,length:20,seed:1,levels:Object.fromEntries(domains.map(d=>[d,2]))})),item:id=>examById.get(id)||null,domains:()=>domains.slice()});
+  const outcomeCode=Object.freeze({correct:'c',incorrect:'i',skipped:'s'});
+  // Candidates must be in authoritative order (confirmed sequence, then local pending).
+  // Branch-aware records bind every answer to its exact prefix of outcomes. Legacy
+  // records are accepted only while contiguous; an incompatible suffix is quarantined.
+  function reconcileExam(config,candidates=[]){
+    config=validateExam(config);
+    if(!Array.isArray(candidates))throw new TypeError('Invalid exam candidates');
+    const attempts=[],accepted=[];let path='',legacy=true,state=examReplay(config);
+    while(state.next){
+      const step=attempts.length,rows=candidates.filter(r=>r&&r.step===step);
+      const chosen=rows.find(r=>r.id===state.next.id&&Object.hasOwn(outcomeCode,r.outcome)&&(r.path===path||r.path===undefined&&legacy));
+      if(!chosen)break;
+      if(chosen.path!==undefined)legacy=false;
+      attempts.push({id:chosen.id,outcome:chosen.outcome});accepted.push(chosen);
+      path+=outcomeCode[chosen.outcome];state=examReplay(config,attempts);
+    }
+    return {state,accepted,path,discarded:candidates.length-accepted.length};
+  }
+  const exam=Object.freeze({reconcile:reconcileExam,create:examCreate,replay:examReplay,validate:validateExam,catalogue:({stage='beginner',lesson=12,bank=currentBank}={})=>examPool(validateExam({version:2,bank,stage,lesson,length:20,seed:1,levels:Object.fromEntries(domains.map(d=>[d,2]))})),item:id=>examById.get(id)||null,domains:()=>domains.slice()});
   // Personalization is transparent and deterministic. Select actual recent
   // errors first, then unseen related variants, then due/new curriculum items.
   function personalizedPlan(history,{reviews={},stage='beginner',lesson=12,now=Date.now(),limit=10,newLimit=5,signals=[]}={}){
     if(!Number.isInteger(lesson)||lesson<1||lesson>12||!['beginner','expanded'].includes(stage)||!Number.isInteger(limit)||limit<1||limit>30||!Number.isInteger(newLimit)||newLimit<0||newLimit>30||!reviews||typeof reviews!=='object')throw new RangeError('Invalid personalized practice bounds');
     const pool=[...starterExercises(stage),...examPool({stage,lesson})],obs=observed(pool,history,now),latest=new Map(),risk=new Map(),formRisk=new Map();
     for(const o of obs)latest.set(o.key,o);
-    for(const o of obs.slice(-80)){
-      const failed=!o.correct||o.assisted;
+    for(const o of [...latest.values()].slice(-80)){
+      const failed=(!o.correct||o.assisted)&&o.time>=now-30*DAY_MS;
       if(failed){risk.set(o.spec.concept,(risk.get(o.spec.concept)||0)+1);if(o.spec.form)formRisk.set(o.spec.form,(formRisk.get(o.spec.form)||0)+1);}
     }
     // Host-supplied approximate crosswalk signals affect priority only, never mastery or scores.
     if(!Array.isArray(signals)||signals.length>200)throw new TypeError('Invalid personalization signals');
-    const knownConcepts=new Set(pool.map(e=>e.concept)),knownForms=new Set(forms.map(f=>f.id)),signalSeen=new Set();
+    const knownConcepts=new Set(pool.map(e=>e.concept)),knownForms=new Set(forms.map(f=>f.id)),signalSeen=new Set(),latestSignals=new Map();
     for(const s of signals){
       if(!s||!identifier(s.id)||!Number.isFinite(s.time)||s.time>now||s.time<now-30*DAY_MS||signalSeen.has(s.id)||typeof s.ok!=='boolean'||typeof s.assisted!=='boolean')continue;
-      signalSeen.add(s.id);
+      signalSeen.add(s.id);const key=(s.concept||'')+'|'+(s.form||'');if(!latestSignals.has(key)||latestSignals.get(key).time<=s.time)latestSignals.set(key,s);
+    }
+    for(const s of latestSignals.values()){
       if(!s.ok||s.assisted){if(knownConcepts.has(s.concept))risk.set(s.concept,(risk.get(s.concept)||0)+1);if(knownForms.has(s.form))formRisk.set(s.form,(formRisk.get(s.form)||0)+1);}
     }
     const get=id=>reviews instanceof Map?reviews.get(id):Object.hasOwn(reviews,id)?reviews[id]:undefined;
     const diag=diagnoseCurriculum(history,{now,stage}),recommend=Math.min(lesson,diag.recommendedLesson);
     const rows=pool.map(e=>{
-      const r=get(e.id),last=latest.get(e.id),weak=!!last&&(!last.correct||last.assisted),due=!!r&&r.due<=now,related=(risk.get(e.concept)||0)+(formRisk.get(e.form)||0),fresh=!last&&!r;
+      const r=get(e.id),last=latest.get(e.id),weak=!!last&&last.time>=now-30*DAY_MS&&(!last.correct||last.assisted),due=!!r&&r.due<=now,related=(risk.get(e.concept)||0)+(formRisk.get(e.form)||0),fresh=!last&&!r;
       const reason=weak?'error':fresh&&related?'variant':due?'due':fresh&&(!e.lesson||e.lesson<=recommend)?'new':null;
       return {id:e.id,skill:e.skill,concept:e.concept,lesson:e.lesson??0,reason,related,fresh,due:r?.due??Infinity};
     }).filter(e=>e.reason);

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1 — Exam integrity
+
+Legacy exam bank pinned, new exam configurations declare bank; conflicting branch steps are reconciled by outcome prefix, old recovered errors no longer drive new variants.
+
+
 ## 0.6.0 — Adaptive diagnostic, audio comprehension and conjugation
 
 276 extra items, deterministic bounded adaptive assessment, 24 verbs × 8 forms with irregular handling, host audio keys, recognition/production and domain results, personalized review and related variants; previous curriculum and scheduler remain compatible.

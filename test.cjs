@@ -201,3 +201,22 @@ test('personalized practice prioritizes actual errors, fresh related variants, c
  assert.ok(signalPlan.some(e=>e.reason==='variant'&&e.concept==='g1.l06.te-form'));
  assert.equal(k.curriculum.diagnose([],{now:t}).ready,0);assert.throws(()=>k.personalized.plan([],{limit:0}));
 });
+test('versioned exam bank and branch reconciliation: confirmed prefix, incompatible suffix, recovery',()=>{
+ const v1={...k.exam.create([],{seed:123,lesson:12,length:20}),version:1};delete v1.bank;
+ const v2=k.exam.create([],{seed:123,lesson:12,length:20});
+ assert.equal(v2.bank,'g1-060');assert.deepEqual(k.exam.replay(v1),k.exam.replay(v2));
+ const branch=(outcome,n)=>{let a=[],p='';for(let i=0;i<n;i++){let q=k.exam.replay(v1,a).next; a.push({id:q.id,outcome,step:i,path:p,key:outcome+i});p+=outcome==='correct'?'c':'i';}return a};
+ const win=branch('correct',3),lose=branch('incorrect',10);
+ let r=k.exam.reconcile(v1,[...win,...lose]);assert.equal(r.state.completed,3);assert.equal(r.path,'ccc');assert.equal(r.discarded,10);
+ const repair={key:'repair',step:3,path:r.path,id:r.state.next.id,outcome:'skipped'};
+ r=k.exam.reconcile(v1,[...win,...lose,repair]);assert.equal(r.path,'cccs');assert.equal(r.state.completed,4);
+ const legacy=win.map(({path,...a})=>a);assert.equal(k.exam.reconcile(v1,legacy).state.completed,3);
+ assert.throws(()=>k.exam.validate({...v2,bank:'missing'}));
+});
+test('recovered year-old mistakes do not trigger fresh variants',()=>{
+ const q=k.conjugation.catalogue({form:'te'})[0],now=Date.now(),day=86400000;
+ const h=[{kind:'answer',id:'old',x:q.id,time:now-365*day,ok:false},{kind:'answer',id:'recovered',x:q.id,time:now-364*day,ok:true}];
+ const reviews=k.learning.replay(k.conjugation.catalogue(),h,{now});
+ const plan=k.personalized.plan(h,{reviews,now});
+ assert.ok(plan.every(x=>x.reason!=='variant'));assert.ok(plan.some(x=>x.id===q.id&&x.reason==='due'));
+});
