@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0 — Content Factory
+
+Append-only structured editorial packs, deterministic exercises, validation, stable keys, coverage reports, CLI and 27 pilot exercises; versioned exam bank.
+
 ## 0.8.0 — Memory intelligence
 
 Local relative forgetting-priority estimates, delayed-recall evidence, 7/30/90-day comparisons (with previous-period denominators), weak kana contrast clusters without inferring wrong responses, configurable 5/10/15/30-minute practice with bounded new items and balanced recognition/production where eligible. The compatibility scheduler and historical item keys are unchanged. Not calibrated recall probability.

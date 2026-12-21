@@ -170,9 +170,9 @@ test('conjugation golden forms: 24 verbs, eight forms, explicit classes and exce
 });
 test('new bank: 276 unique original targets; stage protection and twelve audio prompts',()=>{
  const beginner=k.advanced.catalogue(),expanded=k.advanced.catalogue({stage:'expanded'}),all=k.exercises.starter('expanded').concat(k.curriculum.catalogue(),expanded);
- assert.equal(beginner.length,624);assert.equal(expanded.length,636);assert.equal(all.length,804);assert.equal(new Set(all.map(e=>e.id)).size,804);
+ assert.equal(beginner.length,624+k.content.catalogue().length);assert.equal(expanded.length,636+k.content.catalogue({stage:'expanded'}).length);assert.equal(all.length,804+k.content.catalogue({stage:'expanded'}).length);assert.equal(new Set(all.map(e=>e.id)).size,all.length);
  assert.equal(k.listening.catalogue().length,24);assert.equal(new Set(k.listening.catalogue().map(e=>e.audioText)).size,12);
- assert.equal(k.exam.catalogue({stage:'expanded',bank:'g1-060'}).length,420);assert.equal(k.exam.catalogue({bank:'g1-060'}).length,408);assert.equal(k.exam.catalogue().length,768);
+ assert.equal(k.exam.catalogue({stage:'expanded',bank:'g1-060'}).length,420);assert.equal(k.exam.catalogue({bank:'g1-060'}).length,408);assert.equal(k.exam.catalogue({bank:"g1-070"}).length,768);
  for(const e of expanded){assert.equal(k.exercises.grade(e,e.answers[0]).correct,true,e.id);assert.equal(k.exercises.grade(e,'∅').correct,false,e.id);assert.equal(k.exercises.grade(e,e.answers[0],{assisted:true}).unassisted,false);if(e.options)for(const o of e.options.filter(o=>!e.answers.includes(o.id)))assert.equal(k.exercises.grade(e,o.id).correct,false);}
  assert.throws(()=>k.exercises.define({...k.listening.catalogue()[0],audioText:undefined}));assert.throws(()=>k.advanced.catalogue({lesson:13}));
 });
@@ -204,7 +204,7 @@ test('personalized practice prioritizes actual errors, fresh related variants, c
 test('versioned exam bank and branch reconciliation: confirmed prefix, incompatible suffix, recovery',()=>{
  const v1={...k.exam.create([],{seed:123,lesson:12,length:20}),version:1};delete v1.bank;
  const v2=k.exam.create([],{seed:123,lesson:12,length:20});
- assert.equal(v2.bank,'g1-070');assert.deepEqual(k.exam.replay(v1),k.exam.replay({...v2,bank:'g1-060'}));
+ assert.equal(v2.bank,'cf-090');assert.deepEqual(k.exam.replay(v1),k.exam.replay({...v2,bank:'g1-060'}));
  const branch=(outcome,n)=>{let a=[],p='';for(let i=0;i<n;i++){let q=k.exam.replay(v1,a).next; a.push({id:q.id,outcome,step:i,path:p,key:outcome+i});p+=outcome==='correct'?'c':'i';}return a};
  const win=branch('correct',3),lose=branch('incorrect',10);
  let r=k.exam.reconcile(v1,[...win,...lose]);assert.equal(r.state.completed,3);assert.equal(r.path,'ccc');assert.equal(r.discarded,10);
@@ -253,4 +253,34 @@ test('memory plans bounded by duration, scope, new cap and stable IDs; no respon
   assert.deepEqual(k.memory.plan([],{now,lesson:2,minutes}),p);
  }
  assert.throws(()=>k.memory.plan([],{minutes:8}));
+});
+
+test('Content Factory compiles deterministic original exercises, immutable records and bounded filters',()=>{
+ const c=k.content,all=c.catalogue({stage:'expanded'});assert.ok(all.length>=27);
+ assert.equal(new Set(all.map(e=>e.id)).size,all.length);assert.equal(new Set(all.map(e=>e.prompt)).size,all.length);
+ for(const e of all){assert.ok(c.origin(e.id));assert.ok(c.record(c.origin(e.id)));assert.ok(Object.isFrozen(e));assert.equal(k.exercises.grade(e,e.answers[0]).correct,true,e.id);assert.equal(k.exercises.grade(e,e.answers[0],{assisted:true}).unassisted,false);assert.equal(k.exercises.grade(e,'∅').correct,false);if(e.options)for(const o of e.options.filter(o=>!e.answers.includes(o.id)))assert.equal(k.exercises.grade(e,o.id).correct,false);}
+ assert.equal(c.coverage().reduce((n,r)=>n+r.exercises,0),all.length);
+ assert.equal(c.words({stage:'expanded'}).length*2,all.filter(e=>e.domain==='vocabulary').length);
+ assert.ok(c.catalogue().every(e=>e.stage==='beginner'&&!/[\p{Script=Han}\p{Script=Katakana}]/u.test(e.prompt)));
+ assert.throws(()=>c.words({lesson:13}));assert.throws(()=>c.coverage({stage:'bogus'}));
+ assert.ok(Object.isFrozen(c.words()[0]));assert.ok(Object.isFrozen(c.words()[0].alternatives));
+ const word=c.words()[0],target=c.catalogue({concept:word.id});assert.deepEqual(target.map(e=>e.skill),['recognition','production']);
+ const t=1000,h=[{kind:'answer',id:'factory-test',x:target[0].id,time:t,ok:false,rate:'again'}];const reviews=k.learning.replay(all,h,{now:t});
+ assert.equal(k.personalized.plan(h,{reviews,now:t,lesson:1,limit:5})[0].id,target[0].id);assert.ok(k.memory.profile(h,{now:t,lesson:1}).items.some(e=>e.id===target[0].id));
+});
+test('Content Factory rejects duplicates, ambiguous bare readings, unsafe stage and invalid prerequisites; input not mutated',()=>{
+ const make=()=>({schema:1,id:'fixture',title:'Fixture',words:[{id:'one',lesson:1,reading:'いぬ',meaning:'perro',category:'animals'},{id:'two',lesson:1,reading:'ねこ',meaning:'gato',category:'animals'},{id:'three',lesson:1,reading:'とり',meaning:'pájaro',category:'animals'}]});
+ const source=make(),before=JSON.stringify(source);const a=k.content.compile([source]),b=k.content.compile([make()]);assert.deepEqual(a.catalogue(),b.catalogue());assert.equal(JSON.stringify(source),before);source.title='changed';assert.equal(a.packs()[0].title,'Fixture');
+ for(const edit of [p=>p.words.push({...p.words[0]}),p=>p.words[1].reading='いぬ',p=>p.words[1].meaning='PERRO',p=>p.words[0].lesson=13,p=>p.words[0].reading='犬',p=>p.words[0].foo=true,p=>p.words[1].alternatives=['いぬ'],p=>p.words[0].reading='ネコ']){const p=make();edit(p);assert.throws(()=>k.content.compile([p]));}
+ assert.throws(()=>k.content.compile([make(),make()]));
+ const grammar=(id,prerequisites)=>({id,lesson:1,title:id,explanation:'の señala posesión.',prerequisites,recognition:[{id:'r',prompt:'Completa '+id+': わたし __ いぬ',correct:'の',distractors:['に','を'],hint:'Posesión'}],production:[{id:'p',prompt:'Escribe la partícula de posesión '+id,answers:['の'],hint:'Posesión'}]});
+ const p=make();p.concepts=[grammar('a',['cf.fixture.grammar.b']),grammar('b',['cf.fixture.grammar.a'])];assert.throws(()=>k.content.compile([p]),/cyclic/);
+ p.concepts=[grammar('a',['g1.l12.advice'])];assert.throws(()=>k.content.compile([p]),/prerequisite/);
+});
+
+
+test('historical exam banks remain byte-for-byte unchanged across releases',()=>{
+ const hash=a=>require('node:crypto').createHash('sha256').update(JSON.stringify(a)).digest('hex');
+ const expected={'g1-060':'8822b3e300146522b4af80290f13443b325e57066f1cce6589ae9aa807df8064','g1-070':'ebb7e0f89bf71aab81c42f92e5ce71c60e8a50b5f92a5414e166bbb7af73768a','cf-090':'44a540a0bda398237b78fecd228046b46b49f36a1bbfbb541c2147351fed2afa'};
+ for(const [bank,digest] of Object.entries(expected))assert.equal(hash(k.exam.catalogue({stage:'expanded',bank})),digest,bank);
 });

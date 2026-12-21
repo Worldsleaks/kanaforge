@@ -1,6 +1,17 @@
 # KanaForge · かな
 
 
+## 0.9.0 — Content Factory
+
+An append-only content compiler with structured vocabulary, grammar, reading and dialogue records. `content.compile(packs)` is deterministic, dependency-free and does not mutate its input. It validates stable IDs, bounded fields, lesson ranges, explicit distractors/accepted answers, duplicate cues, kana-stage eligibility, prerequisite references and cycles. Each immutable pack has its own IDs; adding a later pack cannot change previous distractors or scoring. The initial pilot includes 12 lexemes, one grammar subtopic and one original mini-reading (27 exercises). Content is Spanish-language, independently authored and complementary to, not copied from, GENKI or official JLPT material.
+
+- `content.words({lesson,stage})`, `concepts`, `passages`, `dialogues`: reusable learning records, separate from test prompts.
+- `content.catalogue({lesson,stage,concept})`, `record(id)`, `origin(exerciseId)`, `label(id)`, `coverage({stage})`: stable immutable item records, a lookup and counts per lesson; filtered arrays are disposable.
+- `npm run build:content` embeds `content/packs/*.json` and `scripts/content-runtime.js` in the same standalone `index.cjs`; `npm run check:content` rejects stale output. No host dependency or dynamic asset loading is introduced.
+- New items use the existing scheduling interface; 0.6/0.7 exam banks and original glyph/curriculum keys are retained. The newly created exam configurations use `cf-090`. The original 36 mastery anchors are unchanged; new subtopics are supplementary, not retroactive mastery requirements.
+- Text grading is bounded and explicit, not semantic translation assessment. Structural validation is not native-language editorial approval.
+
+
 ## 0.8.0 — Memory intelligence
 
 Local relative forgetting-priority estimates, delayed-recall evidence, 7/30/90-day comparisons (with previous-period denominators), weak kana contrast clusters without inferring wrong responses, configurable 5/10/15/30-minute practice with bounded new items and balanced recognition/production where eligible. The compatibility scheduler and historical item keys are unchanged. Not calibrated recall probability.

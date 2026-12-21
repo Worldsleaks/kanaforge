@@ -1,13 +1,15 @@
 {
   "name": "@worldsleaks/kanaforge",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Dependency-free Japanese kana, grammar and adaptive learning engine",
   "main": "index.cjs",
   "bin": {
     "kanaforge": "cli.cjs"
   },
   "scripts": {
-    "test": "node --test test.cjs"
+    "test": "node --test test.cjs",
+    "build:content": "node scripts/build-content.cjs",
+    "check:content": "node scripts/build-content.cjs --check"
   },
   "engines": {
     "node": ">=18"
@@ -17,6 +19,11 @@
     "index.cjs",
     "cli.cjs",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "content/packs",
+    "scripts/build-content.cjs",
+    "scripts/content-runtime.js",
+    "docs",
+    "CHANGELOG.md"
   ]
 }
