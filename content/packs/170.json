@@ -1,0 +1,296 @@
+{
+  "schema": 1,
+  "id": "p170",
+  "title": "Content Factory · Variantes contextuales",
+  "variants": [
+    {
+      "id": "age-profile",
+      "lesson": 1,
+      "of": "@kf:cf.p140.grammar.age-question.r1",
+      "prompt": "En una ficha infantil pone ろくさい. ¿Qué edad indica?",
+      "correct": "Seis años",
+      "distractors": [
+        "Seis meses",
+        "Siete años"
+      ],
+      "hint": "さい indica edad.",
+      "explanation": "ろく es seis; ろくさい significa seis años."
+    },
+    {
+      "id": "age-one",
+      "lesson": 1,
+      "of": "@kf:cf.p140.grammar.age-question.p1",
+      "prompt": "Escribe en hiragana solo la edad «un año».",
+      "answers": [
+        "いっさい"
+      ],
+      "hint": "Se produce una pausa antes de さ.",
+      "explanation": "いち + さい cambia a いっさい."
+    },
+    {
+      "id": "whose-book",
+      "lesson": 2,
+      "of": "@kf:cf.p140.grammar.whose.r1",
+      "prompt": "Encuentras un libro. ¿Cuál pregunta quién es su dueño?",
+      "correct": "これは だれの ほんですか",
+      "distractors": [
+        "これは なんの ほんですか",
+        "これは どこの ほんですか"
+      ],
+      "hint": "Busca quién + の.",
+      "explanation": "だれの pregunta por el poseedor del objeto."
+    },
+    {
+      "id": "whose-bike",
+      "lesson": 2,
+      "of": "@kf:cf.p140.grammar.whose.p1",
+      "prompt": "Completa solo «de Yuki»: これは ___ じてんしゃです。 Usa ゆきさん.",
+      "answers": [
+        "ゆきさんの"
+      ],
+      "hint": "Nombre de la persona + の.",
+      "explanation": "ゆきさんの じてんしゃ es la bicicleta de Yuki."
+    },
+    {
+      "id": "invite-park",
+      "lesson": 3,
+      "of": "@kf:cf.p140.grammar.invitation.r1",
+      "prompt": "Un compañero pregunta いっしょに さんぽしませんか. ¿Qué propone?",
+      "correct": "Dar un paseo juntos",
+      "distractors": [
+        "No salir a pasear nunca",
+        "Preguntar la hora del paseo"
+      ],
+      "hint": "La pregunta en ませんか puede invitar.",
+      "explanation": "さんぽしませんか expresa una invitación a pasear."
+    },
+    {
+      "id": "invite-reading",
+      "lesson": 3,
+      "of": "@kf:cf.p140.grammar.invitation.p1",
+      "prompt": "Invita cortésmente a leer usando よみます y la terminación de invitación ませんか. Escribe solo el verbo con terminación.",
+      "answers": [
+        "よみませんか"
+      ],
+      "hint": "Conserva よみ y cambia ます.",
+      "explanation": "よみませんか es la invitación cortés correspondiente a よみます."
+    },
+    {
+      "id": "quantity-books",
+      "lesson": 4,
+      "of": "@kf:cf.p140.grammar.quantity-existence.r1",
+      "prompt": "En la biblioteca: ほんが たくさん あります. ¿Qué indica?",
+      "correct": "Hay muchos libros",
+      "distractors": [
+        "No hay libros",
+        "Hay exactamente dos libros"
+      ],
+      "hint": "たくさん expresa gran cantidad.",
+      "explanation": "La frase indica abundancia, sin precisar el número de libros."
+    },
+    {
+      "id": "quantity-tea",
+      "lesson": 4,
+      "of": "@kf:cf.p160.revision.small-quantity",
+      "prompt": "Completa solo «un poco»: おちゃが ___ あります。",
+      "answers": [
+        "すこし",
+        "ちょっと"
+      ],
+      "hint": "Se admiten dos expresiones de cantidad pequeña.",
+      "explanation": "すこし y ちょっと indican aquí una cantidad pequeña de té."
+    },
+    {
+      "id": "past-price",
+      "lesson": 5,
+      "of": "@kf:cf.p140.grammar.i-past-negative.r1",
+      "prompt": "Después de comprar, dices que algo no fue caro. ¿Cuál es la forma cortés?",
+      "correct": "たかくなかったです",
+      "distractors": [
+        "たかくないです",
+        "たかかったです"
+      ],
+      "hint": "Combina negación y pasado.",
+      "explanation": "たかくなかったです niega たかい en pasado."
+    },
+    {
+      "id": "past-difficulty",
+      "lesson": 5,
+      "of": "@kf:cf.p140.grammar.i-past-negative.p1",
+      "prompt": "Escribe la forma cortés pasada negativa de むずかしい usando くなかったです.",
+      "answers": [
+        "むずかしくなかったです"
+      ],
+      "hint": "Sustituye la い final por くなかったです.",
+      "explanation": "むずかしくなかったです significa que no fue difícil."
+    },
+    {
+      "id": "offer-carry",
+      "lesson": 6,
+      "of": "@kf:cf.p140.grammar.offer-help.r1",
+      "prompt": "Al ver una bolsa pesada dices かばんを もちましょうか. ¿Qué ofreces?",
+      "correct": "Llevar la bolsa",
+      "distractors": [
+        "Que la otra persona compre una bolsa",
+        "No llevar la bolsa"
+      ],
+      "hint": "ましょうか puede ofrecer una acción del hablante.",
+      "explanation": "もちましょうか ofrece llevar algo."
+    },
+    {
+      "id": "offer-door",
+      "lesson": 6,
+      "of": "@kf:cf.p140.grammar.offer-help.p1",
+      "prompt": "Ofrece abrir la puerta usando あけます y ましょうか. Escribe solo la forma verbal.",
+      "answers": [
+        "あけましょうか"
+      ],
+      "hint": "Cambia ます por ましょうか.",
+      "explanation": "あけましょうか es una oferta cortés para abrir."
+    },
+    {
+      "id": "people-table",
+      "lesson": 7,
+      "of": "@kf:cf.p140.grammar.people-counter.r1",
+      "prompt": "En un restaurante oyes ごにんです. ¿Para cuántas personas?",
+      "correct": "Cinco",
+      "distractors": [
+        "Cuatro",
+        "Seis"
+      ],
+      "hint": "ご indica cinco.",
+      "explanation": "ごにん cuenta cinco personas."
+    },
+    {
+      "id": "people-four",
+      "lesson": 7,
+      "of": "@kf:cf.p140.grammar.people-counter.p1",
+      "prompt": "Escribe solo «cuatro personas» en hiragana en una reserva.",
+      "answers": [
+        "よにん"
+      ],
+      "hint": "Para cuatro personas se usa よ.",
+      "explanation": "よにん es la lectura habitual de cuatro personas."
+    },
+    {
+      "id": "nothing-bought",
+      "lesson": 8,
+      "of": "@kf:cf.p140.grammar.indefinite-nani.r2",
+      "prompt": "Volviste sin compras: ¿qué frase dice que no compraste nada?",
+      "correct": "なにも かいませんでした",
+      "distractors": [
+        "なにか かいました",
+        "なにか かいます"
+      ],
+      "hint": "なにも necesita una negación en esta construcción.",
+      "explanation": "なにも かいませんでした indica que no se compró nada."
+    },
+    {
+      "id": "something-drink",
+      "lesson": 8,
+      "of": "@kf:cf.p140.grammar.indefinite-nani.p1",
+      "prompt": "Completa solo «algo»: ___ のみたいです。 (Quiero beber algo.)",
+      "answers": [
+        "なにか"
+      ],
+      "hint": "Interrogativo + か.",
+      "explanation": "なにか expresa algo no especificado."
+    },
+    {
+      "id": "letter-written",
+      "lesson": 9,
+      "of": "@kf:cf.p140.grammar.clause-noun.r1",
+      "prompt": "Identifica el significado de きのう かいた てがみ.",
+      "correct": "La carta que escribí ayer",
+      "distractors": [
+        "La carta que leeré mañana",
+        "La carta que no escribí"
+      ],
+      "hint": "かいた es el pasado corto de かく.",
+      "explanation": "Una forma corta puede modificar al sustantivo que aparece después."
+    },
+    {
+      "id": "read-book",
+      "lesson": 9,
+      "of": "@kf:cf.p140.grammar.clause-noun.p1",
+      "prompt": "Completa solo la forma corta pasada de よみます: ___ ほん (el libro que leí).",
+      "answers": [
+        "よんだ"
+      ],
+      "hint": "Forma corta pasada de よむ.",
+      "explanation": "よんだ ほん es el libro que se leyó."
+    },
+    {
+      "id": "weekend-somewhere",
+      "lesson": 10,
+      "of": "@kf:cf.p140.grammar.somewhere-nowhere.r1",
+      "prompt": "Para el sábado, alguien dice どこかへ いきたいです. ¿Qué desea?",
+      "correct": "Ir a algún lugar",
+      "distractors": [
+        "No ir a ningún lugar",
+        "Saber exactamente dónde vive alguien"
+      ],
+      "hint": "どこか indica un lugar no especificado.",
+      "explanation": "どこかへ いきたいです expresa el deseo de ir a algún sitio."
+    },
+    {
+      "id": "nowhere-weekend",
+      "lesson": 10,
+      "of": "@kf:cf.p140.grammar.somewhere-nowhere.p1",
+      "prompt": "Completa «a ningún sitio» con に y も: にちようびは ___ いきません。",
+      "answers": [
+        "どこにも"
+      ],
+      "hint": "Interrogativo + に + も.",
+      "explanation": "どこにも con el verbo negativo indica que no se va a ningún sitio."
+    },
+    {
+      "id": "open-list-shop",
+      "lesson": 11,
+      "of": "@kf:cf.p140.grammar.nonexhaustive-list.r1",
+      "prompt": "¿Qué indica みかんや ぶどうを かいます?",
+      "correct": "Compraré mandarinas, uvas y quizá otras cosas",
+      "distractors": [
+        "Solo compraré mandarinas y nada más",
+        "No compraré frutas"
+      ],
+      "hint": "や ofrece ejemplos, no una lista cerrada.",
+      "explanation": "みかんや ぶどう enumera ejemplos de lo que se comprará."
+    },
+    {
+      "id": "open-list-food",
+      "lesson": 11,
+      "of": "@kf:cf.p140.grammar.nonexhaustive-list.p1",
+      "prompt": "Completa solo la partícula de lista abierta: さかな ___ にくなどを かいました。",
+      "answers": [
+        "や"
+      ],
+      "hint": "La lista ya termina con など.",
+      "explanation": "さかなや にくなど presenta pescado, carne y otros ejemplos."
+    },
+    {
+      "id": "must-study",
+      "lesson": 12,
+      "of": "@kf:cf.p140.grammar.obligation-conditional.r1",
+      "prompt": "Un alumno dice べんきょうしなければ いけません. ¿Qué expresa?",
+      "correct": "Tiene que estudiar",
+      "distractors": [
+        "Está prohibido estudiar",
+        "No hace falta estudiar"
+      ],
+      "hint": "なければいけません expresa obligación.",
+      "explanation": "La oración expresa la necesidad de estudiar."
+    },
+    {
+      "id": "must-write",
+      "lesson": 12,
+      "of": "@kf:cf.p140.grammar.obligation-conditional.p1",
+      "prompt": "Escribe solo la forma de obligación cortés de かきます usando なければいけません.",
+      "answers": [
+        "かかなければいけません"
+      ],
+      "hint": "Negativo corto de かく: かかない.",
+      "explanation": "Cambia ない por なければ y añade いけません."
+    }
+  ]
+}

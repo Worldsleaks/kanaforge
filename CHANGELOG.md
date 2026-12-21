@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.0 — Contextual practice variants
+
+24 original kana-stage grammar variants (12 recognition, 12 production), one pair per lesson grouping. Each immutable variant refers to a specific active source exercise, inherits that source's lesson, concept, stage and skill, and has its own prompt, answer key and history ID. Variants are explicitly authored; no generated learner responses, fuzzy grading or additional mastery anchors. The compiler rejects unknown, retired or recursively linked sources, wrong lessons, duplicate prompts and script-stage leaks. `content.variants({lesson,stage,concept})` retrieves variant metadata; `content.variantOf(id)` retrieves the immutable source linkage. Use the existing exercise catalogue to retrieve and grade the variant.
+
+Recent unresolved errors or assisted answers now prioritize fresh explicitly linked variants within the existing per-concept and session new-item caps; recovered errors do not activate that priority. No grade, mastery or scheduler changes. New versioned exam bank `cf-170` extends `cf-160` by 24 items; all previous banks and exercise specifications remain pinned. Active totals: 2,543 expanded / 2,173 beginner, including 1,739 / 1,385 factory exercises. No native review or claim of official JLPT coverage.
+
 ## 0.16.0 — Curated answers and local feedback
 
 Six append-only editorial revisions: two production prompts accepting explicit valid alternatives (`すこし / ちょっと` and polite な-adjective negatives), two clarified Spanish cues, and two contextual kanji explanations with alternate readings. Existing targets and all eight prior exam banks are still replayable; new exams select `cf-160`, which excludes the six superseded IDs. Active exercise counts and mastery anchors are unchanged.

@@ -204,7 +204,7 @@ test('personalized practice prioritizes actual errors, fresh related variants, c
 test('versioned exam bank and branch reconciliation: confirmed prefix, incompatible suffix, recovery',()=>{
  const v1={...k.exam.create([],{seed:123,lesson:12,length:20}),version:1};delete v1.bank;
  const v2=k.exam.create([],{seed:123,lesson:12,length:20});
- assert.equal(v2.bank,'cf-160');assert.deepEqual(k.exam.replay(v1),k.exam.replay({...v2,bank:'g1-060'}));
+ assert.equal(v2.bank,'cf-170');assert.deepEqual(k.exam.replay(v1),k.exam.replay({...v2,bank:'g1-060'}));
  const branch=(outcome,n)=>{let a=[],p='';for(let i=0;i<n;i++){let q=k.exam.replay(v1,a).next; a.push({id:q.id,outcome,step:i,path:p,key:outcome+i});p+=outcome==='correct'?'c':'i';}return a};
  const win=branch('correct',3),lose=branch('incorrect',10);
  let r=k.exam.reconcile(v1,[...win,...lose]);assert.equal(r.state.completed,3);assert.equal(r.path,'ccc');assert.equal(r.discarded,10);
@@ -281,7 +281,7 @@ test('Content Factory rejects duplicates, ambiguous bare readings, unsafe stage 
 
 test('historical exam banks remain byte-for-byte unchanged across releases',()=>{
  const hash=a=>require('node:crypto').createHash('sha256').update(JSON.stringify(a)).digest('hex');
- const expected={'g1-060':'8822b3e300146522b4af80290f13443b325e57066f1cce6589ae9aa807df8064','g1-070':'ebb7e0f89bf71aab81c42f92e5ce71c60e8a50b5f92a5414e166bbb7af73768a','cf-090':'44a540a0bda398237b78fecd228046b46b49f36a1bbfbb541c2147351fed2afa','cf-100':'689cc62fb15e7f8335c53f58485990015ff201981b65ed9125de5a12d589284e','cf-110':'7714dbe36a2664609cd2c2e34f8aad07b3d39180a0a59f71044158f1153f19f9','cf-130':'ab3b3772cb06a9523b01e462b9ffd9023e08888f37ba60b9f1a7a2b88ff16d2d','cf-131':'554cfc44e0b12232484d93ac2e7a32eb527048dc3be2f8fb84a4ffdedb77cbd6','cf-140':'41de186c57a8261ba0013bb368afca079be9bb524a44d99c999207b2ebc2134d','cf-160':'57437fd51dbc1c0b3583f671a01c0b1be4ddd5bdccce44d2cf4b6b70a6e3ae7e'};
+ const expected={'g1-060':'8822b3e300146522b4af80290f13443b325e57066f1cce6589ae9aa807df8064','g1-070':'ebb7e0f89bf71aab81c42f92e5ce71c60e8a50b5f92a5414e166bbb7af73768a','cf-090':'44a540a0bda398237b78fecd228046b46b49f36a1bbfbb541c2147351fed2afa','cf-100':'689cc62fb15e7f8335c53f58485990015ff201981b65ed9125de5a12d589284e','cf-110':'7714dbe36a2664609cd2c2e34f8aad07b3d39180a0a59f71044158f1153f19f9','cf-130':'ab3b3772cb06a9523b01e462b9ffd9023e08888f37ba60b9f1a7a2b88ff16d2d','cf-131':'554cfc44e0b12232484d93ac2e7a32eb527048dc3be2f8fb84a4ffdedb77cbd6','cf-140':'41de186c57a8261ba0013bb368afca079be9bb524a44d99c999207b2ebc2134d','cf-160':'57437fd51dbc1c0b3583f671a01c0b1be4ddd5bdccce44d2cf4b6b70a6e3ae7e','cf-170':'d17993855cb9e04fa991b4bb540b301a374918b1fcc04ca8ac2c7b204a20af7f'};
  for(const [bank,digest] of Object.entries(expected))assert.equal(hash(k.exam.catalogue({stage:'expanded',bank})),digest,bank);
 });
 
@@ -319,12 +319,12 @@ test('kanji in context: 114 unique characters, separate example words, expanded 
  const c=k.content,kanji=c.kanji({stage:'expanded'});assert.equal(kanji.length,114);assert.equal(new Set(kanji.map(k=>k.glyph)).size,114);assert.equal(c.kanji().length,0);
  for(const row of kanji){const [a,b]=row.examples,targets=c.catalogue({stage:'expanded',concept:row.id}).filter(e=>e.id.startsWith('@kf:cf.p130.'));assert.ok(a.written.includes(row.glyph)&&b.written.includes(row.glyph));assert.notEqual(a.written,b.written);assert.equal(targets.length,2);assert.ok(targets.every(e=>e.stage==='expanded'&&k.exam.item(e.id)));assert.equal(k.exercises.grade(targets[1],b.reading).correct,true);assert.equal(k.exercises.grade(targets[1],b.written).correct,false);}
  assert.equal(k.exam.catalogue({stage:'expanded',bank:'cf-130'}).length,2291);assert.equal(k.exam.catalogue({stage:'beginner',bank:'cf-130'}).length,k.exam.catalogue({stage:'beginner',bank:'cf-110'}).length);
- assert.equal(c.activeCatalogue({stage:'expanded'}).length,1715);assert.equal(c.activeCatalogue().length,1361);assert.equal(c.catalogue({stage:'expanded'}).length,1725);
+ assert.equal(c.activeCatalogue({stage:'expanded'}).length,1739);assert.equal(c.activeCatalogue().length,1385);assert.equal(c.catalogue({stage:'expanded'}).length,1749);
 });
 
 test('editorial revisions preserve all historical IDs and rule them out of new practice',()=>{
  const c=k.content,active=c.activeCatalogue({stage:'expanded'}),archived=c.revisions(),bank=k.exam.catalogue({stage:'expanded'});
- assert.equal(archived.length,10);assert.equal(bank.length,2411);
+ assert.equal(archived.length,10);assert.equal(bank.length,2435);
  const legacy=[...k.exercises.starter('expanded'),...k.curriculum.catalogue({stage:'expanded'}),...k.advanced.catalogue({stage:'expanded'}).filter(e=>!e.id.startsWith('@kf:cf.'))];
  const legacyPrompts=new Set(legacy.map(e=>e.prompt));assert.ok(active.every(e=>!legacyPrompts.has(e.prompt)));
  const script=/[\p{Script=Han}\p{Script=Katakana}ー]/u;
@@ -400,7 +400,7 @@ test('study-only release preserves every published exercise and curriculum byte-
   beginner:['b34cf757785466e1e770d809e1db7d6663c2a0f64fa7c35351274be9862b076e','01065d1cd713554af160e8e27100c3c4c4b4bffb45a8a8f4d18d11213d948960'],
   expanded:['3ce370462318ff3319e7507efb316f4859d296584a43a7d14957d2e8cb0cc8bc','2e5212f8dec3fb1bb6f679d9306aef73da60e27c25d335c117d9d3024f3f574d']
  };
- for(const stage of Object.keys(expected)){assert.equal(hash(k.content.catalogue({stage}).filter(e=>!e.id.startsWith('@kf:cf.p160.'))),expected[stage][0]);assert.equal(hash(k.advanced.catalogue({stage}).filter(e=>!e.id.startsWith('@kf:cf.p160.'))),expected[stage][1]);assert.equal(hash(k.curriculum.catalogue({stage})),'337a575558b03d4109618bfc20e6d9be3c93e80adb3896189b876158feab0525');}
+ for(const stage of Object.keys(expected)){assert.equal(hash(k.content.catalogue({stage}).filter(e=>!/^@kf:cf\.p(?:160|170)\./.test(e.id))),expected[stage][0]);assert.equal(hash(k.advanced.catalogue({stage}).filter(e=>!/^@kf:cf\.p(?:160|170)\./.test(e.id))),expected[stage][1]);assert.equal(hash(k.curriculum.catalogue({stage})),'337a575558b03d4109618bfc20e6d9be3c93e80adb3896189b876158feab0525');}
 });
 
 test('editorial stage guard includes secondary learner-facing fields and keeps retired targets replayable',()=>{
@@ -433,5 +433,42 @@ test('curated alternative answers and local explanatory feedback preserve the gr
  const privateResponse='unrecognized-personal-text';assert.ok(!JSON.stringify(f(q,privateResponse)).includes(privateResponse));
  const historic=k.exam.catalogue({stage:'expanded',bank:'cf-140'}),current=k.exam.catalogue({stage:'expanded',bank:'cf-160'}),revisions=k.content.revisions().slice(-6);
  assert.equal(historic.length,current.length);for(const r of revisions){assert.ok(historic.some(e=>e.id===r.from));assert.ok(!current.some(e=>e.id===r.from));assert.ok(current.some(e=>e.id===r.to));}
- assert.equal(k.content.activeCatalogue({stage:'expanded'}).length,1715);
+ assert.equal(k.content.activeCatalogue({stage:'expanded'}).filter(e=>!e.id.startsWith('@kf:cf.p170.')).length,1715);
+});
+
+test('original contextual variants cover each lesson without replacing sources or changing historic grading',()=>{
+ const c=k.content,variants=c.variants(),historical=(stage)=>c.catalogue({stage}).filter(e=>!e.id.startsWith('@kf:cf.p170.'));
+ assert.equal(variants.length,24);assert.equal(c.variants({stage:'expanded'}).length,24);assert.equal(new Set(variants.map(v=>v.id)).size,24);
+ const hash=a=>require('crypto').createHash('sha256').update(JSON.stringify(a)).digest('hex');
+ assert.equal(hash(historical('beginner')),'05fae8237799990ebc37919bbd105a097c85735c0f23b930364da6e81e65d343');
+ assert.equal(hash(historical('expanded')),'9b324701146d3ab3985a13e592539186aa493aeb6a8837e767f27e4722bfa179');
+ const prev=k.exam.catalogue({stage:'expanded',bank:'cf-160'}),next=k.exam.catalogue({stage:'expanded',bank:'cf-170'}),ids=new Set(prev.map(e=>e.id));
+ assert.deepEqual(next.slice(0,prev.length),prev);assert.equal(next.length,prev.length+24);
+ for(let lesson=1;lesson<=12;lesson++)assert.deepEqual(c.variants({lesson}).map(v=>v.skill).sort(),['production','recognition']);
+ for(const v of variants){
+  const source=k.exam.item(v.of),e=k.exam.item(v.id);
+  assert.ok(Object.isFrozen(v));assert.equal(c.variantOf(v.id),v);assert.equal(c.variantOf(v.of),null);
+  assert.ok(ids.has(v.of));assert.ok(!c.isRetired(v.of));assert.equal(c.origin(v.id),c.origin(v.of));
+  assert.equal(e.concept,source.concept);assert.equal(e.format,source.format);assert.equal(e.skill,source.skill);assert.equal(e.lesson,source.lesson);assert.equal(e.stage,source.stage);assert.notEqual(e.prompt,source.prompt);
+  assert.equal(k.exercises.grade(e,e.answers[0]).correct,true);assert.ok(e.answers.every(a=>k.exercises.grade(e,a).correct));assert.equal(k.exercises.grade(e,'∅').correct,false);
+  if(e.options)for(const o of e.options.filter(o=>!e.answers.includes(o.id)))assert.equal(k.exercises.grade(e,o.id).correct,false);
+ }
+ const v=variants.find(v=>v.id.endsWith('quantity-tea')),t=1000,history=[{kind:'answer',id:'source',x:v.of,time:t,ok:false,rate:'again'}];
+ const plan=k.personalized.plan(history,{now:t,lesson:4,limit:30,newLimit:10});assert.ok(plan.some(p=>p.id===v.id&&p.reason==='variant'));assert.ok(!k.memory.profile(history,{now:t}).items.some(e=>e.id===v.id));
+ assert.ok(k.memory.plan(history,{now:t,lesson:4,minutes:5}).items.some(p=>p.id===v.id&&p.reason==='variant'));
+ const recovered=[...history,{kind:'answer',id:'recovered',x:v.of,time:t+1,ok:true,rate:'good'}];assert.ok(!k.personalized.plan(recovered,{now:t+1,lesson:4,limit:30,newLimit:10}).some(p=>p.id===v.id&&p.reason==='variant'));
+ const exercise=k.exam.item(v.id);assert.equal(k.exercises.grade(exercise,'ちょっと').correct,true);assert.equal(k.exercises.grade(exercise,'ちょと').correct,false);
+ assert.equal(k.curriculum.diagnose(history,{now:t}).ready,0);
+});
+
+test('context variant compiler rejects invalid source, lesson, chain, script, duplicate prompt and answer schema',()=>{
+ const packs=()=>require('node:fs').readdirSync(require('node:path').join(__dirname,'content/packs')).filter(f=>f.endsWith('.json')).sort().map(f=>structuredClone(require('./content/packs/'+f)));
+ for(const edit of [
+  p=>p.variants[0].of='@kf:unknown',p=>p.variants[0].lesson=2,
+  p=>p.variants[0].of='@kf:cf.p100.word.suit.meaning',
+  p=>p.variants[1].of='@kf:cf.p170.variant.age-profile',
+  p=>p.variants[0].hint='漢字',p=>p.variants[0].prompt=p.variants[1].prompt,
+  p=>p.variants[0].answers=['ろくさい'],p=>p.variants[1].answers=['wrong'],
+  p=>p.variants[1].answers=['いっさい','いっさい'],p=>p.variants[0].unexpected=true,
+ ]){const all=packs();edit(all.at(-1));assert.throws(()=>k.content.compile(all),/Content Factory/);}
 });
