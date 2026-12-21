@@ -2,6 +2,15 @@
 
 A small, dependency-free Japanese kana learning engine for Node.js and classic browser scripts. Built for educational apps, local-first study and reproducible practice sessions.
 
+## Release 0.6.0 — adaptive N5 diagnostic practice
+
+- 276 additional exercises: 192 conjugations (24 explicitly classified verbs × 8 forms), 24 listening comprehension questions over 12 fictional Hikari passages, 24 original reading questions, 24 vocabulary questions and 12 optional kanji readings. Total: 428 hiragana-stage / 444 expanded items including existing 168; existing IDs and scheduling preserved.
+- `conjugation.verbs()`, `forms()`, `conjugate(verbId, formId)`, `catalogue({form,lesson})`: godan, ichidan, する/くる and the いく/ある exceptions. No class guessing.
+- `listening.catalogue({lesson})`: a prompt, explicit choices and an `audioText` key. The host supplies audio; no external publisher media or audio synthesis is bundled in KanaForge. Hikari uses its existing locally cached synthetic Japanese clips.
+- `exam.create(history,{stage,lesson,length,seed,now})`, `exam.replay(config,attempts)`: 15/20/30 requested questions, bounded by the scoped bank; fixed coverage quotas over eligible domains and adaptive difficulty per domain. The initial skill estimate and seed are frozen. Step outcomes are `correct`, `incorrect` or `skipped`; replay rejects unexpected IDs. Difficulty is a heuristic (conjugation class, lesson progression and production demand), not calibrated item-response theory. The results are raw diagnostic scores, never an official JLPT pass prediction. The keys are client-side, not a secure proctored test.
+- `personalized.plan(history,{reviews,stage,lesson,now,limit,newLimit,signals})`: recent errors/assistance, related unused variants, due/new items, optional host-supplied concept/form crosswalk signals. Signals are used only to prioritize practice and cannot count toward mastery, scores or memory events.
+- Original exercises and existing Hikari fictional learning recordings only. References: [official JLPT N5 item purposes](https://jlpt.jp/e/guideline/pdf/n5_e_revised.pdf), [official GENKI resources](https://genki3.japantimes.co.jp/es/student/). Independent companion, not an official exam or reproduction; teacher review remains advisable.
+
 ## Release 0.5.0 — curriculum and mastery
 
 Adds 144 original Spanish-language Genki I companion exercises across 12 lessons and 36 grammar concepts. All new prompts use hiragana; the earlier 24 starter exercises remain unchanged, giving 164 beginner/168 expanded exercises in total. Each concept has two recognition and two constrained production tasks. This is independent practice, not a textbook reproduction or certification.
