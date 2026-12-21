@@ -1,6 +1,12 @@
 # KanaForge · かな
 
 
+## 0.19.0 — Delayed context transfer evidence
+
+`transfer.profile(history, {stage, lesson, now})` provides opt-in, read-only observations for the 24 authored context pairs. It distinguishes independent clean practice, assisted/incorrect answers, unconfirmed legacy ratings, first recorded delayed variant success, and currently confirmed delayed success. A candidate is offered only after a clean source attempt, at least 24 hours since the most recent recorded pair exposure and no recorded variant exposure. Exam answers and explicit skips interrupt the interval without earning practice evidence. Recognition and production are reported separately.
+
+No new exercises, grades, mastery anchors, scheduler changes, or exam banks. Existing `cf-180` remains unchanged. This descriptive evidence is not a psychometrically validated mastery measure or JLPT prediction. See [transfer evidence](docs/TRANSFER-EVIDENCE.md).
+
 ## 0.18.0 — Reproducible editorial audit and cue precision
 
 Three append-only cue revisions clarify frequency, an explicit closed noun list and the neutral subject marker in a body description. No active-count or mastery-anchor change; `cf-180` replaces only those three IDs in new exams, with all earlier banks and scoring contracts retained. Kana contrast diagnostics now resolve Unicode-equivalent glyphs, deduplicate repeated event IDs, ignore negative/future timestamps and recognize explicit assistance on glyph observations without rewriting the ledger.

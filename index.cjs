@@ -1,7 +1,7 @@
-/* KanaForge 0.18.0 — dependency-free kana catalogue, checking and practice planning. */
+/* KanaForge 0.19.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.18.0';
+  const version = '0.19.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -1154,7 +1154,60 @@ const KanaForge = (() => {
     return {minutes,estimatedMinutes,items:planned,profile};
   }
   const memory=Object.freeze({profile:memoryProfile,plan:memoryPlan});
+  // Transfer evidence uses explicit linked contexts, never inferred similarity.
+  // A 24 h interval is a pragmatic indicator, not proof of unseen content or JLPT readiness.
+  function transferProfile(history,{stage='beginner',lesson=12,now=Date.now()}={}){
+    if(!Array.isArray(history)||!['beginner','expanded'].includes(stage)||!cfLesson(lesson)||!Number.isFinite(now)||now<0)throw new TypeError('Invalid transfer scope or history');
+    const pairs=content.variants({stage}).filter(v=>v.lesson<=lesson&&!content.isRetired(v.id));
+    const known=new Map(pairs.flatMap(v=>[[v.id,v.skill],[v.of,v.skill]]));
+    const seen=new Set(),byKey=new Map();
+    const observations=history.map((e,i)=>({e,i})).filter(({e})=>e&&['answer','exposure'].includes(e.kind)&&identifier(e.id)&&known.has(e.x)&&Number.isFinite(e.time)&&e.time>=0&&e.time<=now&&
+      (e.kind==='exposure'||typeof e.ok==='boolean'&&(e.method===undefined||e.method==='kf-'+known.get(e.x)))).sort((a,b)=>a.e.time-b.e.time||a.i-b.i);
+    for(const {e,i} of observations){
+      if(seen.has(e.id))continue;seen.add(e.id);
+      // Exam answers and explicit exposures interrupt the interval, but cannot create practice evidence.
+      const outcome=e.kind==='exposure'||e.exam===true?'exposure':!e.ok?'incorrect':e.rate==='hard'||e.assisted===true?'assisted':
+        ['good','easy'].includes(e.rate)||e.rate===undefined&&e.assisted===false?'clean':'unconfirmed';
+      if(!byKey.has(e.x))byKey.set(e.x,[]);byKey.get(e.x).push({time:e.time,order:i,key:e.x,outcome});
+    }
+    const rows=pairs.map(v=>{
+      const sequence=[...(byKey.get(v.of)||[]),...(byKey.get(v.id)||[])].sort((a,b)=>a.time-b.time||a.order-b.order);
+      let source=null,variant=null,lastExposure=null,variantExposed=false,firstDelayedAt=null,lastDelayedAt=null,lastDelayedSeq=-1,lastDisruption=-1,sourceAttempts=0,variantAttempts=0;
+      for(const [seq,e] of sequence.entries()){
+        const isVariant=e.key===v.id,practice=e.outcome!=='exposure';
+        if(practice){
+          if(isVariant){
+            // Source must already have an independent clean observation. Any logged
+            // answer or explicit exposure to either target interrupts the delay.
+            if(e.outcome==='clean'&&source?.outcome==='clean'&&lastExposure!==null&&e.time-lastExposure>=DAY_MS){
+              if(!variantExposed)firstDelayedAt=e.time;
+              lastDelayedAt=e.time;lastDelayedSeq=seq;
+            }
+            variant={outcome:e.outcome,time:e.time};variantAttempts++;
+          }else{source={outcome:e.outcome,time:e.time};sourceAttempts++;}
+          if(e.outcome!=='clean')lastDisruption=seq;
+        }
+        if(isVariant)variantExposed=true;
+        lastExposure=e.time;
+      }
+      const bothClean=source?.outcome==='clean'&&variant?.outcome==='clean';
+      const weak=[source,variant].some(e=>e&&['incorrect','assisted'].includes(e.outcome));
+      const unconfirmed=[source,variant].some(e=>e?.outcome==='unconfirmed');
+      const delayedCurrent=bothClean&&lastDelayedSeq>lastDisruption&&lastDelayedAt!==null;
+      const sourceRetired=content.isRetired(v.of);
+      const readyForFirst=!sourceRetired&&source?.outcome==='clean'&&!variantExposed&&lastExposure!==null&&now-lastExposure>=DAY_MS;
+      const state=weak?'reinforce':unconfirmed?'unconfirmed':bothClean?'both-clean':source?'source-only':variant?'variant-only':'unseen';
+      return {id:v.id,sourceId:v.of,concept:v.concept,lesson:v.lesson,skill:v.skill,state,source,variant,sourceAttempts,variantAttempts,
+        variantExposed,sourceRetired,firstDelayedAt,lastDelayedAt,delayedCurrent,readyForFirst,lastExposure};
+    });
+    const summarize=rows=>({available:rows.length,observed:rows.filter(r=>r.source||r.variant).length,bothClean:rows.filter(r=>r.state==='both-clean').length,
+      reinforce:rows.filter(r=>r.state==='reinforce').length,unconfirmed:rows.filter(r=>r.state==='unconfirmed').length,
+      firstDelayed:rows.filter(r=>r.firstDelayedAt!==null).length,delayedCurrent:rows.filter(r=>r.delayedCurrent).length,readyForFirst:rows.filter(r=>r.readyForFirst).length});
+    const candidates=rows.filter(r=>r.readyForFirst).sort((a,b)=>a.lastExposure-b.lastExposure||a.lesson-b.lesson||a.id.localeCompare(b.id)).map(r=>({id:r.id,sourceId:r.sourceId,lesson:r.lesson,skill:r.skill}));
+    return {stage,lesson,now,minDelayHours:24,totals:summarize(rows),skills:Object.fromEntries(['recognition','production'].map(skill=>[skill,summarize(rows.filter(r=>r.skill===skill))])),rows,candidates};
+  }
+  const transfer=Object.freeze({profile:transferProfile});
 
-  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content});
+  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;
