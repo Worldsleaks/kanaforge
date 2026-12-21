@@ -2,6 +2,22 @@
 
 A small, dependency-free Japanese kana learning engine for Node.js and classic browser scripts. Built for educational apps, local-first study and reproducible practice sessions.
 
+## Release 0.4.0
+
+`learning.review(previous, observation)` schedules a review and preserves the Hikari v2/v3 scheduling policy; `learning.scheduleCompatible` is the backwards-compatibility entry point. `learning.replay(specs, history, {now})` replays deduplicated ordered answer observations. `learning.summarize` separates production and recognition, and reports unassisted recall observations at ≥24 h, ≥7 d, ≥30 d with denominators (null when no evidence). Intervals refer to time since the preceding attempt on that item, not an experiment or JLPT score. `learning.plan` prioritizes due and weak items, then introduces a bounded number of new ones, and excludes ordinary early reviews unless explicitly requested. All computation is local and pure, with no learner storage or network.
+
+## Release 0.3.0
+
+`exercises.define(spec)` validates an immutable host-neutral exercise; `exercises.grade(spec, response, {assisted})` scores explicit alternatives, choice IDs or token permutations and returns feedback plus recognition/production skill. The host supplies audio for dictation. `exercises.starter(stage)` returns 24 original Spanish questions across nine exercise types (20 beginner, 4 expanded). `exercises.kana(glyph, {direction})` creates a stable exercise from a kana. When writing from ambiguous rōmaji, all matching spellings are accepted. It is not a general semantic translation or speech evaluator.
+
+## Release 0.2.0
+
+`phonetics.analyze(text, {particleIndices})` splits common modern kana into moras and reports orthographic rōmaji, explicit particle readings, candidate long-vowel sequences and unsupported glyphs. `phonetics.extendedCatalogue()` lists 30 common loanword kana entries separately from the original 208. This is a conservative writing aid: it is not IPA, accent, speech scoring, a dictionary for kanji or a guarantee of vowel pronunciation.
+
+```sh
+node cli.cjs analyze がっこう
+```
+
 ## Release 0.1.0
 
 - 208 modern kana entries: 104 hiragana + 104 katakana (46 basic, 33 yōon combinations, 25 voiced and semi-voiced entries per script).

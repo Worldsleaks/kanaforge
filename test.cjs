@@ -28,3 +28,59 @@ test('classic browser script works without Node, network or storage',()=>{
  assert.equal(vm.runInContext("KanaForge.checkAnswer('ぬ','nu')",ctx),true);
  assert.equal(vm.runInContext('KanaForge.catalogue("both").length',ctx),208);
 });
+
+
+test('phonetics segments yoon, nasal, sokuon, long mark and extended kana without changing legacy catalogue',()=>{
+ const p=k.phonetics;
+ for(const [text,n,r] of [['きょう',2,'kyou'],['がっこう',4,'gakkou'],['コンピューター',6,'konpyuutaa'],['マッチ',3,'matchi'],['ファイル',3,'fairu'],['しんよう',4,"shin'you"],['ｺｰﾋｰ',4,'koohii'],['か\u3099',1,'ga'],['きゃ',1,'kya']]){
+  const a=p.analyze(text);assert.equal(a.complete,true,text);assert.equal(a.moraCount,n,text);assert.equal(a.romanized,r,text);
+ }
+ assert.equal(p.analyze('わたしは',{particleIndices:[3]}).romanized,'watashiwa');assert.equal(p.analyze('は').romanized,'ha');
+ assert.equal(p.analyze('おばあさん').tokens[2].longVowelCandidate,true);
+ assert.equal(p.analyze('猫').moraCount,null);assert.equal(p.analyze('っあ').complete,false);assert.equal(p.analyze('ー').complete,false);
+ assert.equal(p.analyze('あ',{particleIndices:[0]}).complete,false);assert.equal(p.analyze('にゃ',{particleIndices:[9]}).complete,false);
+ assert.equal(k.catalogue('both').length,208);assert.ok(p.extendedCatalogue().some(x=>x.glyph==='ティ'));
+});
+
+
+test('original exercise corpus: stable unique IDs, all modes and stage separation',()=>{
+ const rows=k.exercises.starter('expanded');assert.equal(rows.length,24);assert.equal(new Set(rows.map(e=>e.id)).size,rows.length);
+ assert.equal(k.exercises.starter('beginner').length,20);assert.equal(new Set(rows.map(e=>e.type)).size,9);
+ for(const row of rows){const a=k.exercises.grade(row,row.answers[0]);assert.equal(a.correct,true,row.id);assert.equal(a.unassisted,true);assert.equal(k.exercises.grade(row,row.answers[0],{assisted:true}).rate,'hard');}
+ assert.throws(()=>k.exercises.starter('invalid'));
+});
+test('grading is explicit, Unicode aware and rejects malformed/incorrect answers',()=>{
+ const rows=k.exercises.starter('expanded'),by=id=>rows.find(e=>e.id==='@kf:'+id);
+ assert.equal(k.exercises.grade(by('mora.02'),'４').correct,true);assert.equal(k.exercises.grade(by('mora.02'),'4.0').correct,false);
+ assert.equal(k.exercises.grade(by('translation.02'),' MI RELOJ. ').correct,true);assert.equal(k.exercises.grade(by('translation.01'),'がくせいです。').correct,true);
+ assert.equal(k.exercises.grade(by('particle.01'),'の').correct,false);assert.equal(k.exercises.grade(by('order.01'),['t1','t4','t5','t3','t0','t2']).correct,true);
+ assert.equal(k.exercises.grade(by('order.01'),['t1','t4','t5','t3','t0','t0']).correct,false);
+ assert.equal(k.exercises.grade(by('dictation.02'),'がこう').correct,false);assert.equal(k.exercises.grade(by('dictation.02'),'がっこう').correct,true);
+ assert.throws(()=>k.exercises.define({...by('particle.01'),answers:['unknown']}));assert.throws(()=>k.exercises.define({...by('dictation.01'),audioText:undefined}));
+ assert.equal(k.exercises.grade(k.exercises.kana('ぢ'),'DI').correct,true);assert.equal(k.exercises.grade(k.exercises.kana('じ'),'di').correct,false);
+ assert.equal(k.exercises.grade(k.exercises.kana('じ',{direction:'recall'}),'ぢ').correct,true);
+});
+
+
+test('compatible scheduler preserves waiting reviews, errors, assistance, growth and cap',()=>{
+ const L=k.learning,t=86400000;
+ const a=L.review(null,{correct:false,time:t});assert.equal(a.level,0);assert.equal(a.due,t+60000);
+ const early=L.review(a,{correct:true,time:t+100,method:'kf-recognition'});assert.equal(early.due,a.due);assert.equal(early.needsWork,true);
+ const b=L.review(a,{correct:true,time:a.due,method:'kf-recognition'});assert.equal(b.level,1);assert.equal(b.due,a.due+t);
+ const c=L.review(b,{correct:true,time:b.due,method:'kf-recognition'});assert.equal(c.level,2);assert.equal(c.span,2);
+ const d=L.review(c,{correct:true,assisted:true,time:c.due});assert.equal(d.needsWork,true);assert.equal(d.due,c.due+600000);
+ assert.equal(L.review({level:8,span:180,due:t,promoted:0},{correct:true,time:t,rate:'easy'}).span,180);
+ assert.throws(()=>L.review(null,{correct:true,time:NaN}));
+});
+test('learning diagnostics separate recognition, production and retention, replay idempotently',()=>{
+ const L=k.learning,s=k.exercises.starter().slice(0,6),day=86400000;
+ const event=(id,x,time,ok,rate='good')=>({kind:'answer',id,x,time,ok,rate});
+ const a=event('a',s[0].id,0,true),b=event('b',s[0].id,day,true),c=event('c',s[0].id,8*day,true,'hard'),d=event('d',s[0].id,40*day,true),e=event('e',s[4].id,0,false);
+ const history=[d,b,a,c,e,b,event('unknown','not-known',0,true),event('future',s[1].id,41*day,true)];
+ const stats=L.summarize(s,history,{now:40*day});assert.equal(stats.total.attempts,5);assert.equal(stats.total.distinct,2);assert.equal(stats.total.production.attempts,4);assert.equal(stats.total.recognition.attempts,1);assert.equal(stats.total.assisted,1);assert.equal(stats.total.wrong,1);
+ assert.deepEqual(stats.total.retention[24],{eligible:3,unassisted:2,accuracy:2/3});assert.deepEqual(stats.total.retention[168],{eligible:2,unassisted:1,accuracy:.5});assert.deepEqual(stats.total.retention[720],{eligible:1,unassisted:1,accuracy:1});
+ assert.equal(L.summarize(s,[],{now:0}).total.accuracy,null);
+ const replay=L.replay(s,history,{now:40*day});assert.equal(replay.get(s[0].id).attempts,4);assert.equal(replay.get(s[4].id).misses,1);
+ const plan=L.plan(s,{reviews:replay,history,now:40*day,limit:10,newLimit:2});assert.equal(plan[0].id,s[4].id);assert.equal(plan.filter(e=>e.reason==='new').length,2);assert.ok(!plan.some(e=>e.id===s[0].id));
+ assert.throws(()=>L.plan([s[0],s[0]]));assert.throws(()=>L.plan(s,{limit:0}));
+});
