@@ -1,0 +1,50 @@
+# KanaForge · かな
+
+A small, dependency-free Japanese kana learning engine for Node.js and classic browser scripts. Built for educational apps, local-first study and reproducible practice sessions.
+
+## Release 0.1.0
+
+- 208 modern kana entries: 104 hiragana + 104 katakana (46 basic, 33 yōon combinations, 25 voiced and semi-voiced entries per script).
+- Stable glyph keys, script/group metadata and common rōmaji alternatives.
+- Unicode normalization (including half-width katakana and decomposed dakuten).
+- Separate reading and dictation scoring. Dictation tolerates standard-Japanese homophones; reading maintains the distinction between ambiguous alternate spellings.
+- Deterministic, bounded practice planning using existing learner review metadata: overdue, reinforcement, new, then optional reviewed cards. At most five unfamiliar items by default.
+- No network, accounts, telemetry, database, dependencies or modification of caller-owned review data.
+
+The catalogue focuses on common modern kana, not every possible loanword combination, archaic sign, mora or pronunciation rule. It is not a JLPT proficiency certification and does not evaluate handwriting, pitch accent or speech.
+
+## Quick start
+
+```sh
+node --test test.cjs
+node cli.cjs list hiragana
+node cli.cjs check ぎょ gyo
+node cli.cjs check ぢ じ dictation
+node cli.cjs plan katakana 10
+```
+
+```js
+const kana = require('./index.cjs');
+const cards = kana.catalogue('hiragana');
+const correct = kana.checkAnswer('ぬ', 'nu');
+const questions = kana.plan({
+  now: 1000, limit: 10, newLimit: 5,
+  reviews: { 'ぬ': { level: 0, due: 500, needsWork: true } }
+});
+```
+
+`catalogue(script)` returns immutable entries; `cards(script)` returns `[glyph, reading]` pairs. `lookup(glyph)` returns an entry or `null`. Scripts are `hiragana`, `katakana`, or `both`. `checkAnswer` accepts `reading` (default) or `dictation`. The latter accepts rōmaji and either kana script, which expresses recognition of sounds rather than spelling accuracy. Use the reading mode for written kana identification. `plan` accepts an optional eligible-glyph iterable and either a map or plain object of review records (`level`, `due` in Unix milliseconds, `needsWork`). `now` should be passed explicitly for replayable results. The returned `reason` is `due`, `reinforce`, `new`, or `review`. Without existing reviews, only `newLimit` new entries are returned. This engine does not assign future due dates: the host remains responsible for scheduling and storing answers.
+
+## Browser integration
+
+Serve `index.cjs` as a JavaScript resource with a JS MIME type, or include it directly in an offline bundle. It exposes the `KanaForge` binding in a classic script. No external CDN is needed.
+
+## Hikari Academy integration
+
+KanaForge is designed as the shared kana layer for Hikari Academy. Hikari retains its existing learner records, answer event schema, spaced-repetition rules, audio, Genki-aligned course and Supabase/local sync. The app vendors a pinned copy of this engine to guarantee offline availability. No personal learner data is included in this repository.
+
+Run `node --test test.cjs` before vendoring a release. Check that glyph keys and order remain stable when updating Hikari.
+
+## License
+
+MIT. The kana inventory and readings are general language facts; code is provided as-is. See LICENSE.
