@@ -170,9 +170,9 @@ test('conjugation golden forms: 24 verbs, eight forms, explicit classes and exce
 });
 test('new bank: 276 unique original targets; stage protection and twelve audio prompts',()=>{
  const beginner=k.advanced.catalogue(),expanded=k.advanced.catalogue({stage:'expanded'}),all=k.exercises.starter('expanded').concat(k.curriculum.catalogue(),expanded);
- assert.equal(beginner.length,264);assert.equal(expanded.length,276);assert.equal(all.length,444);assert.equal(new Set(all.map(e=>e.id)).size,444);
+ assert.equal(beginner.length,624);assert.equal(expanded.length,636);assert.equal(all.length,804);assert.equal(new Set(all.map(e=>e.id)).size,804);
  assert.equal(k.listening.catalogue().length,24);assert.equal(new Set(k.listening.catalogue().map(e=>e.audioText)).size,12);
- assert.equal(k.exam.catalogue({stage:'expanded'}).length,420);assert.equal(k.exam.catalogue().length,408);
+ assert.equal(k.exam.catalogue({stage:'expanded',bank:'g1-060'}).length,420);assert.equal(k.exam.catalogue({bank:'g1-060'}).length,408);assert.equal(k.exam.catalogue().length,768);
  for(const e of expanded){assert.equal(k.exercises.grade(e,e.answers[0]).correct,true,e.id);assert.equal(k.exercises.grade(e,'∅').correct,false,e.id);assert.equal(k.exercises.grade(e,e.answers[0],{assisted:true}).unassisted,false);if(e.options)for(const o of e.options.filter(o=>!e.answers.includes(o.id)))assert.equal(k.exercises.grade(e,o.id).correct,false);}
  assert.throws(()=>k.exercises.define({...k.listening.catalogue()[0],audioText:undefined}));assert.throws(()=>k.advanced.catalogue({lesson:13}));
 });
@@ -186,7 +186,7 @@ test('adaptive replay, quotas, scope, skip, deterministic response-dependent dif
  assert.notDeepEqual(correct.a.map(a=>a.id),wrong.a.map(a=>a.id));assert.deepEqual(run(config,'correct'),correct);
  assert.equal(new Set(correct.a.map(a=>a.id)).size,20);assert.equal(new Set(correct.s.detail.filter(e=>e.domain==='listening').map(e=>k.exam.item(e.id).audioText)).size,4);
  assert.throws(()=>k.exam.replay(config,[{id:'bogus',outcome:'correct'}]));assert.throws(()=>k.exam.replay(config,[{id:correct.a[0].id,outcome:'unknown'}]));
- const short=run(k.exam.create([],{lesson:1,length:30,seed:1,now:1000}),'correct');
+ const short=run({...k.exam.create([],{lesson:1,length:30,seed:1,now:1000}),bank:'g1-060'},'correct');
  assert.ok(short.s.total<30);assert.ok(short.a.every(a=>k.exam.item(a.id).lesson===1));assert.equal(short.s.domains.conjugation.answered,0);
  const history=correct.s.detail.filter(a=>a.domain==='grammar').map((a,i)=>({kind:'answer',id:'h'+i,x:a.id,ok:false,time:100}));
  assert.equal(k.exam.create(history,{now:200}).levels.grammar,1);
@@ -204,7 +204,7 @@ test('personalized practice prioritizes actual errors, fresh related variants, c
 test('versioned exam bank and branch reconciliation: confirmed prefix, incompatible suffix, recovery',()=>{
  const v1={...k.exam.create([],{seed:123,lesson:12,length:20}),version:1};delete v1.bank;
  const v2=k.exam.create([],{seed:123,lesson:12,length:20});
- assert.equal(v2.bank,'g1-060');assert.deepEqual(k.exam.replay(v1),k.exam.replay(v2));
+ assert.equal(v2.bank,'g1-070');assert.deepEqual(k.exam.replay(v1),k.exam.replay({...v2,bank:'g1-060'}));
  const branch=(outcome,n)=>{let a=[],p='';for(let i=0;i<n;i++){let q=k.exam.replay(v1,a).next; a.push({id:q.id,outcome,step:i,path:p,key:outcome+i});p+=outcome==='correct'?'c':'i';}return a};
  const win=branch('correct',3),lose=branch('incorrect',10);
  let r=k.exam.reconcile(v1,[...win,...lose]);assert.equal(r.state.completed,3);assert.equal(r.path,'ccc');assert.equal(r.discarded,10);
@@ -219,4 +219,15 @@ test('recovered year-old mistakes do not trigger fresh variants',()=>{
  const reviews=k.learning.replay(k.conjugation.catalogue(),h,{now});
  const plan=k.personalized.plan(h,{reviews,now});
  assert.ok(plan.every(x=>x.reason!=='variant'));assert.ok(plan.some(x=>x.id===q.id&&x.reason==='due'));
+});
+test('Genki companion extension: 360 unique, original targets, correct constrained alternatives and prerequisite outline',()=>{
+ const rows=k.coursePath.catalogue();
+ assert.equal(rows.length,360);
+ assert.equal(rows.filter(e=>e.domain==='vocabulary').length,240);
+ assert.equal(rows.filter(e=>e.domain==='reading').length,48);
+ assert.equal(rows.filter(e=>e.domain==='grammar').length,72);
+ for(const e of rows){assert.equal(k.exercises.grade(e,e.answers[0]).correct,true,e.id);assert.equal(k.exercises.grade(e,'∅').correct,false,e.id);assert.ok(!/[\p{Script=Han}\p{Script=Katakana}]/u.test(e.prompt),e.id);}
+ for(const l of k.coursePath.outline()){assert.equal(rows.filter(e=>e.lesson===l.lesson).length,30);assert.equal(l.prerequisite,l.lesson===1?null:l.lesson-1);assert.equal(l.concepts.length,3);assert.equal(l.unlocked,l.lesson===1);}
+ assert.equal(k.exam.catalogue({bank:'g1-060'}).length,408);
+ assert.equal(k.exam.catalogue({bank:'g1-070'}).length,768);
 });

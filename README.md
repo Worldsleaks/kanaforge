@@ -1,6 +1,11 @@
 # KanaForge · かな
 
 
+## 0.7.0 — Learning path extension
+
+360 independent new exercises: 240 vocabulary recognition/recall, 48 reading questions on 24 original short passages, 72 contextual grammar targets. 788 initial / 804 expanded including the starter items. The 0.6 bank remains immutable. Course outline maps the 36 existing concepts and prerequisite recommendations.
+
+
 ## 0.6.1 — Exam integrity
 
 Legacy exam bank pinned, new exam configurations declare bank; conflicting branch steps are reconciled by outcome prefix, old recovered errors no longer drive new variants.
