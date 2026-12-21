@@ -1,0 +1,13 @@
+#!/usr/bin/env node
+'use strict';
+const k = require('./index.cjs');
+const [command, ...args] = process.argv.slice(2);
+try {
+  if(command==='list') console.log(JSON.stringify(k.catalogue(args[0]||'hiragana'),null,2));
+  else if(command==='check') {
+    if(args.length<2)throw Error('check GLYPH ANSWER [reading|dictation]');
+    const correct=k.checkAnswer(args[0],args[1],args[2]||'reading');
+    console.log(JSON.stringify({correct})); process.exitCode=correct?0:1;
+  } else if(command==='plan')console.log(JSON.stringify(k.plan({script:args[0]||'hiragana',limit:args[1]===undefined?10:Number(args[1])}),null,2));
+  else {console.log('KanaForge '+k.version+'\nlist [hiragana|katakana|both]\ncheck GLYPH ANSWER [reading|dictation]\nplan [hiragana|katakana|both] [LIMIT]'); if(command&&command!=='--help')process.exitCode=2;}
+} catch(e){console.error(e.message);process.exitCode=2;}

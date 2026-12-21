@@ -1,0 +1,11 @@
+{
+  "name": "@worldsleaks/kanaforge",
+  "version": "0.1.0",
+  "description": "Dependency-free Japanese kana learning engine",
+  "main": "index.cjs",
+  "bin": {"kanaforge": "cli.cjs"},
+  "scripts": {"test": "node --test test.cjs"},
+  "engines": {"node": ">=18"},
+  "license": "MIT",
+  "files": ["index.cjs", "cli.cjs", "README.md", "LICENSE"]
+}
