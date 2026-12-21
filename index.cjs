@@ -1,7 +1,7 @@
-/* KanaForge 0.7.0 — dependency-free kana catalogue, checking and practice planning. */
+/* KanaForge 0.8.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.7.0';
+  const version = '0.8.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -847,6 +847,79 @@ const KanaForge = (() => {
     return selected;
   }
   const personalized=Object.freeze({plan:personalizedPlan});
-  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath});
+  // 0.8 — a transparent, local-only forgetting-risk model. This is a
+  // scheduling aid, not calibrated recall probability or a change to v3 due dates.
+  const dayMs=DAY_MS;
+  const halfLifeMin=0.25,halfLifeMax=180;
+  const clampStability=x=>Math.max(halfLifeMin,Math.min(halfLifeMax,x));
+  const memoryPool=(stage,lesson)=>[...starterExercises(stage),...examPool({stage,lesson,bank:currentBank})];
+  function memoryProfile(history,{stage='beginner',lesson=12,now=Date.now()}={}){
+    if(!['beginner','expanded'].includes(stage)||!Number.isInteger(lesson)||lesson<1||lesson>12||!Number.isFinite(now))throw new RangeError('Invalid memory profile bounds');
+    const pool=memoryPool(stage,lesson),obs=observed(pool,history,now),items=new Map(),concepts=new Map();
+    const bucket=()=>({attempts:0,unassisted:0,failed:0,assisted:0,accuracy:null});
+    const periods=Object.fromEntries([7,30,90].map(days=>[days,{...bucket(),previous:bucket()}]));
+    const add=(b,o)=>{b.attempts++;b.unassisted+=Number(o.correct&&!o.assisted);b.failed+=Number(!o.correct);b.assisted+=Number(o.assisted);b.accuracy=b.unassisted/b.attempts;};
+    for(const o of obs){
+      const old=items.get(o.key),good=o.correct&&!o.assisted,gap=old?Math.max(0,(o.time-old.last)/dayMs):0;
+      // Same-day repetitions do not expand estimated stability. Delayed recall
+      // raises it conservatively; errors reset it; assisted success is not recall.
+      let stability=old?.stability??halfLifeMin;
+      if(!good)stability=o.assisted?Math.min(stability,0.5):halfLifeMin;
+      else if(!old)stability=1;
+      else if(gap>=1)stability=clampStability(Math.max(stability,Math.min(gap*1.5,stability*2.5)));
+      const item={id:o.key,concept:o.spec.concept,skill:o.spec.skill,lesson:o.spec.lesson??0,last:o.time,stability,
+        attempts:(old?.attempts||0)+1,delayedSuccesses:(old?.delayedSuccesses||0)+Number(gap>=1&&good),
+        lastUnassisted:good,lastOutcome:good?'unassisted':o.assisted?'assisted':'incorrect'};
+      items.set(o.key,item);
+      for(const days of [7,30,90]){const age=(now-o.time)/dayMs;if(age<days)add(periods[days],o);else if(age<2*days)add(periods[days].previous,o);}
+    }
+    const observedItems=[...items.values()].map(item=>{
+      const age=Math.max(0,(now-item.last)/dayMs);
+      // The score is a relative review priority, never an externally validated probability.
+      const risk=item.lastUnassisted?1-Math.pow(2,-age/item.stability):1;
+      const c=concepts.get(item.concept)||{concept:item.concept,attempted:0,unresolved:0,delayed:0,riskSum:0,recognition:0,production:0};
+      c.attempted++;c[item.skill]++;c.unresolved+=Number(!item.lastUnassisted);c.delayed+=Number(item.delayedSuccesses>0);c.riskSum+=risk;concepts.set(item.concept,c);
+      return {...item,risk};
+    });
+    const conceptRows=[...concepts.values()].map(({riskSum,...c})=>({...c,risk:riskSum/c.attempted})).sort((a,b)=>b.unresolved-a.unresolved||b.risk-a.risk||a.concept.localeCompare(b.concept));
+    // Contrast groups are only weak-target clusters; without recording responses
+    // we cannot identify which wrong glyph the learner actually selected.
+    const groups=[['nu-me',['ぬ','め','ヌ','メ']],['ne-re-wa',['ね','れ','わ','ネ','レ','ワ']],['ru-ro',['る','ろ','ル','ロ']],['voiced',['ぎょ','じょ','ぎゅ','じゅ','ギョ','ジョ','ギュ','ジュ']],['shi-tsu',['シ','ツ']],['so-n',['ソ','ン']]];
+    const lastGlyph=new Map();
+    for(const e of history.filter(e=>e&&e.kind==='answer'&&lookup(e.x)&&typeof e.ok==='boolean'&&Number.isFinite(e.time)&&e.time<=now).sort((a,b)=>a.time-b.time)){
+      if(stage==='beginner'&&lookup(e.x).script==='katakana')continue;
+      lastGlyph.set(e.x,e);
+    }
+    const contrastGroups=groups.map(([id,glyphs])=>({id,glyphs:glyphs.filter(g=>lastGlyph.has(g)),weak:glyphs.filter(g=>lastGlyph.has(g)&&(!lastGlyph.get(g).ok||lastGlyph.get(g).rate==='hard')&&lastGlyph.get(g).time>=now-30*dayMs)})).filter(g=>g.weak.length);
+    return {stage,lesson,now,items:observedItems,concepts:conceptRows,periods,contrastGroups,available:pool.length,seen:items.size};
+  }
+  function memoryPlan(history,{reviews={},stage='beginner',lesson=12,now=Date.now(),minutes=10,signals=[]}={}){
+    if(![5,10,15,30].includes(minutes))throw new RangeError('Unsupported study duration');
+    const limit=minutes,newLimit=Math.min(5,Math.ceil(minutes/2)),profile=memoryProfile(history,{stage,lesson,now});
+    const base=personalizedPlan(history,{reviews,stage,lesson,now,limit:30,newLimit,signals});
+    const itemRisk=new Map(profile.items.map(x=>[x.id,x.risk])),pool=new Map(memoryPool(stage,lesson).map(e=>[e.id,e]));
+    // Maintain explicit priorities, then choose highest relative risk; reserve
+    // room for both skills when both are eligible without introducing extra new items.
+    const weight={error:0,variant:1,due:2,new:3};
+    const sorted=base.slice().sort((a,b)=>weight[a.reason]-weight[b.reason]||(itemRisk.get(b.id)||0)-(itemRisk.get(a.id)||0)||a.lesson-b.lesson||a.id.localeCompare(b.id));
+    const estimate=e=>e.type==='listening'?2:e.domain==='reading'?1.5:e.format==='text'?1:.5;
+    const planned=[];let estimatedMinutes=0,usedFresh=0;
+    for(const item of sorted){
+      const cost=estimate(pool.get(item.id)),fresh=['new','variant'].includes(item.reason);
+      if(estimatedMinutes+cost>minutes||planned.length>=limit||fresh&&usedFresh>=newLimit)continue;
+      if(fresh)usedFresh++;
+      planned.push({...item,risk:itemRisk.get(item.id)??null,estimatedMinutes:cost});estimatedMinutes+=cost;
+    }
+    // If both skills are eligible and a session had only one, replace the
+    // lowest-priority selected item if the alternate fits the same budget.
+    if(planned.length>=2&&new Set(planned.map(e=>e.skill)).size===1){
+      const last=planned.at(-1),other=sorted.find(e=>e.skill!==last.skill&&!planned.some(p=>p.id===e.id)&&weight[e.reason]<=weight[last.reason]+1&&estimatedMinutes-last.estimatedMinutes+estimate(pool.get(e.id))<=minutes&&(!['new','variant'].includes(e.reason)||usedFresh-Number(['new','variant'].includes(last.reason))<newLimit));
+      if(other){planned.pop();estimatedMinutes-=last.estimatedMinutes;const cost=estimate(pool.get(other.id));planned.push({...other,risk:itemRisk.get(other.id)??null,estimatedMinutes:cost});estimatedMinutes+=cost;}
+    }
+    return {minutes,estimatedMinutes,items:planned,profile};
+  }
+  const memory=Object.freeze({profile:memoryProfile,plan:memoryPlan});
+
+  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;

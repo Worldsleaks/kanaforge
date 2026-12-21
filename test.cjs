@@ -231,3 +231,26 @@ test('Genki companion extension: 360 unique, original targets, correct constrain
  assert.equal(k.exam.catalogue({bank:'g1-060'}).length,408);
  assert.equal(k.exam.catalogue({bank:'g1-070'}).length,768);
 });
+test('memory model: spaced success, same-day repeats, loss, stable legacy dates and period denominators',()=>{
+ const q=k.coursePath.catalogue().find(e=>e.skill==='production'),day=86400000,t=100*day;
+ const h=[{kind:'answer',id:'a',x:q.id,time:t-10*day,ok:true},{kind:'answer',id:'b',x:q.id,time:t-7*day,ok:true},{kind:'answer',id:'c',x:q.id,time:t-7*day+100,ok:true}];
+ const seen=k.memory.profile(h,{now:t}).items[0];assert.equal(seen.delayedSuccesses,1);assert.equal(seen.stability,2.5);assert.ok(seen.risk>0&&seen.risk<1);
+ assert.equal(k.memory.profile(h,{now:t}).periods[30].attempts,3);
+ assert.equal(k.memory.profile(h,{now:t}).periods[7].attempts,1);
+ const loss=k.memory.profile([...h,{kind:'answer',id:'loss',x:q.id,time:t,ok:false}],{now:t}).items[0];
+ assert.equal(loss.risk,1);assert.equal(loss.stability,.25);
+ assert.equal(k.memory.profile([],{now:t}).periods[90].accuracy,null);
+ const contrast=k.memory.profile([{kind:'answer',id:'nu',x:'ぬ',time:t,ok:false}],{now:t}).contrastGroups;
+ assert.deepEqual(contrast[0].weak,['ぬ']);assert.equal(contrast[0].id,'nu-me');
+});
+test('memory plans bounded by duration, scope, new cap and stable IDs; no response data',()=>{
+ const now=100000;
+ for(const minutes of [5,10,15,30]){
+  const p=k.memory.plan([],{now,lesson:2,minutes});
+  assert.ok(p.estimatedMinutes<=minutes);assert.ok(p.items.length<=minutes);
+  assert.ok(p.items.filter(x=>['new','variant'].includes(x.reason)).length<=5);
+  assert.ok(p.items.every(x=>x.lesson<=2));assert.equal(new Set(p.items.map(e=>e.id)).size,p.items.length);
+  assert.deepEqual(k.memory.plan([],{now,lesson:2,minutes}),p);
+ }
+ assert.throws(()=>k.memory.plan([],{minutes:8}));
+});
