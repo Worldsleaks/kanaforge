@@ -1,6 +1,14 @@
 # KanaForge · かな
 
 
+## 0.16.0 — Curated answers and local feedback
+
+Six append-only editorial revisions: two production prompts accepting explicit valid alternatives (`すこし / ちょっと` and polite な-adjective negatives), two clarified Spanish cues, and two contextual kanji explanations with alternate readings. Existing targets and all eight prior exam banks are still replayable; new exams select `cf-160`, which excludes the six superseded IDs. Active exercise counts and mastery anchors are unchanged.
+
+`exercises.feedback(spec, response, options)` is an opt-in wrapper over unchanged `exercises.grade`; it distinguishes canonical/alternate/normalized answers, incorrect or empty text and assisted success. It returns expected answer(s), established explanation and Spanish feedback without echoing incorrect typed text. It does not infer mistakes, use fuzzy matching or create evidence. Hosts should decide when to permit an answer submission and must not credit assisted answers as independent mastery.
+
+Editorial reference checks (not copied content): [Japan Foundation vocabulary and negative forms](https://marugoto.jpf.go.jp/assets/docs/download/elementary1_c/MarugotoElementary1CompetencesVocabularyIndex2_EN.pdf), [Marugoto grammar](https://www.marugoto.jpf.go.jp/assets/docs/about/preintermediate_sample.pdf), [Utsunomiya municipal language guidance](https://www.city.utsunomiya.lg.jp/_res/projects/default_project/_page_/001/007/505/202403-2.pdf), and [Portland State University teaching material](https://content.library.pdx.edu/files/PDXScholar/japanese-prof-2/files/assets/common/downloads/Microsoft%20Word%20-%20front-matter.docx.pdf). No independent native-speaker review.
+
 ## 0.15.1 — Editorial stage validation
 
 The content compiler rejects beginner-stage script leaks in learner-facing titles, hints, explanations, translations and evidence (including dialogue turns and sound contrasts). Active exercises are validated after append-only revisions, so retired targets and existing exam banks remain replayable without changing any published IDs, grading, or catalogue hashes. Vocabulary written forms remain explicit optional metadata; historical retired wording is not rewritten. Adds negative regression fixtures across record types. No new content or claims of native-speaker review.
