@@ -501,3 +501,38 @@ test('kana contrast diagnostics canonicalize glyphs, deduplicate sync events and
  assert.deepEqual(initial.find(g=>g.id==='nu-me').weak,['め']);assert.deepEqual(initial.find(g=>g.id==='voiced').weak,['ぎょ']);assert.ok(!initial.some(g=>g.id==='shi-tsu'||g.id==='ru-ro'||g.id==='ne-re-wa'));
  assert.deepEqual(expanded.find(g=>g.id==='shi-tsu').weak,['シ']);assert.equal(hist.length,8);
 });
+
+test('context transfer profile separates first recorded context, delayed recall, exam exposure and recovery',()=>{
+ const T=k.transfer,day=86400000,v=k.content.variants().find(v=>v.id.endsWith('quantity-tea'));
+ const e=(id,x,time,ok=true,extra={})=>({kind:'answer',id,x,time,ok,rate:ok?'good':'again',...extra});
+ const src=e('src',v.of,0),first=e('first',v.id,day),opts={lesson:4,now:day};
+ const row=(events,now=day)=>T.profile(events,{...opts,now}).rows.find(r=>r.id===v.id);
+ assert.equal(T.profile([],{lesson:4,now:0}).totals.available,8);
+ assert.equal(row([src],day-1).readyForFirst,false);assert.equal(row([src]).readyForFirst,true);
+ assert.equal(T.profile([src],opts).candidates.some(r=>r.id===v.id),true);
+ assert.equal(row([src,e('early',v.id,day-1)]).firstDelayedAt,null);
+ const a=row([first,src]);assert.equal(a.state,'both-clean');assert.equal(a.firstDelayedAt,day);assert.equal(a.delayedCurrent,true);assert.equal(a.variantAttempts,1);
+ assert.equal(row([src,first,first]).variantAttempts,1);
+ const exp={kind:'exposure',id:'skip',x:v.id,time:day-1};assert.equal(row([src,exp,first]).firstDelayedAt,null);assert.equal(row([src,exp],day).readyForFirst,false);
+ const exam=e('exam',v.id,day,true,{exam:true});assert.equal(row([src,exam]).state,'source-only');assert.equal(row([src,exam]).variantAttempts,0);
+ const other=e('exam-source',v.of,day-1,true,{exam:true});assert.equal(row([src,other,first]).firstDelayedAt,null);
+ const aided=e('aided',v.id,day,true,{rate:'hard'});assert.equal(row([src,aided]).state,'reinforce');assert.equal(row([src,aided]).firstDelayedAt,null);
+ const recovery=e('recovery',v.id,2*day);assert.equal(row([src,aided,recovery],2*day).state,'both-clean');assert.equal(row([src,aided,recovery],2*day).delayedCurrent,true);assert.equal(row([src,aided,recovery],2*day).firstDelayedAt,null);
+ const loss=e('loss',v.of,day+1,false),quick=e('quick',v.of,day+2);assert.equal(row([src,first,loss,quick],day+2).delayedCurrent,false);assert.equal(row([src,first,loss,quick],day+2).firstDelayedAt,day);
+ assert.equal(row([first,src],day).sourceAttempts,1);
+ const reverse=[e('v-first',v.id,0),e('s-later',v.of,day)];assert.equal(row(reverse).firstDelayedAt,null);
+ const unknown=e('unknown',v.of,0,true,{rate:undefined});assert.equal(row([unknown]).state,'unconfirmed');assert.equal(row([unknown]).readyForFirst,false);
+ const explicit=e('explicit',v.of,0,true,{rate:undefined,assisted:false});assert.equal(row([explicit]).readyForFirst,true);
+ const badMethod=e('badmethod',v.of,0,true,{method:'n5grammar'});assert.equal(row([badMethod]).state,'unseen');
+ assert.equal(row([e('future',v.of,day+1),e('negative',v.id,-1)]).state,'unseen');
+ assert.ok(!JSON.stringify(T.profile([{...src,response:'PRIVATE'}],opts)).includes('PRIVATE'));
+ assert.equal(T.profile([src,first],{lesson:3,now:day}).rows.some(r=>r.id===v.id),false);
+ assert.throws(()=>T.profile([],{lesson:0}));assert.throws(()=>T.profile([],{now:NaN}));
+});
+
+test('transfer observations remain opt-in and do not alter grades, bank selection, mastery or scheduler',()=>{
+ const v=k.content.variants()[0],day=86400000,h=[{kind:'answer',id:'source',x:v.of,time:0,ok:true,rate:'good'},{kind:'answer',id:'variant',x:v.id,time:day,ok:true,rate:'good'}];
+ const before=JSON.stringify(h),d=k.curriculum.diagnose(h,{now:day}),p=k.memory.plan(h,{now:day,minutes:5});
+ const result=k.transfer.profile(h,{now:day});assert.equal(result.totals.firstDelayed,1);assert.equal(result.totals.delayedCurrent,1);
+ assert.equal(k.exam.create(h,{now:day}).bank,'cf-180');assert.deepEqual(k.curriculum.diagnose(h,{now:day}),d);assert.deepEqual(k.memory.plan(h,{now:day,minutes:5}),p);assert.equal(JSON.stringify(h),before);
+});
