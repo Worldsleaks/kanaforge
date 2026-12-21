@@ -402,3 +402,17 @@ test('study-only release preserves every published exercise and curriculum byte-
  };
  for(const stage of Object.keys(expected)){assert.equal(hash(k.content.catalogue({stage})),expected[stage][0]);assert.equal(hash(k.advanced.catalogue({stage})),expected[stage][1]);assert.equal(hash(k.curriculum.catalogue({stage})),'337a575558b03d4109618bfc20e6d9be3c93e80adb3896189b876158feab0525');}
 });
+
+test('editorial stage guard includes secondary learner-facing fields and keeps retired targets replayable',()=>{
+ const words=()=>({schema:1,id:'fixture',title:'Fixture',words:[{id:'one',lesson:1,reading:'いぬ',meaning:'perro',category:'animals'},{id:'two',lesson:1,reading:'ねこ',meaning:'gato',category:'animals'},{id:'three',lesson:1,reading:'とり',meaning:'pájaro',category:'animals'}]});
+ for(const field of ['note','meaning']){const p=words();p.words[0][field]='犬';assert.throws(()=>k.content.compile([p]),/content exceeds declared stage/);}
+ const make=()=>structuredClone(require('./content/packs/140.json'));
+ for(const mutate of [p=>p.concepts[0].title='漢字',p=>p.concepts[0].recognition[0].hint='漢字',p=>p.concepts[0].production[0].hint='コーヒー',p=>p.passages[0].title='漢字',p=>p.passages[0].translation='漢字',p=>p.passages[0].questions[0].evidence='漢字',p=>p.audio[0].title='漢字',p=>p.audio[0].translation='漢字',p=>p.audio[0].questions[0].evidence='漢字']){const p=make();mutate(p);assert.throws(()=>k.content.compile([p]),/content exceeds declared stage/);}
+ const dialogue=()=>({schema:1,id:'fixture',title:'Fixture',dialogues:[structuredClone(require('./content/packs/110.json').dialogues.find(r=>!/[\p{Script=Han}\p{Script=Katakana}ー]/u.test(JSON.stringify(r))))]});
+ for(const field of ['title','translation','evidence','turn']){const p=dialogue();if(field==='evidence')p.dialogues[0].questions[0].evidence='漢字';else if(field==='turn')p.dialogues[0].turns[0].translation='漢字';else p.dialogues[0][field]='漢字';assert.throws(()=>k.content.compile([p]),/content exceeds declared stage/);}
+ const sound=()=>({schema:1,id:'fixture',title:'Fixture',sounds:[{id:'one',lesson:1,reading:'おばさん',contrast:'おばあさん',meaning:'tía',contrastMeaning:'abuela'}]});
+ for(const field of ['meaning','contrastMeaning']){const p=sound();p.sounds[0][field]='漢字';assert.throws(()=>k.content.compile([p]),/content exceeds declared stage/);}
+ const historic=k.content.catalogue({stage:'expanded',concept:'cf.p100.word.suit'});
+ assert.equal(historic.filter(e=>k.content.isRetired(e.id)).length,2);
+ assert.ok(historic.filter(e=>!k.content.isRetired(e.id)).every(e=>!/[\p{Script=Han}\p{Script=Katakana}ー]/u.test(e.explanation)));
+});
