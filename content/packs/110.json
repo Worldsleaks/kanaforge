@@ -1,0 +1,1162 @@
+{
+  "schema": 1,
+  "id": "p110",
+  "title": "Conversaciones cotidianas · 12 lecciones",
+  "dialogues": [
+    {
+      "id": "first-meeting",
+      "lesson": 1,
+      "title": "Primera presentación",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "はじめまして。わたしは みずのです。",
+          "translation": "Mucho gusto. Soy Mizuno."
+        },
+        {
+          "speaker": "B",
+          "japanese": "はじめまして。わたしは さきです。がくせいです。",
+          "translation": "Mucho gusto. Soy Saki. Soy estudiante."
+        },
+        {
+          "speaker": "A",
+          "japanese": "わたしは だいがくせいです。",
+          "translation": "Soy universitario."
+        }
+      ],
+      "translation": "A: Mucho gusto. Soy Mizuno.\nB: Mucho gusto. Soy Saki. Soy estudiante.\nA: Soy universitario.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Cómo se presenta B?",
+          "correct": "Saki",
+          "distractors": [
+            "Mizuno",
+            "Tanaka"
+          ],
+          "evidence": "B: わたしは さきです."
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Qué afirma A al final?",
+          "correct": "Que es universitario",
+          "distractors": [
+            "Que es médico",
+            "Que no estudia"
+          ],
+          "evidence": "わたしは だいがくせいです."
+        }
+      ]
+    },
+    {
+      "id": "reception",
+      "lesson": 1,
+      "title": "En recepción",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "おなまえは なんですか。",
+          "translation": "¿Cómo se llama?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "やまだです。",
+          "translation": "Soy Yamada."
+        },
+        {
+          "speaker": "A",
+          "japanese": "がくせいですか。",
+          "translation": "¿Es estudiante?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "いいえ。きょうしです。",
+          "translation": "No. Soy docente."
+        }
+      ],
+      "translation": "A: ¿Cómo se llama?\nB: Soy Yamada.\nA: ¿Es estudiante?\nB: No. Soy docente.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Cómo se llama B?",
+          "correct": "Yamada",
+          "distractors": [
+            "Saki",
+            "Mori"
+          ],
+          "evidence": "やまだです."
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Cuál es su profesión?",
+          "correct": "Docente",
+          "distractors": [
+            "Estudiante",
+            "Dependiente"
+          ],
+          "evidence": "きょうしです."
+        }
+      ]
+    },
+    {
+      "id": "stationery",
+      "lesson": 2,
+      "title": "En una papelería",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "すみません。この えんぴつは いくらですか。",
+          "translation": "Disculpe, ¿cuánto cuesta este lápiz?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "ひゃくえんです。",
+          "translation": "Cien yenes."
+        },
+        {
+          "speaker": "A",
+          "japanese": "じゃ、これを おねがいします。",
+          "translation": "Entonces, este, por favor."
+        },
+        {
+          "speaker": "B",
+          "japanese": "ありがとうございます。",
+          "translation": "Muchas gracias."
+        }
+      ],
+      "translation": "A: Disculpe, ¿cuánto cuesta este lápiz?\nB: Cien yenes.\nA: Entonces, este, por favor.\nB: Muchas gracias.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué compra A?",
+          "correct": "Un lápiz",
+          "distractors": [
+            "Un libro",
+            "Un paraguas"
+          ],
+          "evidence": "この えんぴつ: este lápiz."
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Cuánto cuesta?",
+          "correct": "100 yenes",
+          "distractors": [
+            "500 yenes",
+            "1.000 yenes"
+          ],
+          "evidence": "ひゃくえんです."
+        }
+      ]
+    },
+    {
+      "id": "which-bag",
+      "lesson": 2,
+      "title": "Elegir un bolso",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "その かばんは あなたのですか。",
+          "translation": "¿Ese bolso es suyo?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "いいえ、せんせいのです。",
+          "translation": "No, es del profesor."
+        },
+        {
+          "speaker": "A",
+          "japanese": "じゃ、これは？",
+          "translation": "Entonces, ¿este?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "それは わたしの かばんです。",
+          "translation": "Ese es mi bolso."
+        }
+      ],
+      "translation": "A: ¿Ese bolso es suyo?\nB: No, es del profesor.\nA: Entonces, ¿este?\nB: Ese es mi bolso.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿De quién es el primer bolso?",
+          "correct": "Del profesor",
+          "distractors": [
+            "De B",
+            "De A"
+          ],
+          "evidence": "せんせいのです."
+        },
+        {
+          "id": "q2",
+          "prompt": "¿De quién es el segundo bolso?",
+          "correct": "De B",
+          "distractors": [
+            "Del profesor",
+            "De A"
+          ],
+          "evidence": "B: わたしの かばんです."
+        }
+      ]
+    },
+    {
+      "id": "invitation",
+      "lesson": 3,
+      "title": "Planes para la tarde",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "きょう えいがを みますか。",
+          "translation": "¿Vas a ver una película hoy?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "いいえ、きょうは べんきょうします。",
+          "translation": "No, hoy estudio."
+        },
+        {
+          "speaker": "A",
+          "japanese": "あしたは？",
+          "translation": "¿Y mañana?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "あしたは えいがを みます。",
+          "translation": "Mañana veré una película."
+        }
+      ],
+      "translation": "A: ¿Vas a ver una película hoy?\nB: No, hoy estudio.\nA: ¿Y mañana?\nB: Mañana veré una película.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué hace B hoy?",
+          "correct": "Estudia",
+          "distractors": [
+            "Ve una película",
+            "Duerme"
+          ],
+          "evidence": "きょうは べんきょうします."
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Cuándo verá una película?",
+          "correct": "Mañana",
+          "distractors": [
+            "Hoy",
+            "Ayer"
+          ],
+          "evidence": "あしたは えいがを みます."
+        }
+      ]
+    },
+    {
+      "id": "breakfast",
+      "lesson": 3,
+      "title": "Rutina de dos amigos",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "まいあさ なんじに おきますか。",
+          "translation": "¿A qué hora te levantas cada mañana?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "ろくじに おきます。",
+          "translation": "Me levanto a las seis."
+        },
+        {
+          "speaker": "A",
+          "japanese": "あさごはんは うちで たべますか。",
+          "translation": "¿Desayunas en casa?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "はい、うちで たべます。",
+          "translation": "Sí, desayuno en casa."
+        }
+      ],
+      "translation": "A: ¿A qué hora te levantas cada mañana?\nB: Me levanto a las seis.\nA: ¿Desayunas en casa?\nB: Sí, desayuno en casa.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿A qué hora se levanta B?",
+          "correct": "A las seis",
+          "distractors": [
+            "A las siete",
+            "A las ocho"
+          ],
+          "evidence": "ろくじに おきます."
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Dónde desayuna?",
+          "correct": "En casa",
+          "distractors": [
+            "En la escuela",
+            "En la estación"
+          ],
+          "evidence": "うちで たべます."
+        }
+      ]
+    },
+    {
+      "id": "lost-key",
+      "lesson": 4,
+      "title": "¿Dónde están las llaves?",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "かぎは どこですか。",
+          "translation": "¿Dónde están las llaves?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "つくえの うえに あります。",
+          "translation": "Están sobre el escritorio."
+        },
+        {
+          "speaker": "A",
+          "japanese": "あ、ありました。ありがとう。",
+          "translation": "Ah, aquí están. Gracias."
+        }
+      ],
+      "translation": "A: ¿Dónde están las llaves?\nB: Están sobre el escritorio.\nA: Ah, aquí están. Gracias.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Dónde estaban las llaves?",
+          "correct": "Sobre el escritorio",
+          "distractors": [
+            "Bajo la silla",
+            "Al lado de la puerta"
+          ],
+          "evidence": "つくえの うえに あります."
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Las encuentra A?",
+          "correct": "Sí",
+          "distractors": [
+            "No",
+            "No se indica"
+          ],
+          "evidence": "ありました: las encontró."
+        }
+      ]
+    },
+    {
+      "id": "yesterday-trip",
+      "lesson": 4,
+      "title": "Recordar ayer",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "きのう どこに いきましたか。",
+          "translation": "¿Adónde fuiste ayer?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "ほんやに いきました。",
+          "translation": "Fui a una librería."
+        },
+        {
+          "speaker": "A",
+          "japanese": "なにを かいましたか。",
+          "translation": "¿Qué compraste?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "じしょを かいました。",
+          "translation": "Compré un diccionario."
+        }
+      ],
+      "translation": "A: ¿Adónde fuiste ayer?\nB: Fui a una librería.\nA: ¿Qué compraste?\nB: Compré un diccionario.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Dónde estuvo B?",
+          "correct": "En una librería",
+          "distractors": [
+            "En un hospital",
+            "En un parque"
+          ],
+          "evidence": "ほんやに いきました."
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Qué compró?",
+          "correct": "Un diccionario",
+          "distractors": [
+            "Una revista",
+            "Un lápiz"
+          ],
+          "evidence": "じしょを かいました."
+        }
+      ]
+    },
+    {
+      "id": "shopping-advice",
+      "lesson": 5,
+      "title": "Elegir ropa",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "この ふくは どうですか。",
+          "translation": "¿Qué te parece esta ropa?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "きれいです。でも たかいです。",
+          "translation": "Es bonita. Pero es cara."
+        },
+        {
+          "speaker": "A",
+          "japanese": "その ふくは やすいです。",
+          "translation": "Esa ropa es barata."
+        },
+        {
+          "speaker": "B",
+          "japanese": "じゃ、それが いいです。",
+          "translation": "Entonces, prefiero esa."
+        }
+      ],
+      "translation": "A: ¿Qué te parece esta ropa?\nB: Es bonita. Pero es cara.\nA: Esa ropa es barata.\nB: Entonces, prefiero esa.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Por qué duda B de la primera prenda?",
+          "correct": "Es cara",
+          "distractors": [
+            "Es vieja",
+            "Es pequeña"
+          ],
+          "evidence": "でも たかいです."
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Cuál elige B?",
+          "correct": "La segunda",
+          "distractors": [
+            "La primera",
+            "Ninguna"
+          ],
+          "evidence": "それが いいです."
+        }
+      ]
+    },
+    {
+      "id": "cafe-taste",
+      "lesson": 5,
+      "title": "En una cafetería",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "おちゃが すきですか。",
+          "translation": "¿Te gusta el té?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "はい、すきです。あまい おかしも すきです。",
+          "translation": "Sí. También me gustan los dulces."
+        },
+        {
+          "speaker": "A",
+          "japanese": "この おかしは おいしいです。",
+          "translation": "Este dulce está muy bueno."
+        },
+        {
+          "speaker": "B",
+          "japanese": "そうですか。",
+          "translation": "¿Ah, sí?"
+        }
+      ],
+      "translation": "A: ¿Te gusta el té?\nB: Sí. También me gustan los dulces.\nA: Este dulce está muy bueno.\nB: ¿Ah, sí?",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué gusta a B además del té?",
+          "correct": "Dulces",
+          "distractors": [
+            "Pescado",
+            "Verduras"
+          ],
+          "evidence": "あまい おかしも すきです."
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Qué dice A del dulce?",
+          "correct": "Está rico",
+          "distractors": [
+            "Es caro",
+            "Está frío"
+          ],
+          "evidence": "この おかしは おいしいです."
+        }
+      ]
+    },
+    {
+      "id": "museum",
+      "lesson": 6,
+      "title": "Permiso en un museo",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "ここで しゃしんを とっても いいですか。",
+          "translation": "¿Puedo hacer fotos aquí?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "はい、いいです。でも ここで たべては いけません。",
+          "translation": "Sí, pero no se puede comer aquí."
+        },
+        {
+          "speaker": "A",
+          "japanese": "わかりました。",
+          "translation": "Entendido."
+        }
+      ],
+      "translation": "A: ¿Puedo hacer fotos aquí?\nB: Sí, pero no se puede comer aquí.\nA: Entendido.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué permiso pide A?",
+          "correct": "Hacer fotos",
+          "distractors": [
+            "Entrar con comida",
+            "Fumar"
+          ],
+          "evidence": "しゃしんを とっても いいですか."
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Qué está prohibido?",
+          "correct": "Comer",
+          "distractors": [
+            "Hacer fotos",
+            "Estar de pie"
+          ],
+          "evidence": "たべては いけません."
+        }
+      ]
+    },
+    {
+      "id": "help-home",
+      "lesson": 6,
+      "title": "Ayuda en casa",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "すみません。まどを あけて ください。",
+          "translation": "Por favor, abra la ventana."
+        },
+        {
+          "speaker": "B",
+          "japanese": "はい。でんきも つけますか。",
+          "translation": "Sí. ¿Enciendo también la luz?"
+        },
+        {
+          "speaker": "A",
+          "japanese": "いいえ、けっこうです。",
+          "translation": "No, gracias."
+        }
+      ],
+      "translation": "A: Por favor, abra la ventana.\nB: Sí. ¿Enciendo también la luz?\nA: No, gracias.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué pide A?",
+          "correct": "Abrir la ventana",
+          "distractors": [
+            "Cerrar la puerta",
+            "Apagar la luz"
+          ],
+          "evidence": "まどを あけて ください."
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Quiere que enciendan la luz?",
+          "correct": "No",
+          "distractors": [
+            "Sí",
+            "No se menciona"
+          ],
+          "evidence": "いいえ、けっこうです."
+        }
+      ]
+    },
+    {
+      "id": "phone",
+      "lesson": 7,
+      "title": "Una llamada informal cortés",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "いま なにを していますか。",
+          "translation": "¿Qué estás haciendo ahora?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "うちで ばんごはんを つくっています。",
+          "translation": "Estoy haciendo la cena en casa."
+        },
+        {
+          "speaker": "A",
+          "japanese": "じゃ、あとで でんわします。",
+          "translation": "Entonces, te llamo más tarde."
+        },
+        {
+          "speaker": "B",
+          "japanese": "はい。",
+          "translation": "De acuerdo."
+        }
+      ],
+      "translation": "A: ¿Qué estás haciendo ahora?\nB: Estoy haciendo la cena en casa.\nA: Entonces, te llamo más tarde.\nB: De acuerdo.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué hace B?",
+          "correct": "Prepara la cena",
+          "distractors": [
+            "Come en un restaurante",
+            "Lee un libro"
+          ],
+          "evidence": "ばんごはんを つくっています."
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Cuándo llamará A?",
+          "correct": "Más tarde",
+          "distractors": [
+            "Mañana",
+            "Ahora mismo"
+          ],
+          "evidence": "あとで でんわします."
+        }
+      ]
+    },
+    {
+      "id": "new-neighbor",
+      "lesson": 7,
+      "title": "Un vecino nuevo",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "どこに すんでいますか。",
+          "translation": "¿Dónde vive?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "この まちに すんでいます。えきの ちかくです。",
+          "translation": "Vivo en esta ciudad. Cerca de la estación."
+        },
+        {
+          "speaker": "A",
+          "japanese": "おしごとは？",
+          "translation": "¿Y su trabajo?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "びょういんで はたらいています。",
+          "translation": "Trabajo en un hospital."
+        }
+      ],
+      "translation": "A: ¿Dónde vive?\nB: Vivo en esta ciudad. Cerca de la estación.\nA: ¿Y su trabajo?\nB: Trabajo en un hospital.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Dónde vive B respecto a la estación?",
+          "correct": "Cerca",
+          "distractors": [
+            "Lejos",
+            "Dentro"
+          ],
+          "evidence": "えきの ちかくです."
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Dónde trabaja?",
+          "correct": "En un hospital",
+          "distractors": [
+            "En una escuela",
+            "En una tienda"
+          ],
+          "evidence": "びょういんで はたらいています."
+        }
+      ]
+    },
+    {
+      "id": "weather-plan",
+      "lesson": 8,
+      "title": "Planes entre amigos",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "あした、こうえんに いく？",
+          "translation": "¿Vas al parque mañana?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "いかない。あめが ふると おもう。",
+          "translation": "No. Creo que lloverá."
+        },
+        {
+          "speaker": "A",
+          "japanese": "じゃ、うちで えいがを みる？",
+          "translation": "Entonces, ¿vemos una película en casa?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "うん。",
+          "translation": "Sí."
+        }
+      ],
+      "translation": "A: ¿Vas al parque mañana?\nB: No. Creo que lloverá.\nA: Entonces, ¿vemos una película en casa?\nB: Sí.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Por qué B no va al parque?",
+          "correct": "Cree que lloverá",
+          "distractors": [
+            "Tiene examen",
+            "Hace frío hoy"
+          ],
+          "evidence": "あめが ふると おもう."
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Qué propone A?",
+          "correct": "Ver una película en casa",
+          "distractors": [
+            "Ir al cine",
+            "Ir al parque"
+          ],
+          "evidence": "うちで えいがを みる？"
+        }
+      ]
+    },
+    {
+      "id": "small-talk",
+      "lesson": 8,
+      "title": "Charla sobre un compañero",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "あのひとは せんせい？",
+          "translation": "¿Esa persona es profesor?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "ううん、がくせいだと おもう。",
+          "translation": "No, creo que es estudiante."
+        },
+        {
+          "speaker": "A",
+          "japanese": "そう？",
+          "translation": "¿Ah, sí?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "うん。",
+          "translation": "Sí."
+        }
+      ],
+      "translation": "A: ¿Esa persona es profesor?\nB: No, creo que es estudiante.\nA: ¿Ah, sí?\nB: Sí.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué cree B que es esa persona?",
+          "correct": "Estudiante",
+          "distractors": [
+            "Profesor",
+            "Empleado de empresa"
+          ],
+          "evidence": "がくせいだと おもう."
+        },
+        {
+          "id": "q2",
+          "prompt": "¿B presenta su respuesta como certeza o como opinión?",
+          "correct": "Opinión",
+          "distractors": [
+            "Orden",
+            "Petición"
+          ],
+          "evidence": "と おもう expresa lo que cree."
+        }
+      ]
+    },
+    {
+      "id": "gift-book",
+      "lesson": 9,
+      "title": "Un regalo",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "それは きのう かった ほん？",
+          "translation": "¿Ese es el libro que compraste ayer?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "うん。あねに あげる。",
+          "translation": "Sí. Se lo daré a mi hermana mayor."
+        },
+        {
+          "speaker": "A",
+          "japanese": "いいね。",
+          "translation": "Qué bien."
+        }
+      ],
+      "translation": "A: ¿Ese es el libro que compraste ayer?\nB: Sí. Se lo daré a mi hermana mayor.\nA: Qué bien.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Cuándo compró el libro B?",
+          "correct": "Ayer",
+          "distractors": [
+            "Hoy",
+            "Mañana"
+          ],
+          "evidence": "きのう かった ほん."
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Para quién es el libro?",
+          "correct": "Para su hermana mayor",
+          "distractors": [
+            "Para su madre",
+            "Para su profesor"
+          ],
+          "evidence": "あねに あげる."
+        }
+      ]
+    },
+    {
+      "id": "homework-done",
+      "lesson": 9,
+      "title": "Deberes pendientes",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "しゅくだい、もう した？",
+          "translation": "¿Ya hiciste los deberes?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "まだ していない。",
+          "translation": "Todavía no."
+        },
+        {
+          "speaker": "A",
+          "japanese": "いつ する？",
+          "translation": "¿Cuándo los harás?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "きょうの よる。",
+          "translation": "Esta noche."
+        }
+      ],
+      "translation": "A: ¿Ya hiciste los deberes?\nB: Todavía no.\nA: ¿Cuándo los harás?\nB: Esta noche.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Ha terminado B los deberes?",
+          "correct": "No",
+          "distractors": [
+            "Sí",
+            "Se le han perdido"
+          ],
+          "evidence": "まだ していない."
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Cuándo piensa hacerlos?",
+          "correct": "Esta noche",
+          "distractors": [
+            "Mañana por la mañana",
+            "El domingo"
+          ],
+          "evidence": "きょうの よる."
+        }
+      ]
+    },
+    {
+      "id": "travel-train",
+      "lesson": 10,
+      "title": "Elegir transporte",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "でんしゃと じてんしゃと、どちらが いいですか。",
+          "translation": "¿Qué prefieres, tren o bicicleta?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "でんしゃの ほうが はやいです。",
+          "translation": "El tren es más rápido."
+        },
+        {
+          "speaker": "A",
+          "japanese": "じゃ、でんしゃで いきましょう。",
+          "translation": "Entonces vayamos en tren."
+        }
+      ],
+      "translation": "A: ¿Qué prefieres, tren o bicicleta?\nB: El tren es más rápido.\nA: Entonces vayamos en tren.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué transporte considera más rápido B?",
+          "correct": "Tren",
+          "distractors": [
+            "Bicicleta",
+            "Ambos igual"
+          ],
+          "evidence": "でんしゃの ほうが はやいです."
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Cuál propone A?",
+          "correct": "Tren",
+          "distractors": [
+            "Bicicleta",
+            "A pie"
+          ],
+          "evidence": "でんしゃで いきましょう."
+        }
+      ]
+    },
+    {
+      "id": "seasons-talk",
+      "lesson": 10,
+      "title": "Vacaciones",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "はると あきと どちらが すきですか。",
+          "translation": "¿Qué estación prefieres, primavera u otoño?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "あきの ほうが すきです。すずしいですから。",
+          "translation": "Prefiero el otoño porque es fresco."
+        },
+        {
+          "speaker": "A",
+          "japanese": "わたしは はるが すきです。",
+          "translation": "A mí me gusta la primavera."
+        }
+      ],
+      "translation": "A: ¿Qué estación prefieres, primavera u otoño?\nB: Prefiero el otoño porque es fresco.\nA: A mí me gusta la primavera.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué estación prefiere B?",
+          "correct": "Otoño",
+          "distractors": [
+            "Primavera",
+            "Verano"
+          ],
+          "evidence": "あきの ほうが すきです."
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Por qué?",
+          "correct": "Porque es fresca",
+          "distractors": [
+            "Porque hace mucho calor",
+            "Porque nieva"
+          ],
+          "evidence": "すずしいですから."
+        }
+      ]
+    },
+    {
+      "id": "travel-wish",
+      "lesson": 11,
+      "title": "Hablar de viajes",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "きょうとに いったことが ありますか。",
+          "translation": "¿Has estado en Kioto?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "はい、あります。こんどは おおさかに いきたいです。",
+          "translation": "Sí. La próxima vez quiero ir a Osaka."
+        },
+        {
+          "speaker": "A",
+          "japanese": "そうですか。わたしも いきたいです。",
+          "translation": "¿Ah, sí? Yo también quiero ir."
+        }
+      ],
+      "translation": "A: ¿Has estado en Kioto?\nB: Sí. La próxima vez quiero ir a Osaka.\nA: ¿Ah, sí? Yo también quiero ir.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Dónde ha estado B?",
+          "correct": "Kioto",
+          "distractors": [
+            "Osaka",
+            "Tokio"
+          ],
+          "evidence": "きょうとに いったことが ありますか。はい、あります."
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Adónde quiere ir próximamente?",
+          "correct": "Osaka",
+          "distractors": [
+            "Kioto",
+            "Nara"
+          ],
+          "evidence": "こんどは おおさかに いきたいです."
+        }
+      ]
+    },
+    {
+      "id": "restaurant",
+      "lesson": 11,
+      "title": "Pedir comida",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "きょうは なにを たべたいですか。",
+          "translation": "¿Qué quieres comer hoy?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "さかなが たべたいです。",
+          "translation": "Quiero comer pescado."
+        },
+        {
+          "speaker": "A",
+          "japanese": "わたしは にくが たべたいです。",
+          "translation": "Yo quiero comer carne."
+        },
+        {
+          "speaker": "B",
+          "japanese": "じゃ、いっしょに しょくどうに いきましょう。",
+          "translation": "Entonces vayamos juntos a un comedor."
+        }
+      ],
+      "translation": "A: ¿Qué quieres comer hoy?\nB: Quiero comer pescado.\nA: Yo quiero comer carne.\nB: Entonces vayamos juntos a un comedor.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué quiere comer B?",
+          "correct": "Pescado",
+          "distractors": [
+            "Carne",
+            "Verduras"
+          ],
+          "evidence": "さかなが たべたいです."
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Qué quiere comer A?",
+          "correct": "Carne",
+          "distractors": [
+            "Pescado",
+            "Pan"
+          ],
+          "evidence": "にくが たべたいです."
+        }
+      ]
+    },
+    {
+      "id": "health-check",
+      "lesson": 12,
+      "title": "En la consulta",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "どうしたんですか。",
+          "translation": "¿Qué le pasa?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "きのうから のどが いたいんです。",
+          "translation": "Me duele la garganta desde ayer."
+        },
+        {
+          "speaker": "A",
+          "japanese": "きょうは うちで やすんだほうが いいです。",
+          "translation": "Hoy sería mejor que descansara en casa."
+        }
+      ],
+      "translation": "A: ¿Qué le pasa?\nB: Me duele la garganta desde ayer.\nA: Hoy sería mejor que descansara en casa.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué le duele a B?",
+          "correct": "Garganta",
+          "distractors": [
+            "Cabeza",
+            "Espalda"
+          ],
+          "evidence": "のどが いたいんです."
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Qué recomienda A?",
+          "correct": "Descansar en casa",
+          "distractors": [
+            "Ir al trabajo",
+            "Hacer deporte"
+          ],
+          "evidence": "うちで やすんだほうが いいです."
+        }
+      ]
+    },
+    {
+      "id": "study-advice",
+      "lesson": 12,
+      "title": "Antes de un examen",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "あした しけんが あるんです。",
+          "translation": "Mañana tengo un examen."
+        },
+        {
+          "speaker": "B",
+          "japanese": "きょうは べんきょうしなければ なりませんね。",
+          "translation": "Hoy tendrás que estudiar, ¿verdad?"
+        },
+        {
+          "speaker": "A",
+          "japanese": "はい。でも はやく ねたいです。",
+          "translation": "Sí. Pero quiero acostarme temprano."
+        },
+        {
+          "speaker": "B",
+          "japanese": "そうですね。おそくまで べんきょうしすぎないほうが いいです。",
+          "translation": "Eso. Es mejor no estudiar demasiado hasta tarde."
+        }
+      ],
+      "translation": "A: Mañana tengo un examen.\nB: Hoy tendrás que estudiar, ¿verdad?\nA: Sí. Pero quiero acostarme temprano.\nB: Eso. Es mejor no estudiar demasiado hasta tarde.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué tiene A mañana?",
+          "correct": "Un examen",
+          "distractors": [
+            "Un viaje",
+            "Una cita"
+          ],
+          "evidence": "あした しけんが あるんです."
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Qué quiere hacer A?",
+          "correct": "Acostarse temprano",
+          "distractors": [
+            "Salir a cenar",
+            "Estudiar toda la noche"
+          ],
+          "evidence": "はやく ねたいです."
+        }
+      ]
+    }
+  ]
+}

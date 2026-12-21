@@ -204,7 +204,7 @@ test('personalized practice prioritizes actual errors, fresh related variants, c
 test('versioned exam bank and branch reconciliation: confirmed prefix, incompatible suffix, recovery',()=>{
  const v1={...k.exam.create([],{seed:123,lesson:12,length:20}),version:1};delete v1.bank;
  const v2=k.exam.create([],{seed:123,lesson:12,length:20});
- assert.equal(v2.bank,'cf-100');assert.deepEqual(k.exam.replay(v1),k.exam.replay({...v2,bank:'g1-060'}));
+ assert.equal(v2.bank,'cf-110');assert.deepEqual(k.exam.replay(v1),k.exam.replay({...v2,bank:'g1-060'}));
  const branch=(outcome,n)=>{let a=[],p='';for(let i=0;i<n;i++){let q=k.exam.replay(v1,a).next; a.push({id:q.id,outcome,step:i,path:p,key:outcome+i});p+=outcome==='correct'?'c':'i';}return a};
  const win=branch('correct',3),lose=branch('incorrect',10);
  let r=k.exam.reconcile(v1,[...win,...lose]);assert.equal(r.state.completed,3);assert.equal(r.path,'ccc');assert.equal(r.discarded,10);
@@ -281,15 +281,27 @@ test('Content Factory rejects duplicates, ambiguous bare readings, unsafe stage 
 
 test('historical exam banks remain byte-for-byte unchanged across releases',()=>{
  const hash=a=>require('node:crypto').createHash('sha256').update(JSON.stringify(a)).digest('hex');
- const expected={'g1-060':'8822b3e300146522b4af80290f13443b325e57066f1cce6589ae9aa807df8064','g1-070':'ebb7e0f89bf71aab81c42f92e5ce71c60e8a50b5f92a5414e166bbb7af73768a','cf-090':'44a540a0bda398237b78fecd228046b46b49f36a1bbfbb541c2147351fed2afa'};
+ const expected={'g1-060':'8822b3e300146522b4af80290f13443b325e57066f1cce6589ae9aa807df8064','g1-070':'ebb7e0f89bf71aab81c42f92e5ce71c60e8a50b5f92a5414e166bbb7af73768a','cf-090':'44a540a0bda398237b78fecd228046b46b49f36a1bbfbb541c2147351fed2afa','cf-100':'689cc62fb15e7f8335c53f58485990015ff201981b65ed9125de5a12d589284e'};
  for(const [bank,digest] of Object.entries(expected))assert.equal(hash(k.exam.catalogue({stage:'expanded',bank})),digest,bank);
 });
 
 
 test('N5 expansion covers all 12 lessons and keeps mastery anchors separate',()=>{
- const c=k.content;const coverage=c.coverage();assert.equal(c.words({stage:'expanded'}).length,544);assert.equal(c.concepts({stage:'expanded'}).length,49);assert.equal(c.passages({stage:'expanded'}).length,25);assert.equal(c.catalogue({stage:'expanded'}).length,1235);
+ const c=k.content;const coverage=c.coverage();assert.equal(c.words({stage:'expanded'}).length,544);assert.equal(c.concepts({stage:'expanded'}).length,49);assert.equal(c.passages({stage:'expanded'}).length,25);assert.equal(c.catalogue({stage:'expanded'}).filter(e=>c.record(c.origin(e.id)).pack!=='p110').length,1235);
  assert.ok(coverage.every(l=>l.words>=35&&l.concepts>=4&&l.passages>=2&&l.recognition&&l.production));
  assert.equal(k.curriculum.lessons().flatMap(l=>l.concepts).length,36);
  assert.equal(k.exam.catalogue({bank:'cf-090',stage:'expanded'}).length,807);
  assert.equal(k.exam.catalogue({bank:'cf-100',stage:'expanded'}).length,2015);
+});
+
+
+test('original dialogue library: 24 scenarios, two reading targets, exact translations available separately',()=>{
+ const c=k.content,dialogs=c.dialogues({stage:'expanded'});assert.equal(dialogs.length,24);assert.equal(c.coverage().reduce((n,r)=>n+r.dialogues,0),24);
+ for(const d of dialogs){assert.ok(d.turns.length>=2);assert.ok(d.turns.every(t=>t.japanese&&t.translation));assert.equal(c.catalogue({stage:'expanded',concept:d.id}).length,2);assert.ok(c.catalogue({stage:'expanded',concept:d.id}).every(e=>e.prompt.includes(d.japanese)&&!e.prompt.includes(d.translation)));}
+ assert.equal(k.exam.catalogue({bank:'cf-110',stage:'expanded'}).length,2063);
+});
+
+test('optimized exam selection reproduces historical mixed-outcome question sequences',()=>{
+ const rows=[];for(const bank of ['g1-060','g1-070'])for(const stage of ['beginner','expanded'])for(const seed of [0,42,1234567]){const cfg={...k.exam.create([],{stage,seed,lesson:12,length:20,now:1000}),bank};let a=[];for(let i=0;i<20;i++){const q=k.exam.replay(cfg,a).next;if(!q)break;a.push({id:q.id,outcome:['correct','incorrect','skipped'][i%3]})}rows.push([bank,stage,seed,a]);}
+ assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(rows)).digest('hex'),'37a0ccffc00be55aabc0a81487c30bb8a23893e569c79b41cd3d95fb53fb1fa1');
 });

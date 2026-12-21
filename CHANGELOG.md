@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.0 — Daily conversations
+
+24 original dialogues, 48 comprehension targets, speaker turns and translations as study records; new versioned bank. Linear exam and distractor selection preserve prior question and answer order.
+
 ## 0.10.0 — N5 editorial expansion
 
 1,208 additional original exercises: 532 vocabulary records × two skills, 48 supplementary grammar subtopics × two distinct targets, 24 original readings × two comprehension targets. New versioned exam bank; old banks unchanged.
