@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.0 — Guided grammar study
+
+36 anchor-linked non-scored study guides and 72 original annotated examples in Spanish, with compact patterns and common pitfalls. Strict guide schema, linked lesson/stage validation, immutable retrieval and duplicate/focus checks. All published exercise and exam banks remain byte-for-byte unchanged; no new mastery requirements.
+
 ## 0.14.0 — N5 reinforcement
 
 132 additional original targets: 24 grammar topics with independent recognition/production pairs, 12 readings with two comprehension tasks each and 12 optional listening scripts. All 12 lesson groupings. Fixed release-specific historical retirement and removed a duplicate audio transcript before release; cf-140 preserves historical banks, excludes new optional audio. See docs/N5-COVERAGE.md.

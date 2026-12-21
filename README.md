@@ -1,6 +1,12 @@
 # KanaForge · かな
 
 
+## 0.15.0 — Guided grammar study
+
+36 original Spanish-language study guides, one for each existing curriculum anchor across all 12 lesson groupings. Each has a learning goal, reusable grammar pattern, explanation, two contextualized Japanese examples with Spanish meaning, a highlighted phrase and explanatory note, and a common pitfall. The 72 examples are non-scored: reading a guide or revealing its meaning cannot create learning evidence. `content.guides({lesson,stage,concept})` retrieves immutable records linked to the existing anchors; hosts can use `curriculum.catalogue({concept,stage})` for the four existing practice targets.
+
+No new graded exercise IDs, changed answers or exam bank: 2,519 active exercises (2,149 beginner); the exact historical practice and exam hashes remain pinned. Study text is fully kana-stage compatible. See [guided study editorial specification](docs/GUIDED-STUDY.md).
+
 ## 0.14.0 — N5 reinforcement
 
 24 additional grammar subtopics, 12 original readings and 12 optional listening scripts, grouped alongside all 12 lessons of GENKI I. 132 new kana-stage targets (120 written plus 12 optional listening), bringing active factory exercises to 1,715 (1,361 beginner-stage). The catalogue has 544 vocabulary records, 73 supplementary grammar subtopics, 37 readings, 24 conversations, 36 optional audio scripts, 24 sound contrast pairs and 114 kanji. New exam bank `cf-140` preserves prior banks and excludes new optional audio. Historical retirement is scoped to the release that introduced it. See [the editorial coverage and limitations](docs/N5-COVERAGE.md). No official affiliation or complete JLPT-equivalence claim.
