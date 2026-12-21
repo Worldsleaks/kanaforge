@@ -41,3 +41,22 @@ test('phonetics segments yoon, nasal, sokuon, long mark and extended kana withou
  assert.equal(p.analyze('あ',{particleIndices:[0]}).complete,false);assert.equal(p.analyze('にゃ',{particleIndices:[9]}).complete,false);
  assert.equal(k.catalogue('both').length,208);assert.ok(p.extendedCatalogue().some(x=>x.glyph==='ティ'));
 });
+
+
+test('original exercise corpus: stable unique IDs, all modes and stage separation',()=>{
+ const rows=k.exercises.starter('expanded');assert.equal(rows.length,24);assert.equal(new Set(rows.map(e=>e.id)).size,rows.length);
+ assert.equal(k.exercises.starter('beginner').length,20);assert.equal(new Set(rows.map(e=>e.type)).size,9);
+ for(const row of rows){const a=k.exercises.grade(row,row.answers[0]);assert.equal(a.correct,true,row.id);assert.equal(a.unassisted,true);assert.equal(k.exercises.grade(row,row.answers[0],{assisted:true}).rate,'hard');}
+ assert.throws(()=>k.exercises.starter('invalid'));
+});
+test('grading is explicit, Unicode aware and rejects malformed/incorrect answers',()=>{
+ const rows=k.exercises.starter('expanded'),by=id=>rows.find(e=>e.id==='@kf:'+id);
+ assert.equal(k.exercises.grade(by('mora.02'),'４').correct,true);assert.equal(k.exercises.grade(by('mora.02'),'4.0').correct,false);
+ assert.equal(k.exercises.grade(by('translation.02'),' MI RELOJ. ').correct,true);assert.equal(k.exercises.grade(by('translation.01'),'がくせいです。').correct,true);
+ assert.equal(k.exercises.grade(by('particle.01'),'の').correct,false);assert.equal(k.exercises.grade(by('order.01'),['t1','t4','t5','t3','t0','t2']).correct,true);
+ assert.equal(k.exercises.grade(by('order.01'),['t1','t4','t5','t3','t0','t0']).correct,false);
+ assert.equal(k.exercises.grade(by('dictation.02'),'がこう').correct,false);assert.equal(k.exercises.grade(by('dictation.02'),'がっこう').correct,true);
+ assert.throws(()=>k.exercises.define({...by('particle.01'),answers:['unknown']}));assert.throws(()=>k.exercises.define({...by('dictation.01'),audioText:undefined}));
+ assert.equal(k.exercises.grade(k.exercises.kana('ぢ'),'DI').correct,true);assert.equal(k.exercises.grade(k.exercises.kana('じ'),'di').correct,false);
+ assert.equal(k.exercises.grade(k.exercises.kana('じ',{direction:'recall'}),'ぢ').correct,true);
+});

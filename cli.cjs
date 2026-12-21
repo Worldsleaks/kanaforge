@@ -8,7 +8,8 @@ try {
     if(args.length<2)throw Error('check GLYPH ANSWER [reading|dictation]');
     const correct=k.checkAnswer(args[0],args[1],args[2]||'reading');
     console.log(JSON.stringify({correct})); process.exitCode=correct?0:1;
-  } else if(command==='analyze'){if(!args.length)throw Error('analyze KANA');console.log(JSON.stringify(k.phonetics.analyze(args.join(' ')),null,2));}
+  } else if(command==='exercises')console.log(JSON.stringify(k.exercises.starter(args[0]||'beginner'),null,2));
+  else if(command==='analyze'){if(!args.length)throw Error('analyze KANA');console.log(JSON.stringify(k.phonetics.analyze(args.join(' ')),null,2));}
   else if(command==='plan')console.log(JSON.stringify(k.plan({script:args[0]||'hiragana',limit:args[1]===undefined?10:Number(args[1])}),null,2));
-  else {console.log('KanaForge '+k.version+'\nlist [hiragana|katakana|both]\ncheck GLYPH ANSWER [reading|dictation]\nanalyze KANA\nplan [hiragana|katakana|both] [LIMIT]'); if(command&&command!=='--help')process.exitCode=2;}
+  else {console.log('KanaForge '+k.version+'\nlist [hiragana|katakana|both]\ncheck GLYPH ANSWER [reading|dictation]\nexercises [beginner|expanded]\nanalyze KANA\nplan [hiragana|katakana|both] [LIMIT]'); if(command&&command!=='--help')process.exitCode=2;}
 } catch(e){console.error(e.message);process.exitCode=2;}

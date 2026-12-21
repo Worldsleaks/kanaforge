@@ -2,6 +2,10 @@
 
 A small, dependency-free Japanese kana learning engine for Node.js and classic browser scripts. Built for educational apps, local-first study and reproducible practice sessions.
 
+## Release 0.3.0
+
+`exercises.define(spec)` validates an immutable host-neutral exercise; `exercises.grade(spec, response, {assisted})` scores explicit alternatives, choice IDs or token permutations and returns feedback plus recognition/production skill. The host supplies audio for dictation. `exercises.starter(stage)` returns 24 original Spanish questions across nine exercise types (20 beginner, 4 expanded). `exercises.kana(glyph, {direction})` creates a stable exercise from a kana. When writing from ambiguous rōmaji, all matching spellings are accepted. It is not a general semantic translation or speech evaluator.
+
 ## Release 0.2.0
 
 `phonetics.analyze(text, {particleIndices})` splits common modern kana into moras and reports orthographic rōmaji, explicit particle readings, candidate long-vowel sequences and unsupported glyphs. `phonetics.extendedCatalogue()` lists 30 common loanword kana entries separately from the original 208. This is a conservative writing aid: it is not IPA, accent, speech scoring, a dictionary for kanji or a guarantee of vowel pronunciation.

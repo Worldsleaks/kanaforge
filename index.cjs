@@ -1,7 +1,7 @@
-/* KanaForge 0.2.0 — dependency-free kana catalogue, checking and practice planning. */
+/* KanaForge 0.3.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.2.0';
+  const version = '0.3.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -111,6 +111,101 @@ const KanaForge = (() => {
     return {text:source,complete:issues.length===0,moraCount:supported?count:null,knownMoraCount:count,tokens,romanized:issues.length===0?tokens.map(t=>t.reading).join(''):null,issues};
   }
   const phonetics=Object.freeze({analyze:analyzeKana,extendedCatalogue});
-  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics});
+  // 0.3: host-neutral bounded exercise specifications and transparent scoring.
+  const exerciseTypes=new Set(['choice','translation','dictation','recall','particle','order','error','reading','mora']);
+  const bounded=(v,max=512)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
+  const identifier=v=>bounded(v,120)&&/^[A-Za-z0-9_@.:-]+$/.test(v);
+  function defineExercise(spec){
+    if(!spec||!identifier(spec.id)||!exerciseTypes.has(spec.type)||!bounded(spec.prompt)||!identifier(spec.concept)||!['recognition','production'].includes(spec.skill)||!['choice','text','order'].includes(spec.format)||!bounded(spec.explanation,1024)||!bounded(spec.hint,512))throw new TypeError('Invalid exercise metadata');
+    const e={id:spec.id,type:spec.type,prompt:spec.prompt,concept:spec.concept,skill:spec.skill,format:spec.format,explanation:spec.explanation,hint:spec.hint,stage:spec.stage||'beginner'};
+    if(!['beginner','expanded'].includes(e.stage))throw new TypeError('Invalid stage');
+    if(spec.audioText!==undefined){if(!bounded(spec.audioText,160))throw new TypeError('Invalid audio text');e.audioText=spec.audioText;}
+    if(e.type==='dictation'&&!e.audioText)throw new TypeError('Dictation requires a host audio prompt');
+    if(e.type==='order'&&e.format!=='order'||e.type==='mora'&&e.format!=='text')throw new TypeError('Invalid exercise format');
+    if(e.format==='choice'||e.format==='order'){
+      const entries=e.format==='choice'?spec.options:spec.tokens;
+      if(!Array.isArray(entries)||entries.length<2||entries.length>12||entries.some(x=>!x||!identifier(x.id)||!bounded(x.label,160))||new Set(entries.map(x=>x.id)).size!==entries.length)throw new TypeError('Invalid exercise options/tokens');
+      const list=Object.freeze(entries.map(x=>Object.freeze({id:x.id,label:x.label}))),ids=new Set(list.map(x=>x.id));
+      if(e.format==='choice'){
+        if(new Set(list.map(x=>x.label)).size!==list.length||!Array.isArray(spec.answers)||!spec.answers.length||spec.answers.some(a=>!ids.has(a)))throw new TypeError('Invalid choice answers');
+        e.options=list;e.answers=Object.freeze([...new Set(spec.answers)]);
+      }else{
+        if(!Array.isArray(spec.answers)||!spec.answers.length||spec.answers.length>8||spec.answers.some(a=>!Array.isArray(a)||a.length!==list.length||new Set(a).size!==list.length||a.some(id=>!ids.has(id))))throw new TypeError('Invalid token permutations');
+        e.tokens=list;e.answers=Object.freeze(spec.answers.map(a=>Object.freeze([...a])));
+      }
+    }else{
+      e.normalizer=spec.normalizer||'exact';
+      if(!['exact','ja','es','number'].includes(e.normalizer)||!Array.isArray(spec.answers)||!spec.answers.length||spec.answers.length>16||spec.answers.some(a=>!bounded(a,160)))throw new TypeError('Invalid text answers');
+      if(e.type==='mora'&&e.normalizer!=='number')throw new TypeError('Mora answers must be numbers');
+      if(spec.answers.some(a=>!normalizeResponse(a,e.normalizer)))throw new TypeError('Empty normalized answer');
+      e.answers=Object.freeze([...new Set(spec.answers)]);
+    }
+    return Object.freeze(e);
+  }
+  function normalizeResponse(value,mode){
+    if(typeof value!=='string'||value.length>512)return null;
+    const s=value.normalize('NFKC').trim();
+    if(mode==='ja')return s.replace(/[\s、。！？!?.,]/gu,'');
+    if(mode==='es')return s.toLocaleLowerCase('es').replace(/\s+/gu,' ').replace(/[.!?¿¡]+$/u,'').replace(/^[¿¡]+/u,'');
+    if(mode==='number')return /^(0|[1-9][0-9]{0,2})$/.test(s)?s:null;
+    return s;
+  }
+  function gradeExercise(spec,response,{assisted=false}={}){
+    const e=defineExercise(spec);let correct=false,expected;
+    if(e.format==='choice'){
+      correct=typeof response==='string'&&e.answers.includes(response);expected=e.options.filter(o=>e.answers.includes(o.id)).map(o=>o.label);
+    }else if(e.format==='order'){
+      const labels=new Map(e.tokens.map(o=>[o.id,o.label]));
+      if(Array.isArray(response)&&response.length===e.tokens.length&&new Set(response).size===response.length&&response.every(x=>labels.has(x)))correct=e.answers.some(answer=>answer.every((id,i)=>labels.get(id)===labels.get(response[i])));
+      expected=e.answers.map(a=>a.map(x=>labels.get(x)).join(''));
+    }else{
+      const n=normalizeResponse(response,e.normalizer);correct=n!==null&&n!==''&&e.answers.some(a=>normalizeResponse(a,e.normalizer)===n);expected=e.answers;
+    }
+    return {id:e.id,correct,assisted:assisted===true,unassisted:correct&&assisted!==true,rate:!correct?'again':assisted===true?'hard':'good',concept:e.concept,skill:e.skill,expected:[...expected],explanation:e.explanation};
+  }
+  function kanaExercise(glyph,{direction='reading'}={}){
+    const card=lookup(glyph);if(!card||!['reading','recall'].includes(direction))throw new TypeError('Unknown kana or direction');
+    const code=[...card.glyph].map(c=>c.codePointAt(0).toString(16)).join('-');
+    if(direction==='reading')return defineExercise({id:'@kf:kana.read.'+code,type:'recall',concept:'kana.'+card.script,skill:'production',format:'text',prompt:'Escribe en rōmaji: '+card.glyph,answers:[card.reading,...card.aliases],normalizer:'es',explanation:card.glyph+' se transcribe '+card.reading+'.',hint:'Identifica el signo y recuerda su fila.',stage:card.script==='katakana'?'expanded':'beginner'});
+    const matches=catalogue(card.script).filter(x=>x.reading===card.reading).map(x=>x.glyph);
+    return defineExercise({id:'@kf:kana.write.'+code,type:'recall',concept:'kana.'+card.script,skill:'production',format:'text',prompt:'Escribe '+card.reading+' en '+card.script+'.',answers:matches,normalizer:'ja',explanation:'Respuestas admitidas para esta lectura: '+matches.join(' / ')+'.',hint:'Recuerda el signo de la fila correspondiente.',stage:card.script==='katakana'?'expanded':'beginner'});
+  }
+  // Original Spanish prompts. No third-party workbook or question bank is imported.
+  const choice=(id,type,concept,prompt,labels,correct,explanation,hint,extra={})=>({id:'@kf:'+id,type,concept,skill:'recognition',format:'choice',prompt,options:labels.map((label,i)=>({id:'o'+i,label})),answers:(Array.isArray(correct)?correct:[correct]).map(i=>'o'+i),explanation,hint,...extra});
+  const written=(id,type,concept,prompt,answers,normalizer,explanation,hint,extra={})=>({id:'@kf:'+id,type,concept,skill:'production',format:'text',prompt,answers,normalizer,explanation,hint,...extra});
+  const mora=(id,word,explanation,hint,extra={})=>written(id,'mora','phonetics.mora','¿Cuántas moras tiene '+word+'?',[String(analyzeKana(word).moraCount)],'number',explanation,hint,extra);
+  const order=(id,prompt,labels,answer,explanation,hint)=>({id:'@kf:'+id,type:'order',concept:'grammar.order',skill:'production',format:'order',prompt,tokens:labels.map((label,i)=>({id:'t'+i,label})),answers:[answer.map(i=>'t'+i)],explanation,hint});
+  const starter=Object.freeze([
+    mora('mora.01','きょう','きょ + う: dos moras.','La combinación con ょ pequeña cuenta como una sola unidad.'),
+    mora('mora.02','がっこう','が + っ + こ + う: cuatro moras.','La っ pequeña ocupa su propia mora.'),
+    mora('mora.03','しんぶん','し + ん + ぶ + ん: cuatro moras.','Cada ん ocupa una mora.'),
+    mora('mora.04','おばあさん','お + ば + あ + さ + ん: cinco moras.','Cuenta también la vocal independiente.'),
+    choice('sound.01','choice','phonetics.long','¿Qué grafía contiene una vocal adicional?',['おじさん','おじいさん'],1,'おじいさん añade い y distingue abuelo de tío.','Compara la longitud de las dos formas.'),
+    choice('sound.02','choice','phonetics.sokuon','¿Qué palabra tiene una consonante doble?',['おと','おっと'],1,'おっと contiene っ.','Busca el signo pequeño っ.'),
+    choice('sound.03','choice','phonetics.yoon','¿Cuál representa gyo?',['じょ','ぎょ','ぎよ'],1,'ぎょ combina ぎ con ょ pequeña.','El comienzo es gi, no ji.'),
+    choice('sound.04','choice','phonetics.dakuten','¿Cuál corresponde a ba?',['は','ば','ぱ'],1,'ば es は con dakuten.','Las dos marcas vocean la fila ha.'),
+    written('dictation.01','dictation','phonetics.long','Escucha y escribe en hiragana.',['おばあさん'],'ja','La vocal se escribe あ: おばあさん.','En el audio se oye おばあさん.',{audioText:'おばあさん'}),
+    written('dictation.02','dictation','phonetics.sokuon','Escucha y escribe en hiragana.',['がっこう'],'ja','La palabra escuela se escribe がっこう.','En el audio se oye がっこう.',{audioText:'がっこう'}),
+    written('translation.01','translation','grammar.identity','Traduce al japonés: Soy estudiante. (omitir sujeto es válido)',['わたしはがくせいです','がくせいです'],'ja','わたしは introduce el tema; がくせいです expresa la identidad.','Utiliza がくせい y です.'),
+    written('translation.02','translation','grammar.possession','Traduce al español: わたしのとけい',['mi reloj','mi reloj de pulsera'],'es','の enlaza al poseedor con el sustantivo.','わたし significa yo; とけい es reloj.'),
+    written('recall.01','recall','grammar.question','Escribe en japonés: ¿Dónde está mi teléfono?',['わたしのでんわはどこですか'],'ja','どこ pregunta por el lugar; か marca la pregunta cortés.','Usa でんわ, の, は y どこですか.'),
+    choice('particle.01','particle','grammar.particle.no','Completa: わたし __ いぬ',['に','の','を'],1,'の señala posesión.','Se trata de mi perro.'),
+    choice('particle.02','particle','grammar.particle.wa','Completa: わたし __ スペインじんです',['は','を','で'],0,'は marca el tema y aquí se pronuncia wa.','Introduces el tema de la oración.',{stage:'expanded'}),
+    choice('particle.03','particle','grammar.particle.mo','Afirmas que tú también eres estudiante: わたし __ がくせいです',['の','を','も'],2,'も es también.','La afirmación se añade a otra previa.'),
+    choice('error.01','error','grammar.negation','Elige la forma correcta para «No soy médico».',['いしゃじゃないです','いしゃですじゃない','いしゃないです'],0,'Con un sustantivo, じゃないです expresa negación cortés.','La negación sustituye a です.'),
+    choice('reading.01','reading','grammar.demonstratives','あれはびょういんです。¿Qué afirma la frase?',['Esto es un hospital.','Aquello es un hospital.','¿Dónde está el hospital?'],1,'あれ señala algo distante de ambas personas.','Distingue これ, それ y あれ.'),
+    choice('reading.02','reading','grammar.question','わたしのほんはここです。¿Dónde está el libro?',['Aquí.','Allí.','En el hospital.'],0,'ここ señala un lugar cercano a quien habla.','Identifica ここ.'),
+    order('order.01','Ordena: Este es mi libro.',['ほん','これ','です','の','は','わたし'],[1,4,5,3,0,2],'これはわたしのほんです。','Tema + は + poseedor + の + sustantivo + です.'),
+    order('order.02','Ordena: ¿Dónde está el hospital?',['どこ','びょういん','か','です','は'],[1,4,0,3,2],'びょういんはどこですか。','Lugar como tema; どこですか al final.'),
+    mora('mora.05','コーヒー','コ + ー + ヒ + ー: cuatro moras.','Cada ー alarga y ocupa una mora.',{stage:'expanded'}),
+    mora('mora.06','ファイル','ファ + イ + ル: tres moras.','ファ es una combinación de una mora.',{stage:'expanded'}),
+    choice('loanword.01','choice','phonetics.loanword','¿Qué combinación representa fi?',['フイ','フィ','フュ'],1,'フィ usa una イ pequeña.','Busca イ pequeña.',{stage:'expanded'})
+  ].map(defineExercise));
+  function starterExercises(stage='beginner'){
+    if(!['beginner','expanded','both'].includes(stage))throw new RangeError('Unknown exercise stage');
+    return starter.filter(e=>stage!=='beginner'||e.stage==='beginner');
+  }
+  const exercises=Object.freeze({define:defineExercise,grade:gradeExercise,kana:kanaExercise,starter:starterExercises});
+  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;
