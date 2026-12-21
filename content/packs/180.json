@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "p180",
+  "title": "Content Factory · Precisión de consignas",
+  "revisions": [
+    {
+      "id": "negative-frequency",
+      "lesson": 3,
+      "replaces": "@kf:cf.p100.grammar.negative-frequency.p",
+      "reason": "Distinguir no leer libros de no leer nada y delimitar el adverbio estudiado.",
+      "prompt": "Completa «No leo libros en absoluto» con el adverbio estudiado que empieza por ぜ: ___ ほんを よみません。",
+      "hint": "Expresa una frecuencia nula con verbo negativo.",
+      "explanation": "ぜんぜん ほんを よみません indica que no se leen libros en absoluto. なにも よみません expresaría que no se lee nada.",
+      "answers": [
+        "ぜんぜん"
+      ]
+    },
+    {
+      "id": "closed-noun-list",
+      "lesson": 4,
+      "replaces": "@kf:cf.p140.grammar.noun-list.p1",
+      "reason": "Distinguir explícitamente la enumeración cerrada con と de la lista abierta con や.",
+      "prompt": "Completa con la partícula de enumeración cerrada «manzanas y mandarinas»: りんご ___ みかん。",
+      "hint": "Une expresamente los dos nombres, sin indicar otros ejemplos.",
+      "explanation": "と une sustantivos en una lista explícita; や presenta ejemplos de una lista abierta.",
+      "answers": [
+        "と"
+      ]
+    },
+    {
+      "id": "described-subject",
+      "lesson": 7,
+      "replaces": "@kf:cf.p140.grammar.body-description.p2",
+      "reason": "Distinguir el sujeto descrito de una segunda marca de tema contrastiva.",
+      "prompt": "Completa solo el marcador de sujeto de la característica, sin contraste: ははは かみ ___ みじかいです。",
+      "hint": "El tema es mi madre; lo que es corto es su pelo.",
+      "explanation": "は introduce el tema y が marca la característica descrita: el pelo de mi madre es corto. No se pide una lectura de contraste.",
+      "answers": [
+        "が"
+      ]
+    }
+  ]
+}

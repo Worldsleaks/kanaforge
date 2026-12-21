@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.18.0 — Reproducible editorial audit and cue precision
+
+Three append-only cue revisions clarify frequency, an explicit closed noun list and the neutral subject marker in a body description. No active-count or mastery-anchor change; `cf-180` replaces only those three IDs in new exams, with all earlier banks and scoring contracts retained. Kana contrast diagnostics now resolve Unicode-equivalent glyphs, deduplicate repeated event IDs, ignore negative/future timestamps and recognize explicit assistance on glyph observations without rewriting the ledger.
+
+`npm run audit` performs a deterministic structural scan of active and archived exercises, answer and distractor grading, script stages, prompt collisions, source links, current exam exclusions and variant/revision lineage. It reports per-stage and per-lesson counts in JSON and fails with a nonzero exit code when a structural invariant fails. The release checked 2,569 accepted answers and 5,723 negative cases, no structural errors; two shared prompts reflect distinct audio or complementary skills, not ambiguous duplicates. See [editorial audit](docs/EDITORIAL-AUDIT.md). This is not a native-speaker review or a prediction of passing JLPT N5.
+
 ## 0.17.0 — Contextual practice variants
 
 24 original kana-stage grammar variants (12 recognition, 12 production), one pair per lesson grouping. Each immutable variant refers to a specific active source exercise, inherits that source's lesson, concept, stage and skill, and has its own prompt, answer key and history ID. Variants are explicitly authored; no generated learner responses, fuzzy grading or additional mastery anchors. The compiler rejects unknown, retired or recursively linked sources, wrong lessons, duplicate prompts and script-stage leaks. `content.variants({lesson,stage,concept})` retrieves variant metadata; `content.variantOf(id)` retrieves the immutable source linkage. Use the existing exercise catalogue to retrieve and grade the variant.
