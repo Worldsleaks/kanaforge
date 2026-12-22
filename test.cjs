@@ -641,3 +641,40 @@ test('reading bridge: canonical read-only concept evidence and explicit scope',(
  assert.deepEqual(k.readingBridge.profile([],{concepts:[],now:at}).concepts,[]);
  row.clean=99;assert.equal(k.readingBridge.profile(history,{concepts:[id],now:at}).concepts[0].clean,1);
 });
+
+test('reading practice proposes only explicit canonical due/new anchors and preserves learner state',()=>{
+ const topic='g1.l02.demonstratives',other='g1.l01.identity',at=10000;
+ const keys=k.assessment.profile([],{now:at}).rows.filter(r=>r.concept===topic);
+ const [a,b,c,d]=keys;
+ const history=[{id:'context-001',kind:'answer',x:a.id,time:100,ok:false,assisted:false,method:'kf-'+a.skill},
+ {id:'context-002',kind:'answer',x:b.id,time:101,ok:true,assisted:false,rate:'good',method:'kf-'+b.skill}];
+ const reviews=new Map([[a.id,{due:at}],[b.id,{due:at+1}]]),reserved=[c.id];
+ const before=JSON.stringify({history,reviews:[...reviews],reserved});
+ const p=k.readingBridge.plan(history,{concepts:[topic],reviews,reserved,now:at});
+ assert.deepEqual(p.selected.map(q=>q.id),[a.id,d.id]);
+ assert.deepEqual(p.selected.map(q=>q.reason),['weak-due','unpracticed']);
+ assert.equal(p.waitingCount,1);assert.equal(p.reservedCount,1);assert.equal(p.newCount,1);
+ assert.equal(JSON.stringify({history,reviews:[...reviews],reserved}),before);
+ assert.ok(p.selected.every(q=>q.concept===topic));
+ assert.equal(k.readingBridge.plan(history,{concepts:[other],reviews,reserved,now:at,newLimit:1}).selected.length,1);
+ assert.equal(k.readingBridge.plan(history,{concepts:[topic],reviews:new Map(),reserved,now:at,newLimit:0}).selected.length,0);
+ assert.equal(k.readingBridge.plan(history,{concepts:[topic],now:at,lesson:1}).outOfScope[0],topic);
+});
+test('reading practice rejects malformed requests and snapshots cannot bypass a schedule change',()=>{
+ const concept='g1.l02.demonstratives',at=10000,opts={concepts:[concept],now:at};
+ const p=k.readingBridge.plan([],opts);
+ assert.equal(p.selected.length,3);assert.equal(new Set(p.selected.map(q=>q.id)).size,3);
+ assert.equal(new Set(p.selected.map(q=>q.skill)).size,2);
+ const reserved=p.selected.map(q=>q.id);
+ const next=k.readingBridge.plan([],{...opts,reserved});
+ assert.ok(next.selected.every(q=>!reserved.includes(q.id)));
+ const reviews=Object.fromEntries(p.selected.map(q=>[q.id,{due:at+1}]));
+ assert.ok(k.readingBridge.plan([],{...opts,reviews}).selected.every(q=>!reserved.includes(q.id)));
+ assert.throws(()=>k.readingBridge.plan([],{...opts,concepts:Array(1)}),TypeError);
+ assert.throws(()=>k.readingBridge.plan([],{...opts,reserved:Array(1)}),TypeError);
+ assert.throws(()=>k.readingBridge.plan([],{...opts,limit:7}),TypeError);
+ assert.throws(()=>k.readingBridge.plan([],{...opts,limit:3,newLimit:4}),TypeError);
+ const corrupted=Object.fromEntries(p.selected.map(q=>[q.id,{due:NaN}]));
+ assert.ok(k.readingBridge.plan([],{...opts,reviews:corrupted}).selected.every(q=>!reserved.includes(q.id)));
+ assert.equal(k.readingBridge.plan([],{...opts,concepts:[]}).selected.length,0);
+});

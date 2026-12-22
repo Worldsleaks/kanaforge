@@ -1,6 +1,8 @@
 # KanaForge · かな
 
-**Reading bridge (0.22.1):** `KanaForge.readingBridge.profile(history, {concepts, stage, lesson, now})` returns a read-only aggregate of canonical concept evidence for KotobaBridge and Hikari. Reading or opening a topic grants no credit; recognition, production and delayed evidence are separate. [Contract](docs/READING-BRIDGE.md).
+**Reading bridge (0.23.0):** `KanaForge.readingBridge.profile(history, {concepts, stage, lesson, now})` returns a read-only aggregate of canonical concept evidence for KotobaBridge and Hikari. Reading or opening a topic grants no credit; recognition, production and delayed evidence are separate. [Contract](docs/READING-BRIDGE.md).
+
+`readingBridge.plan(history, {concepts, reviews, reserved, stage, lesson, now})` proposes at most six existing canonical exercises (maximum three new by default) for explicitly selected concepts, prioritizing due weak/unconfirmed evidence, avoiding reserved and future reviews. It is read-only and creates no learning event. [Context practice](docs/READING-PRACTICE.md).
 
 
 ## 0.22.0 — Cumulative assessment and delayed recall

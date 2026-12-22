@@ -1,7 +1,7 @@
-/* KanaForge 0.22.1 — dependency-free kana catalogue, checking and practice planning. */
+/* KanaForge 0.23.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.22.1';
+  const version = '0.23.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -1332,12 +1332,16 @@ const KanaForge = (() => {
   const assessment=Object.freeze({horizons:()=>assessmentHorizons.slice(),profile:assessmentProfile,plan:assessmentPlan});
   // Read-only, aggregate projection for KotobaBridge and other readers.
   // Never fabricates exposure or practice, and does not expose event or anchor IDs.
-  function readingBridgeProfile(history,{concepts,stage='beginner',lesson=12,now=Date.now()}={}){
+  function readingConcepts(concepts){
     if(!Array.isArray(concepts)||concepts.length>curriculumIndex.length)
       throw new TypeError('Expected unique known curriculum concept IDs');
     const requested=Array.from(concepts); // Materialize holes as undefined; never return sparse rows.
     if(new Set(requested).size!==requested.length||requested.some(id=>typeof id!=='string'||!curriculumIndex.some(c=>c.id===id)))
       throw new TypeError('Expected unique known curriculum concept IDs');
+    return requested;
+  }
+  function readingBridgeProfile(history,{concepts,stage='beginner',lesson=12,now=Date.now()}={}){
+    const requested=readingConcepts(concepts);
     const profile=assessmentProfile(history,{stage,lesson,now});
     const rowsById=new Map(profile.concepts.map(c=>[c.id,c]));
     return {schemaVersion:'1.0.0',stage,lesson,concepts:requested.map(id=>{
@@ -1351,7 +1355,50 @@ const KanaForge = (() => {
         delayed7Confirmed:sum.horizons[7].confirmed};
     })};
   }
-  const readingBridge=Object.freeze({profile:readingBridgeProfile});
+  // Read-only candidate plan for explicitly selected concepts. Existing scheduler
+  // dates, current reservations and the canonical curriculum are authoritative.
+  function readingBridgePlan(history,{concepts,stage='beginner',lesson=12,now=Date.now(),reviews={},reserved=[],limit=6,newLimit=3}={}){
+    const requested=new Set(readingConcepts(concepts));
+    if(!Number.isInteger(limit)||limit<1||limit>6||!Number.isInteger(newLimit)||newLimit<0||newLimit>limit||
+      !reviews||typeof reviews!=='object'||Array.isArray(reviews)||!Array.isArray(reserved)||reserved.length>10000||
+      Array.from(reserved).some(id=>typeof id!=='string'||!id.length||id.length>200))
+      throw new TypeError('Invalid reading practice bounds');
+    const blocked=new Set(reserved),profile=assessmentProfile(history,{stage,lesson,now});
+    const has=id=>reviews instanceof Map?reviews.has(id):Object.hasOwn(reviews,id);
+    const get=id=>reviews instanceof Map?reviews.get(id):reviews[id];
+    let reservedCount=0,waitingCount=0,unavailableCount=0;
+    const pool=[];
+    for(const row of profile.rows){
+      if(!requested.has(row.concept))continue;
+      if(blocked.has(row.id)){reservedCount++;continue;}
+      if(has(row.id)){
+        const review=get(row.id);
+        if(!review||!Number.isFinite(review.due)||review.due<0){unavailableCount++;continue;}
+        if(review.due>now){waitingCount++;continue;}
+        const outcome=row.latest?.outcome;
+        const reason=['incorrect','assisted'].includes(outcome)?'weak-due':outcome==='unconfirmed'?'unconfirmed-due':'due';
+        pool.push({...row,due:review.due,fresh:false,rank:reason==='weak-due'?0:reason==='unconfirmed-due'?1:2,reason});
+      }else if(!row.latest){
+        pool.push({...row,due:now,fresh:true,rank:3,reason:'unpracticed'});
+      }else unavailableCount++; // History without a schedule is not evidence that a review is due.
+    }
+    const available=pool.length,selected=[],conceptCount=new Map(),skillCount=new Map();
+    const count=(m,key)=>m.get(key)||0;
+    let newCount=0;
+    while(selected.length<limit){
+      const eligible=pool.filter(x=>!x.fresh||newCount<newLimit);
+      if(!eligible.length)break;
+      eligible.sort((a,b)=>a.rank-b.rank||count(conceptCount,a.concept)-count(conceptCount,b.concept)||
+        count(skillCount,a.skill)-count(skillCount,b.skill)||a.due-b.due||a.lesson-b.lesson||
+        (a.id<b.id?-1:a.id>b.id?1:0));
+      const q=eligible[0];pool.splice(pool.indexOf(q),1);newCount+=Number(q.fresh);
+      selected.push({id:q.id,concept:q.concept,lesson:q.lesson,skill:q.skill,reason:q.reason});
+      conceptCount.set(q.concept,count(conceptCount,q.concept)+1);skillCount.set(q.skill,count(skillCount,q.skill)+1);
+    }
+    return {schemaVersion:'1.0.0',stage,lesson,selected,available,newCount,reservedCount,waitingCount,unavailableCount,
+      outOfScope:[...requested].filter(id=>curriculumIndex.find(c=>c.id===id).lesson>lesson)};
+  }
+  const readingBridge=Object.freeze({profile:readingBridgeProfile,plan:readingBridgePlan});
   return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;

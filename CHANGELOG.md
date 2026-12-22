@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.23.0
+
+- Add explicit reading-related practice planner: stable canonical anchors, existing due dates, fresh limit, shared reservations, recognition/production diversity.
+- Treat a missing schedule after real practice as unavailable, not due. No grading, scheduler, bank or event schema changes.
+
 ## 0.22.1
 
 - Hotfix: reject sparse concept arrays instead of returning sparse evidence rows.
