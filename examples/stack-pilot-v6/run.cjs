@@ -1,0 +1,35 @@
+'use strict';
+// Consolidation pilot: explicit handoff → canonical grade → replay-safe
+// evidence → recovery, no raw answers in persisted synthetic history.
+const a=require('node:assert/strict'),path=require('node:path'),k=require('../../index.cjs'),S=k.stackIntegration,G=k.grammarAdaptive;
+if(process.argv.length!==4)throw Error('Usage: node examples/stack-pilot-v6/run.cjs KB-0.11.0 KB-0.11.1');
+const old=require(path.resolve(process.argv[2],'src','bridge.cjs')),kb=require(path.resolve(process.argv[3],'src','bridge.cjs')),D=86400000,T=40*D;
+a.equal(k.version,'0.35.1');a.equal(old.VERSION,'0.11.0');a.equal(kb.VERSION,'0.11.1');
+a.deepEqual(S.contractInfo().mapping,kb.courseMapping());
+const turns=[{speaker:'a',text:'駅はどこですか。'},{speaker:'b',text:'駅はあそこです！？'}];
+a.equal(old.analyzeDialogue(turns).exchanges.length,1);a.equal(kb.analyzeDialogue(turns).exchanges.length,0);
+const text=turns[0].text,course=kb.analyzeCourse(text),links=course.links.filter(l=>course.analysis.matches[l.matchIndex].surface==='どこ'&&l.conceptIds.includes('g1.l02.location'));
+a.equal(links.length,1);
+const request=kb.contextHandoff(text,links.map(({matchIndex,candidateIndex})=>({matchIndex,candidateIndex})),{requestId:'00000000-0000-4000-8000-000000000001',createdAt:T,source:'reader'});
+a.deepEqual(request,old.contextHandoff(text,links.map(({matchIndex,candidateIndex})=>({matchIndex,candidateIndex})),{requestId:'00000000-0000-4000-8000-000000000001',createdAt:T,source:'reader'}));
+const opts={stage:'beginner',lesson:7,now:T,limit:4,newLimit:2},proposal=S.planHandoff([],request,opts);
+const known=G.catalogue().flatMap(c=>c.items),q=proposal.proposal.selected.map(p=>k.exam.item(p.id)).find(q=>q?.format==='choice'&&known.some(c=>c.id===q.id));a.ok(q);
+a.equal(G.plan([],{now:T}).selected.length,0);
+const correct=q.answers[0],wrong=q.options.find(o=>!q.answers.includes(o.id)).id;
+const envelope=(id,time,response,assisted=false)=>{const grade=k.exercises.grade(q,response,{assisted});return {schemaVersion:'1.0.0',kind:'learning-outcome',curriculum:'kanaforge-genki-aligned-g1',curriculumVersion:'1.0.0',stage:'beginner',lesson:7,purpose:'practice',event:{id:'10000000-0000-4000-8000-'+String(id).padStart(12,'0'),kind:'answer',x:q.id,time,ok:grade.correct,rate:grade.rate,assisted:grade.assisted}};};
+const wrongEvent=envelope(1,T,wrong);
+let ledger=S.reconcileOutcomeBatch(S.emptyOutcomeLedger(),[wrongEvent],{now:T}).ledger;
+const read=now=>S.historyFromLedger(ledger,{now}),item=(now)=>G.profile(read(now),{now}).rows.flatMap(r=>r.items).find(x=>x.id===q.id);
+a.equal(item(T).state,'incorrect');a.ok(G.plan(read(T),{now:T}).selected.some(p=>p.sourceId===q.id));
+const replay=S.reconcileOutcomeBatch(ledger,[wrongEvent],{now:T});
+a.deepEqual(replay.ledger,ledger);a.equal(read(T).length,1);
+a.equal(item(T+30*D).state,'incorrect');a.equal(item(T+30*D+1).state,'stale');
+const assisted=envelope(2,T+D,correct,true);a.equal(assisted.event.assisted,true);a.equal(assisted.event.ok,true);
+ledger=S.reconcileOutcomeBatch(ledger,[assisted],{now:T+D}).ledger;
+a.equal(item(T+D).state,'assisted');
+const clean=envelope(3,T+7*D,correct);a.equal(clean.event.ok,true);a.equal(clean.event.assisted,false);
+ledger=S.reconcileOutcomeBatch(ledger,[clean],{now:T+7*D}).ledger;
+a.equal(item(T+7*D).state,'clean');a.equal(G.plan(read(T+7*D),{now:T+7*D}).selected.length,0);
+a.equal(read(T+7*D).length,3);a.equal(k.scenarioAssessment.profile(read(T+7*D),{now:T+7*D}).totals.seen,0);
+a.ok(ledger.outcomes.every(x=>!Object.hasOwn(x.event,'response')));
+console.log(JSON.stringify({bridge:kb.VERSION,kanaforge:k.version,synthetic:true,ambiguousExchangeSuppressed:true,exactHandoffParity:true,wrongToAssistedToClean:true,replayIdempotent:true,expirationBoundary:true,holdoutCredit:false,rawResponsesPersisted:false}));

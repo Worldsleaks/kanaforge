@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.35.1 — Adaptive evidence and contract consolidation
+
+Avoid recycling simultaneous clean alternatives; preserve scarce new-item quota when an equivalent due item can help another difficulty. Strict profile/plan shape checks and a sixth pinned offline pilot validate recovery, expiration, and replay. No curriculum or exercise-bank expansion. [Audit](docs/AUDIT-0.35.1.md).
+
 ## 0.35.0 — Grammar-specific adaptive reinforcement
 
 New opt-in `grammarAdaptive.catalogue/profile/plan` over 36 stable concepts and 162 existing ordinary targets. Separate recognition and production difficulty, explicit independent grade requirements, 30-day item-level evidence, due/new and reservation-aware reinforcement. No new exercise bank or scheduler; the fifth pinned offline pilot demonstrates dialogue → explicit context handoff → actual grade → adaptive suggestion. [Model](docs/GRAMMAR-ADAPTIVE.md) · [Audit](docs/AUDIT-0.35.0.md).

@@ -57,3 +57,30 @@ test('0.35: browser VM parity and frozen previous content where adaptive signals
  const h=[e(sample,'bad')],o={now:T,lesson:1};const json=fn=>JSON.parse(vm.runInContext(`JSON.stringify(KanaForge.grammarAdaptive.${fn}(${JSON.stringify(h)},${JSON.stringify(o)}))`,ctx));
  a.deepEqual(json('profile'),G.profile(h,o));a.deepEqual(json('plan'),G.plan(h,o));
 });
+test('0.35.1: simultaneous clean alternatives cannot be immediately recycled as remediation',()=>{
+ const h=[e(sample,'bad'),e(other,'good',T,clean)],reviews={[other.id]:{due:T}};
+ a.equal(item(h,sample).state,'incorrect');a.equal(item(h,other).state,'clean');
+ a.equal(G.plan(h,{now:T,lesson:1,reviews}).selected.length,0);
+ a.equal(G.plan([e(sample,'bad'),e(other,'good',T-1,clean)],{now:T,lesson:1,reviews}).selected[0].id,other.id);
+ a.deepEqual(G.plan([...h].reverse(),{now:T,lesson:1,reviews}),G.plan(h,{now:T,lesson:1,reviews}));
+});
+test('0.35.1: a due equivalent preserves the scarce new quota for a different weak concept',()=>{
+ const second=C[1].items.find(q=>q.skill==='recognition'),h=[e(sample,'bad',T),e(second,'bad2',T-1)],reviews={[sample.id]:{due:T}},opts={now:T,lesson:1,limit:2,newLimit:1,reviews};
+ const p=G.plan(h,opts);a.equal(p.selected.length,2);a.equal(p.selected[0].id,sample.id);a.equal(p.selected[0].reason,'due');a.equal(p.selected[1].concept,second.concept);a.equal(p.newCount,1);
+ a.deepEqual(G.plan([...h].reverse(),opts),p);
+ a.equal(G.plan(h,{...opts,limit:1}).selected[0].reason,'new');
+ a.equal(G.plan(h,{...opts,reviews:{[sample.id]:{due:T+1}}}).selected.length,1);
+ a.equal(G.plan(h,{...opts,reserved:[sample.id]}).selected.length,1);
+});
+test('0.35.1: recovery, exposure, aging and replay remain separate across every concept/skill',()=>{
+ for(const c of C)for(const skill of ['recognition','production']){
+  const [q,alternate]=c.items.filter(x=>x.skill===skill),t=T-30*D;
+  const weak=e(q,'weak',t),exposure=e(q,'exposed',T,{kind:'skip'}),resolved=e(q,'recovered',T+1,clean);
+  a.equal(item([weak,exposure],q,T).state,'incorrect');
+  a.equal(item([weak,exposure],q,T+1).state,'stale');
+  a.equal(item([weak,resolved,exposure],q,T+1).state,'clean');
+  a.deepEqual(G.profile([weak,exposure,weak],{now:T}),G.profile([exposure,weak],{now:T}));
+  if(alternate)a.equal(item([weak,e(alternate,'other-clean',T,clean)],q).state,'incorrect');
+  a.equal(G.plan([weak,resolved],{now:T+1}).selected.length,0);
+ }
+});

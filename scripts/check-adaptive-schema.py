@@ -20,3 +20,16 @@ for kind,rows in outputs.items():
     for extra in ({'id':'@kf:probe.p340.distance'},{'state':'unseen','lastExposureAt':1},{'kind':'context' if x['items'][0]['kind']!='context' else 'anchor'}):
      assert not v.is_valid({**row,key:[{**x,'items':[{**x['items'][0],**extra}]+x['items'][1:]}]+row[key][1:]})
   print(f'grammar-adaptive {kind} case {i+1}: valid')
+  if kind=='profile':
+   assert not v.is_valid({**row,'rows':[row['rows'][0]]+row['rows'][:-1]})
+   assert not v.is_valid({**row,'lesson':1})
+   first=row['rows'][0]
+   wrong_counts={**first['counts'],'unseen':first['counts']['unseen']+1}
+   assert not v.is_valid({**row,'rows':[{**first,'counts':wrong_counts}]+row['rows'][1:]})
+   wrong_status='needs-reinforcement' if first['status']!='needs-reinforcement' else 'insufficient-evidence'
+   assert not v.is_valid({**row,'rows':[{**first,'status':wrong_status}]+row['rows'][1:]})
+  else:
+   assert not v.is_valid({**row,'newCount':row['newCount']+1})
+   if row['selected']:
+    assert not v.is_valid({**row,'selected':[row['selected'][0]]*2,'available':2,'newCount':2 if row['selected'][0]['reason']=='new' else 0})
+    assert not v.is_valid({**row,'available':0})

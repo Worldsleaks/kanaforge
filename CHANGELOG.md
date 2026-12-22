@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.35.1 — 2026-12-22
+
+- Exclude simultaneous clean alternatives from immediate same-skill remediation; preserve scarce new quota by using equivalent due practice when another weakness lacks a due alternative.
+- Strengthen v1 adaptive profile/plan schema validation for exact scope and row membership, item-state counts/status, unique concept/skill proposals and new quota counts.
+- Add recovery/expiration/replay regression checks across all concept/skill rows and sixth pinned bridge pilot. No new exercises, curriculum or scheduling writes. [Audit](docs/AUDIT-0.35.1.md).
+
 ## 0.35.0 — 2026-12-22
 
 - Add opt-in `grammarAdaptive` catalogue, profile and plan across 36 stable concepts and 162 active existing targets, separate recognition/production evidence and a 30-day window.

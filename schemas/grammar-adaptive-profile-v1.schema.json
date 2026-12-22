@@ -89,7 +89,801 @@
         "$ref": "#/$defs/row"
       },
       "minItems": 6,
-      "maxItems": 72
+      "maxItems": 72,
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l01.identity"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l01.identity"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l01.questions"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l01.questions"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l01.possession"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l01.possession"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l02.demonstratives"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l02.demonstratives"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l02.negation"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l02.negation"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l02.location"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l02.location"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l03.polite-verbs"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l03.polite-verbs"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l03.object-place"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l03.object-place"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l03.time-destination"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l03.time-destination"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l04.existence"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l04.existence"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l04.past-polite"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l04.past-polite"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l04.relative-place"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l04.relative-place"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l05.i-adjectives"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l05.i-adjectives"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l05.na-adjectives"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l05.na-adjectives"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l05.likes"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l05.likes"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l06.te-form"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l06.te-form"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l06.permission"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l06.permission"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l06.sequence-reason"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l06.sequence-reason"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l07.progressive"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l07.progressive"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l07.adjective-link"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l07.adjective-link"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l07.purpose"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l07.purpose"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l08.dictionary"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l08.dictionary"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l08.short-negative"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l08.short-negative"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l08.quotations"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l08.quotations"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l09.short-past"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l09.short-past"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l09.modification"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l09.modification"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l09.not-yet"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l09.not-yet"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l10.comparison"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l10.comparison"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l10.superlative-change"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l10.superlative-change"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l10.intention"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l10.intention"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l11.desire"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l11.desire"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l11.examples"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l11.examples"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l11.experience"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l11.experience"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l12.explanation"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l12.explanation"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l12.advice"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l12.advice"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l12.obligation"
+            },
+            "skill": {
+              "const": "recognition"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l12.obligation"
+            },
+            "skill": {
+              "const": "production"
+            }
+          }
+        }
+      ]
     },
     "limitations": {
       "type": "array",
@@ -184,31 +978,38 @@
           "properties": {
             "incorrect": {
               "type": "integer",
-              "minimum": 0
+              "minimum": 0,
+              "maximum": 5
             },
             "assisted": {
               "type": "integer",
-              "minimum": 0
+              "minimum": 0,
+              "maximum": 5
             },
             "clean": {
               "type": "integer",
-              "minimum": 0
+              "minimum": 0,
+              "maximum": 5
             },
             "unconfirmed": {
               "type": "integer",
-              "minimum": 0
+              "minimum": 0,
+              "maximum": 5
             },
             "stale": {
               "type": "integer",
-              "minimum": 0
+              "minimum": 0,
+              "maximum": 5
             },
             "unseen": {
               "type": "integer",
-              "minimum": 0
+              "minimum": 0,
+              "maximum": 5
             },
             "exposure-only": {
               "type": "integer",
-              "minimum": 0
+              "minimum": 0,
+              "maximum": 5
             }
           },
           "required": [
@@ -5333,6 +6134,1297 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "incorrect": {
+                    "const": 0
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "incorrect"
+                    }
+                  }
+                },
+                "minContains": 0,
+                "maxContains": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "incorrect": {
+                    "const": 1
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "incorrect"
+                    }
+                  }
+                },
+                "minContains": 1,
+                "maxContains": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "incorrect": {
+                    "const": 2
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "incorrect"
+                    }
+                  }
+                },
+                "minContains": 2,
+                "maxContains": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "incorrect": {
+                    "const": 3
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "incorrect"
+                    }
+                  }
+                },
+                "minContains": 3,
+                "maxContains": 3
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "incorrect": {
+                    "const": 4
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "incorrect"
+                    }
+                  }
+                },
+                "minContains": 4,
+                "maxContains": 4
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "incorrect": {
+                    "const": 5
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "incorrect"
+                    }
+                  }
+                },
+                "minContains": 5,
+                "maxContains": 5
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "assisted": {
+                    "const": 0
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "assisted"
+                    }
+                  }
+                },
+                "minContains": 0,
+                "maxContains": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "assisted": {
+                    "const": 1
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "assisted"
+                    }
+                  }
+                },
+                "minContains": 1,
+                "maxContains": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "assisted": {
+                    "const": 2
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "assisted"
+                    }
+                  }
+                },
+                "minContains": 2,
+                "maxContains": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "assisted": {
+                    "const": 3
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "assisted"
+                    }
+                  }
+                },
+                "minContains": 3,
+                "maxContains": 3
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "assisted": {
+                    "const": 4
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "assisted"
+                    }
+                  }
+                },
+                "minContains": 4,
+                "maxContains": 4
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "assisted": {
+                    "const": 5
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "assisted"
+                    }
+                  }
+                },
+                "minContains": 5,
+                "maxContains": 5
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "clean": {
+                    "const": 0
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "clean"
+                    }
+                  }
+                },
+                "minContains": 0,
+                "maxContains": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "clean": {
+                    "const": 1
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "clean"
+                    }
+                  }
+                },
+                "minContains": 1,
+                "maxContains": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "clean": {
+                    "const": 2
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "clean"
+                    }
+                  }
+                },
+                "minContains": 2,
+                "maxContains": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "clean": {
+                    "const": 3
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "clean"
+                    }
+                  }
+                },
+                "minContains": 3,
+                "maxContains": 3
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "clean": {
+                    "const": 4
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "clean"
+                    }
+                  }
+                },
+                "minContains": 4,
+                "maxContains": 4
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "clean": {
+                    "const": 5
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "clean"
+                    }
+                  }
+                },
+                "minContains": 5,
+                "maxContains": 5
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "unconfirmed": {
+                    "const": 0
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "unconfirmed"
+                    }
+                  }
+                },
+                "minContains": 0,
+                "maxContains": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "unconfirmed": {
+                    "const": 1
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "unconfirmed"
+                    }
+                  }
+                },
+                "minContains": 1,
+                "maxContains": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "unconfirmed": {
+                    "const": 2
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "unconfirmed"
+                    }
+                  }
+                },
+                "minContains": 2,
+                "maxContains": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "unconfirmed": {
+                    "const": 3
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "unconfirmed"
+                    }
+                  }
+                },
+                "minContains": 3,
+                "maxContains": 3
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "unconfirmed": {
+                    "const": 4
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "unconfirmed"
+                    }
+                  }
+                },
+                "minContains": 4,
+                "maxContains": 4
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "unconfirmed": {
+                    "const": 5
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "unconfirmed"
+                    }
+                  }
+                },
+                "minContains": 5,
+                "maxContains": 5
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "stale": {
+                    "const": 0
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "stale"
+                    }
+                  }
+                },
+                "minContains": 0,
+                "maxContains": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "stale": {
+                    "const": 1
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "stale"
+                    }
+                  }
+                },
+                "minContains": 1,
+                "maxContains": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "stale": {
+                    "const": 2
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "stale"
+                    }
+                  }
+                },
+                "minContains": 2,
+                "maxContains": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "stale": {
+                    "const": 3
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "stale"
+                    }
+                  }
+                },
+                "minContains": 3,
+                "maxContains": 3
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "stale": {
+                    "const": 4
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "stale"
+                    }
+                  }
+                },
+                "minContains": 4,
+                "maxContains": 4
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "stale": {
+                    "const": 5
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "stale"
+                    }
+                  }
+                },
+                "minContains": 5,
+                "maxContains": 5
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "unseen": {
+                    "const": 0
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "unseen"
+                    }
+                  }
+                },
+                "minContains": 0,
+                "maxContains": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "unseen": {
+                    "const": 1
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "unseen"
+                    }
+                  }
+                },
+                "minContains": 1,
+                "maxContains": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "unseen": {
+                    "const": 2
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "unseen"
+                    }
+                  }
+                },
+                "minContains": 2,
+                "maxContains": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "unseen": {
+                    "const": 3
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "unseen"
+                    }
+                  }
+                },
+                "minContains": 3,
+                "maxContains": 3
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "unseen": {
+                    "const": 4
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "unseen"
+                    }
+                  }
+                },
+                "minContains": 4,
+                "maxContains": 4
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "unseen": {
+                    "const": 5
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "unseen"
+                    }
+                  }
+                },
+                "minContains": 5,
+                "maxContains": 5
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "exposure-only": {
+                    "const": 0
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "exposure-only"
+                    }
+                  }
+                },
+                "minContains": 0,
+                "maxContains": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "exposure-only": {
+                    "const": 1
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "exposure-only"
+                    }
+                  }
+                },
+                "minContains": 1,
+                "maxContains": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "exposure-only": {
+                    "const": 2
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "exposure-only"
+                    }
+                  }
+                },
+                "minContains": 2,
+                "maxContains": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "exposure-only": {
+                    "const": 3
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "exposure-only"
+                    }
+                  }
+                },
+                "minContains": 3,
+                "maxContains": 3
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "exposure-only": {
+                    "const": 4
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "exposure-only"
+                    }
+                  }
+                },
+                "minContains": 4,
+                "maxContains": 4
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "exposure-only": {
+                    "const": 5
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "contains": {
+                  "properties": {
+                    "state": {
+                      "const": "exposure-only"
+                    }
+                  }
+                },
+                "minContains": 5,
+                "maxContains": 5
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "needs-reinforcement"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "counts": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "incorrect": {
+                        "minimum": 1
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "assisted": {
+                        "minimum": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "unconfirmed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "incorrect": {
+                    "const": 0
+                  },
+                  "assisted": {
+                    "const": 0
+                  },
+                  "unconfirmed": {
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "no-current-difficulty"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "incorrect": {
+                    "const": 0
+                  },
+                  "assisted": {
+                    "const": 0
+                  },
+                  "unconfirmed": {
+                    "const": 0
+                  },
+                  "clean": {
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "insufficient-evidence"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "counts": {
+                "properties": {
+                  "incorrect": {
+                    "const": 0
+                  },
+                  "assisted": {
+                    "const": 0
+                  },
+                  "unconfirmed": {
+                    "const": 0
+                  },
+                  "clean": {
+                    "const": 0
+                  }
+                }
+              }
+            }
+          }
         }
       ]
     },
@@ -5578,5 +7670,571 @@
         }
       ]
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "minItems": 6,
+            "maxItems": 6
+          },
+          "totals": {
+            "properties": {
+              "recognition": {
+                "properties": {
+                  "available": {
+                    "const": 3
+                  },
+                  "needsReinforcement": {
+                    "maximum": 3
+                  },
+                  "unconfirmed": {
+                    "maximum": 3
+                  }
+                }
+              },
+              "production": {
+                "properties": {
+                  "available": {
+                    "const": 3
+                  },
+                  "needsReinforcement": {
+                    "maximum": 3
+                  },
+                  "unconfirmed": {
+                    "maximum": 3
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 2
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "minItems": 12,
+            "maxItems": 12
+          },
+          "totals": {
+            "properties": {
+              "recognition": {
+                "properties": {
+                  "available": {
+                    "const": 6
+                  },
+                  "needsReinforcement": {
+                    "maximum": 6
+                  },
+                  "unconfirmed": {
+                    "maximum": 6
+                  }
+                }
+              },
+              "production": {
+                "properties": {
+                  "available": {
+                    "const": 6
+                  },
+                  "needsReinforcement": {
+                    "maximum": 6
+                  },
+                  "unconfirmed": {
+                    "maximum": 6
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 3
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "minItems": 18,
+            "maxItems": 18
+          },
+          "totals": {
+            "properties": {
+              "recognition": {
+                "properties": {
+                  "available": {
+                    "const": 9
+                  },
+                  "needsReinforcement": {
+                    "maximum": 9
+                  },
+                  "unconfirmed": {
+                    "maximum": 9
+                  }
+                }
+              },
+              "production": {
+                "properties": {
+                  "available": {
+                    "const": 9
+                  },
+                  "needsReinforcement": {
+                    "maximum": 9
+                  },
+                  "unconfirmed": {
+                    "maximum": 9
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 4
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "minItems": 24,
+            "maxItems": 24
+          },
+          "totals": {
+            "properties": {
+              "recognition": {
+                "properties": {
+                  "available": {
+                    "const": 12
+                  },
+                  "needsReinforcement": {
+                    "maximum": 12
+                  },
+                  "unconfirmed": {
+                    "maximum": 12
+                  }
+                }
+              },
+              "production": {
+                "properties": {
+                  "available": {
+                    "const": 12
+                  },
+                  "needsReinforcement": {
+                    "maximum": 12
+                  },
+                  "unconfirmed": {
+                    "maximum": 12
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 5
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "minItems": 30,
+            "maxItems": 30
+          },
+          "totals": {
+            "properties": {
+              "recognition": {
+                "properties": {
+                  "available": {
+                    "const": 15
+                  },
+                  "needsReinforcement": {
+                    "maximum": 15
+                  },
+                  "unconfirmed": {
+                    "maximum": 15
+                  }
+                }
+              },
+              "production": {
+                "properties": {
+                  "available": {
+                    "const": 15
+                  },
+                  "needsReinforcement": {
+                    "maximum": 15
+                  },
+                  "unconfirmed": {
+                    "maximum": 15
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 6
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "minItems": 36,
+            "maxItems": 36
+          },
+          "totals": {
+            "properties": {
+              "recognition": {
+                "properties": {
+                  "available": {
+                    "const": 18
+                  },
+                  "needsReinforcement": {
+                    "maximum": 18
+                  },
+                  "unconfirmed": {
+                    "maximum": 18
+                  }
+                }
+              },
+              "production": {
+                "properties": {
+                  "available": {
+                    "const": 18
+                  },
+                  "needsReinforcement": {
+                    "maximum": 18
+                  },
+                  "unconfirmed": {
+                    "maximum": 18
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 7
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "minItems": 42,
+            "maxItems": 42
+          },
+          "totals": {
+            "properties": {
+              "recognition": {
+                "properties": {
+                  "available": {
+                    "const": 21
+                  },
+                  "needsReinforcement": {
+                    "maximum": 21
+                  },
+                  "unconfirmed": {
+                    "maximum": 21
+                  }
+                }
+              },
+              "production": {
+                "properties": {
+                  "available": {
+                    "const": 21
+                  },
+                  "needsReinforcement": {
+                    "maximum": 21
+                  },
+                  "unconfirmed": {
+                    "maximum": 21
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 8
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "minItems": 48,
+            "maxItems": 48
+          },
+          "totals": {
+            "properties": {
+              "recognition": {
+                "properties": {
+                  "available": {
+                    "const": 24
+                  },
+                  "needsReinforcement": {
+                    "maximum": 24
+                  },
+                  "unconfirmed": {
+                    "maximum": 24
+                  }
+                }
+              },
+              "production": {
+                "properties": {
+                  "available": {
+                    "const": 24
+                  },
+                  "needsReinforcement": {
+                    "maximum": 24
+                  },
+                  "unconfirmed": {
+                    "maximum": 24
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 9
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "minItems": 54,
+            "maxItems": 54
+          },
+          "totals": {
+            "properties": {
+              "recognition": {
+                "properties": {
+                  "available": {
+                    "const": 27
+                  },
+                  "needsReinforcement": {
+                    "maximum": 27
+                  },
+                  "unconfirmed": {
+                    "maximum": 27
+                  }
+                }
+              },
+              "production": {
+                "properties": {
+                  "available": {
+                    "const": 27
+                  },
+                  "needsReinforcement": {
+                    "maximum": 27
+                  },
+                  "unconfirmed": {
+                    "maximum": 27
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 10
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "minItems": 60,
+            "maxItems": 60
+          },
+          "totals": {
+            "properties": {
+              "recognition": {
+                "properties": {
+                  "available": {
+                    "const": 30
+                  },
+                  "needsReinforcement": {
+                    "maximum": 30
+                  },
+                  "unconfirmed": {
+                    "maximum": 30
+                  }
+                }
+              },
+              "production": {
+                "properties": {
+                  "available": {
+                    "const": 30
+                  },
+                  "needsReinforcement": {
+                    "maximum": 30
+                  },
+                  "unconfirmed": {
+                    "maximum": 30
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 11
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "minItems": 66,
+            "maxItems": 66
+          },
+          "totals": {
+            "properties": {
+              "recognition": {
+                "properties": {
+                  "available": {
+                    "const": 33
+                  },
+                  "needsReinforcement": {
+                    "maximum": 33
+                  },
+                  "unconfirmed": {
+                    "maximum": 33
+                  }
+                }
+              },
+              "production": {
+                "properties": {
+                  "available": {
+                    "const": 33
+                  },
+                  "needsReinforcement": {
+                    "maximum": 33
+                  },
+                  "unconfirmed": {
+                    "maximum": 33
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 12
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "minItems": 72,
+            "maxItems": 72
+          },
+          "totals": {
+            "properties": {
+              "recognition": {
+                "properties": {
+                  "available": {
+                    "const": 36
+                  },
+                  "needsReinforcement": {
+                    "maximum": 36
+                  },
+                  "unconfirmed": {
+                    "maximum": 36
+                  }
+                }
+              },
+              "production": {
+                "properties": {
+                  "available": {
+                    "const": 36
+                  },
+                  "needsReinforcement": {
+                    "maximum": 36
+                  },
+                  "unconfirmed": {
+                    "maximum": 36
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

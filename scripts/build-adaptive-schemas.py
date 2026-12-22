@@ -19,6 +19,41 @@ for c,skill,items in groups:
 summary=obj({'available':num(0,36),'needsReinforcement':num(0,36),'unconfirmed':num(0,36)})
 profile={'$schema':'https://json-schema.org/draft/2020-12/schema','title':'KanaForge grammar adaptive profile v1',**obj({**base,'totals':obj({'recognition':summary,'production':summary}),'rows':arr(ref('row'),6,72),'limitations':limits}),'$defs':{'row':row,'item':item}}
 plan={'$schema':'https://json-schema.org/draft/2020-12/schema','title':'KanaForge grammar adaptive plan v1',**obj({**base,'available':num(0,162),'newCount':num(0,8),'selected':arr(ref('selection'),0,8),'limitations':limits}),'$defs':{'selection':sel}}
+# Preserve the v1 wire shape but reject duplicate/missing/out-of-scope
+# rows, invented item counts/status and duplicate group selections.
+# Cross-field chronology remains a runtime constraint.
+def condition(props,then):
+    return {'if':{'properties':props},'then':{'properties':then}}
+def exact_contains(match,count):
+    return {'contains':{'properties':match},'minContains':count,'maxContains':count}
+max_members=max(len(items) for _,_,items in groups)
+for state in states:
+    row['properties']['counts']['properties'][state]['maximum']=max_members
+    for n in range(max_members+1):
+        row['allOf'].append(condition({'counts':{'properties':{state:{'const':n}}}},
+                                      {'items':exact_contains({'state':{'const':state}},n)}))
+for status,criteria in [
+    ('needs-reinforcement',{'anyOf':[{'properties':{'incorrect':{'minimum':1}}},{'properties':{'assisted':{'minimum':1}}}]}),
+    ('unconfirmed',{'properties':{'incorrect':{'const':0},'assisted':{'const':0},'unconfirmed':{'minimum':1}}}),
+    ('no-current-difficulty',{'properties':{'incorrect':{'const':0},'assisted':{'const':0},'unconfirmed':{'const':0},'clean':{'minimum':1}}}),
+    ('insufficient-evidence',{'properties':{'incorrect':{'const':0},'assisted':{'const':0},'unconfirmed':{'const':0},'clean':{'const':0}}})]:
+    row['allOf'].append(condition({'status':{'const':status}},{'counts':criteria}))
+profile['properties']['rows']['prefixItems']=[
+    {'$ref':'#/$defs/row','properties':{'concept':{'const':c['concept']},'skill':{'const':skill}}} for c,skill,_ in groups]
+profile['allOf']=[]
+plan['allOf']=[]
+for lesson in range(1,13):
+    count=sum(1 for c in C if c['lesson']<=lesson)
+    profile['allOf'].append(condition({'lesson':{'const':lesson}},
+        {'rows':{'minItems':count*2,'maxItems':count*2},
+         'totals':{'properties':{skill:{'properties':{'available':{'const':count},'needsReinforcement':{'maximum':count},'unconfirmed':{'maximum':count}}} for skill in ['recognition','production']}}}))
+    plan['allOf'].append(condition({'lesson':{'const':lesson}},{'selected':{'items':{'properties':{'lesson':{'maximum':lesson}}}}}))
+for c,skill,_ in groups:
+    plan['allOf'].append({'properties':{'selected':{'contains':{'properties':{'concept':{'const':c['concept']},'skill':{'const':skill}}},'minContains':0,'maxContains':1}}})
+for count in range(9):
+    plan['allOf'].append(condition({'newCount':{'const':count}},{'selected':exact_contains({'reason':{'const':'new'}},count)}))
+    plan['allOf'].append(condition({'available':{'const':count}},{'selected':{'maxItems':count}}))
+
 for kind,x in [('profile',profile),('plan',plan)]:
     path=ROOT/f'schemas/grammar-adaptive-{kind}-v1.schema.json'
     expected=json.dumps(x,indent=2,ensure_ascii=False)+'\n'

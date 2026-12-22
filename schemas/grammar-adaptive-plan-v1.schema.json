@@ -2418,5 +2418,1927 @@
         }
       ]
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "items": {
+              "properties": {
+                "lesson": {
+                  "maximum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 2
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "items": {
+              "properties": {
+                "lesson": {
+                  "maximum": 2
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 3
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "items": {
+              "properties": {
+                "lesson": {
+                  "maximum": 3
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 4
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "items": {
+              "properties": {
+                "lesson": {
+                  "maximum": 4
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 5
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "items": {
+              "properties": {
+                "lesson": {
+                  "maximum": 5
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 6
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "items": {
+              "properties": {
+                "lesson": {
+                  "maximum": 6
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 7
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "items": {
+              "properties": {
+                "lesson": {
+                  "maximum": 7
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 8
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "items": {
+              "properties": {
+                "lesson": {
+                  "maximum": 8
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 9
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "items": {
+              "properties": {
+                "lesson": {
+                  "maximum": 9
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 10
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "items": {
+              "properties": {
+                "lesson": {
+                  "maximum": 10
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 11
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "items": {
+              "properties": {
+                "lesson": {
+                  "maximum": 11
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 12
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "items": {
+              "properties": {
+                "lesson": {
+                  "maximum": 12
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l01.identity"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l01.identity"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l01.questions"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l01.questions"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l01.possession"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l01.possession"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l02.demonstratives"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l02.demonstratives"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l02.negation"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l02.negation"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l02.location"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l02.location"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l03.polite-verbs"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l03.polite-verbs"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l03.object-place"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l03.object-place"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l03.time-destination"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l03.time-destination"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l04.existence"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l04.existence"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l04.past-polite"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l04.past-polite"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l04.relative-place"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l04.relative-place"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l05.i-adjectives"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l05.i-adjectives"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l05.na-adjectives"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l05.na-adjectives"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l05.likes"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l05.likes"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l06.te-form"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l06.te-form"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l06.permission"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l06.permission"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l06.sequence-reason"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l06.sequence-reason"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l07.progressive"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l07.progressive"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l07.adjective-link"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l07.adjective-link"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l07.purpose"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l07.purpose"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l08.dictionary"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l08.dictionary"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l08.short-negative"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l08.short-negative"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l08.quotations"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l08.quotations"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l09.short-past"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l09.short-past"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l09.modification"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l09.modification"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l09.not-yet"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l09.not-yet"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l10.comparison"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l10.comparison"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l10.superlative-change"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l10.superlative-change"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l10.intention"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l10.intention"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l11.desire"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l11.desire"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l11.examples"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l11.examples"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l11.experience"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l11.experience"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l12.explanation"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l12.explanation"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l12.advice"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l12.advice"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l12.obligation"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "selected": {
+          "contains": {
+            "properties": {
+              "concept": {
+                "const": "g1.l12.obligation"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "newCount": {
+            "const": 0
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "contains": {
+              "properties": {
+                "reason": {
+                  "const": "new"
+                }
+              }
+            },
+            "minContains": 0,
+            "maxContains": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "available": {
+            "const": 0
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "newCount": {
+            "const": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "contains": {
+              "properties": {
+                "reason": {
+                  "const": "new"
+                }
+              }
+            },
+            "minContains": 1,
+            "maxContains": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "available": {
+            "const": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "maxItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "newCount": {
+            "const": 2
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "contains": {
+              "properties": {
+                "reason": {
+                  "const": "new"
+                }
+              }
+            },
+            "minContains": 2,
+            "maxContains": 2
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "available": {
+            "const": 2
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "maxItems": 2
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "newCount": {
+            "const": 3
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "contains": {
+              "properties": {
+                "reason": {
+                  "const": "new"
+                }
+              }
+            },
+            "minContains": 3,
+            "maxContains": 3
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "available": {
+            "const": 3
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "maxItems": 3
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "newCount": {
+            "const": 4
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "contains": {
+              "properties": {
+                "reason": {
+                  "const": "new"
+                }
+              }
+            },
+            "minContains": 4,
+            "maxContains": 4
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "available": {
+            "const": 4
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "maxItems": 4
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "newCount": {
+            "const": 5
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "contains": {
+              "properties": {
+                "reason": {
+                  "const": "new"
+                }
+              }
+            },
+            "minContains": 5,
+            "maxContains": 5
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "available": {
+            "const": 5
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "maxItems": 5
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "newCount": {
+            "const": 6
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "contains": {
+              "properties": {
+                "reason": {
+                  "const": "new"
+                }
+              }
+            },
+            "minContains": 6,
+            "maxContains": 6
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "available": {
+            "const": 6
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "maxItems": 6
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "newCount": {
+            "const": 7
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "contains": {
+              "properties": {
+                "reason": {
+                  "const": "new"
+                }
+              }
+            },
+            "minContains": 7,
+            "maxContains": 7
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "available": {
+            "const": 7
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "maxItems": 7
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "newCount": {
+            "const": 8
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "contains": {
+              "properties": {
+                "reason": {
+                  "const": "new"
+                }
+              }
+            },
+            "minContains": 8,
+            "maxContains": 8
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "available": {
+            "const": 8
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "maxItems": 8
+          }
+        }
+      }
+    }
+  ]
 }

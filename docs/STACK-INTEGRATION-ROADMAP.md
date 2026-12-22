@@ -1,14 +1,14 @@
 # Proposed Japanese learning stack integration roadmap
 
-Status: Gate A engine contracts implemented in KotobaBridge 0.11.0 and KanaForge 0.35.0. Host integration still requires separate approval.
+Status: Gate A engine contracts implemented in KotobaBridge 0.11.1 and KanaForge 0.35.1. Host integration still requires separate approval.
 No application deployment or migration is authorized by this document.
 
 ## Current baseline
 
 | Component | State |
 | --- | --- |
-| KotobaBridge | 0.11.0, local linguistic/dialogue analysis, separate grammar v1/v2 frames, indexed Godot pack and strict portable v1 handoff |
-| KanaForge | 0.35.0, adaptive grammar and standalone pedagogy/assessment engine and isolated everyday scenarios, versioned contracts, host replay ledger and separate unified competence evidence |
+| KotobaBridge | 0.11.1, local linguistic/dialogue analysis, separate grammar v1/v2 frames, indexed Godot pack and strict portable v1 handoff |
+| KanaForge | 0.35.1, adaptive grammar and standalone pedagogy/assessment engine and isolated everyday scenarios, versioned contracts, host replay ledger and separate unified competence evidence |
 | Hikari | 4.0.0 frozen pending user validation; embeds KotobaBridge 0.4.0 and KanaForge 0.23.0 |
 | Nihongo Life | Standalone Godot development; native pack infrastructure exists in KotobaBridge but actual game integration is not validated |
 | Supabase | Hikari authentication and optional canonical history synchronization |
@@ -114,3 +114,7 @@ Fourth pinned offline pilot compares four refined grammar clauses with the previ
 ## Dialogue and adaptive grammar — 0.11.0 / 0.35.0
 
 The fifth pinned pilot verifies that dialogue frames and explicit adjacent exchanges introduce no new handoff mapping or automatic learning evidence. Only a genuinely submitted and reconciled practice outcome can inform the new same-concept/same-skill, due/new-aware adaptive planning API. The application validation and approval gates remain unchanged.
+
+## Consolidation gate — 0.11.1 / 0.35.1
+
+Sixth pinned offline pilot reproduces a suppressed ambiguous dialogue reply while holding explicit handoff wire parity, then validates actual synthetic wrong / assisted / clean grades, replay, and inclusive 30-day expiration. Closed contracts and ordinary content are retained. Before 0.12.0 / 0.36.0, prioritize consumer contract verification and tests in real study sessions; no application integration or deployment is approved by these checks.

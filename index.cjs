@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.35.0';
+  const version = '0.35.1';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -2471,7 +2471,7 @@ const KanaForge = (() => {
       if(row.status!=='needs-reinforcement'||holdoutConcepts.has(row.concept))continue;
       const weak=row.items.filter(q=>['incorrect','assisted'].includes(q.state));
       for(const source of weak)for(const target of row.items){
-        if(blocked.has(target.id)||target.state==='clean'&&target.lastObservationAt>source.lastObservationAt)continue;
+        if(blocked.has(target.id)||target.state==='clean'&&target.lastObservationAt>=source.lastObservationAt)continue;
         const r=reviewState(target);if(!r)continue;
         pool.push({id:target.id,concept:row.concept,lesson:row.lesson,skill:row.skill,sourceId:source.id,difficulty:source.state,reason:r.reason,due:r.due,time:source.lastObservationAt,alternate:source.id!==target.id});
       }
@@ -2482,7 +2482,19 @@ const KanaForge = (() => {
     while(selected.length<limit){
       const candidates=pool.filter(x=>!usedIds.has(x.id)&&!usedSkills.has(x.concept+'|'+x.skill)&&(x.reason!=='new'||newCount<newLimit));if(!candidates.length)break;
       candidates.sort((a,b)=>Number(b.difficulty==='incorrect')-Number(a.difficulty==='incorrect')||Number(usedConcepts.has(a.concept))-Number(usedConcepts.has(b.concept))||Number(b.alternate)-Number(a.alternate)||Number(b.reason==='due')-Number(a.reason==='due')||b.time-a.time||a.due-b.due||a.lesson-b.lesson||cmp(a.concept,b.concept)||cmp(a.id,b.id)||cmp(a.sourceId,b.sourceId));
-      const {time,due,alternate,...proposal}=candidates[0];selected.push(proposal);usedIds.add(proposal.id);usedSkills.add(proposal.concept+'|'+proposal.skill);usedConcepts.add(proposal.concept);newCount+=Number(proposal.reason==='new');
+      // Preserve a scarce new-item slot for another weak concept/skill that
+      // has no due alternative. Only substitute a due target of the same
+      // difficulty in the chosen group, never downgrade an incorrect signal.
+      let pick=candidates[0];
+      if(pick.reason==='new'&&newLimit-newCount<limit-selected.length){
+        const group=x=>x.concept+'|'+x.skill,chosen=group(pick),dueGroups=new Set(candidates.filter(x=>x.reason==='due').map(group));
+        const otherNewOnly=new Set(candidates.filter(x=>group(x)!==chosen&&x.reason==='new'&&!dueGroups.has(group(x))).map(group));
+        if(otherNewOnly.size>=newLimit-newCount){
+          const substitute=candidates.find(x=>group(x)===chosen&&x.reason==='due'&&x.difficulty===pick.difficulty);
+          if(substitute)pick=substitute;
+        }
+      }
+      const {time,due,alternate,...proposal}=pick;selected.push(proposal);usedIds.add(proposal.id);usedSkills.add(proposal.concept+'|'+proposal.skill);usedConcepts.add(proposal.concept);newCount+=Number(proposal.reason==='new');
     }
     return {schemaVersion:'1.0.0',stage,lesson,lookbackDays:30,available:new Set(pool.map(q=>q.id)).size,newCount,selected,limitations:[...grammarAdaptiveLimitations]};
   }
