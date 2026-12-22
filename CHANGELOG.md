@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.25.0 — 2026-12-22
+
+- Focused Japanese editorial review: ten append-only revisions (seven text, three choice), including two additional valid accepted answers.
+- New current exam bank `cf-250`; prior banks and exercise rows remain replayable, no active-count increase or retroactive change to grades.
+- Regression tests pin every prior exercise and bank, validate accepted/rejected alternatives and preserve canonical curriculum/context contracts.
+- [Deep scan and source review](docs/AUDIT-0.25.0.md).
+
 ## 0.24.0 — 2026-12-22
 
 - Versioned portable curriculum manifest with inclusive scope and canonical stable IDs; no learner history, answers or schedules.

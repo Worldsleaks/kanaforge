@@ -9,4 +9,10 @@ KanaForge is independent and is not affiliated with GENKI or its publisher. Use 
 
 Initial implementation covers general modern basic kana, dakuten/handakuten and common yōon combinations. Follow-up goals include original word-based practice for vowel duration, small っ and loanword combinations, with a separate stable ID namespace rather than mutating existing glyph IDs. Content should be original, attributed where appropriate, and evaluated by a Japanese speaker or teacher. This is supplementary practice, not a complete GENKI course or certified JLPT assessment.
 
-Reference review: 2026-12-21.
+## Targeted 0.25.0 review
+
+See the [revision ledger and source links](AUDIT-0.25.0.md) for additional
+Japan Foundation, TUFS and Japan Forum grammar references. These inform original
+examples and explicit teaching boundaries; no textbook exercises were copied.
+
+Reference review: 2026-12-22.

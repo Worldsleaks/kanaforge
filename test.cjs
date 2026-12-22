@@ -204,7 +204,7 @@ test('personalized practice prioritizes actual errors, fresh related variants, c
 test('versioned exam bank and branch reconciliation: confirmed prefix, incompatible suffix, recovery',()=>{
  const v1={...k.exam.create([],{seed:123,lesson:12,length:20}),version:1};delete v1.bank;
  const v2=k.exam.create([],{seed:123,lesson:12,length:20});
- assert.equal(v2.bank,'cf-180');assert.deepEqual(k.exam.replay(v1),k.exam.replay({...v2,bank:'g1-060'}));
+ assert.equal(v2.bank,'cf-250');assert.deepEqual(k.exam.replay(v1),k.exam.replay({...v2,bank:'g1-060'}));
  const branch=(outcome,n)=>{let a=[],p='';for(let i=0;i<n;i++){let q=k.exam.replay(v1,a).next; a.push({id:q.id,outcome,step:i,path:p,key:outcome+i});p+=outcome==='correct'?'c':'i';}return a};
  const win=branch('correct',3),lose=branch('incorrect',10);
  let r=k.exam.reconcile(v1,[...win,...lose]);assert.equal(r.state.completed,3);assert.equal(r.path,'ccc');assert.equal(r.discarded,10);
@@ -319,12 +319,12 @@ test('kanji in context: 114 unique characters, separate example words, expanded 
  const c=k.content,kanji=c.kanji({stage:'expanded'});assert.equal(kanji.length,114);assert.equal(new Set(kanji.map(k=>k.glyph)).size,114);assert.equal(c.kanji().length,0);
  for(const row of kanji){const [a,b]=row.examples,targets=c.catalogue({stage:'expanded',concept:row.id}).filter(e=>e.id.startsWith('@kf:cf.p130.'));assert.ok(a.written.includes(row.glyph)&&b.written.includes(row.glyph));assert.notEqual(a.written,b.written);assert.equal(targets.length,2);assert.ok(targets.every(e=>e.stage==='expanded'&&k.exam.item(e.id)));assert.equal(k.exercises.grade(targets[1],b.reading).correct,true);assert.equal(k.exercises.grade(targets[1],b.written).correct,false);}
  assert.equal(k.exam.catalogue({stage:'expanded',bank:'cf-130'}).length,2291);assert.equal(k.exam.catalogue({stage:'beginner',bank:'cf-130'}).length,k.exam.catalogue({stage:'beginner',bank:'cf-110'}).length);
- assert.equal(c.activeCatalogue({stage:'expanded'}).length,1739);assert.equal(c.activeCatalogue().length,1385);assert.equal(c.catalogue({stage:'expanded'}).length,1752);
+ assert.equal(c.activeCatalogue({stage:'expanded'}).length,1739);assert.equal(c.activeCatalogue().length,1385);assert.equal(c.catalogue({stage:'expanded'}).length,1762);
 });
 
 test('editorial revisions preserve all historical IDs and rule them out of new practice',()=>{
  const c=k.content,active=c.activeCatalogue({stage:'expanded'}),archived=c.revisions(),bank=k.exam.catalogue({stage:'expanded'});
- assert.equal(archived.length,13);assert.equal(bank.length,2435);
+ assert.equal(archived.length,23);assert.equal(bank.length,2435);
  const legacy=[...k.exercises.starter('expanded'),...k.curriculum.catalogue({stage:'expanded'}),...k.advanced.catalogue({stage:'expanded'}).filter(e=>!e.id.startsWith('@kf:cf.'))];
  const legacyPrompts=new Set(legacy.map(e=>e.prompt));assert.ok(active.every(e=>!legacyPrompts.has(e.prompt)));
  const script=/[\p{Script=Han}\p{Script=Katakana}ー]/u;
@@ -400,7 +400,7 @@ test('study-only release preserves every published exercise and curriculum byte-
   beginner:['b34cf757785466e1e770d809e1db7d6663c2a0f64fa7c35351274be9862b076e','01065d1cd713554af160e8e27100c3c4c4b4bffb45a8a8f4d18d11213d948960'],
   expanded:['3ce370462318ff3319e7507efb316f4859d296584a43a7d14957d2e8cb0cc8bc','2e5212f8dec3fb1bb6f679d9306aef73da60e27c25d335c117d9d3024f3f574d']
  };
- for(const stage of Object.keys(expected)){assert.equal(hash(k.content.catalogue({stage}).filter(e=>!/^@kf:cf\.p(?:160|170|180)\./.test(e.id))),expected[stage][0]);assert.equal(hash(k.advanced.catalogue({stage}).filter(e=>!/^@kf:cf\.p(?:160|170|180)\./.test(e.id))),expected[stage][1]);assert.equal(hash(k.curriculum.catalogue({stage})),'337a575558b03d4109618bfc20e6d9be3c93e80adb3896189b876158feab0525');}
+ for(const stage of Object.keys(expected)){assert.equal(hash(k.content.catalogue({stage}).filter(e=>!/^@kf:cf\.p(?:160|170|180|250)\./.test(e.id))),expected[stage][0]);assert.equal(hash(k.advanced.catalogue({stage}).filter(e=>!/^@kf:cf\.p(?:160|170|180|250)\./.test(e.id))),expected[stage][1]);assert.equal(hash(k.curriculum.catalogue({stage})),'337a575558b03d4109618bfc20e6d9be3c93e80adb3896189b876158feab0525');}
 });
 
 test('editorial stage guard includes secondary learner-facing fields and keeps retired targets replayable',()=>{
@@ -437,7 +437,7 @@ test('curated alternative answers and local explanatory feedback preserve the gr
 });
 
 test('original contextual variants cover each lesson without replacing sources or changing historic grading',()=>{
- const c=k.content,variants=c.variants(),historical=(stage)=>c.catalogue({stage}).filter(e=>!/^@kf:cf\.p(?:170|180)\./.test(e.id));
+ const c=k.content,variants=c.variants(),historical=(stage)=>c.catalogue({stage}).filter(e=>!/^@kf:cf\.p(?:170|180|250)\./.test(e.id));
  assert.equal(variants.length,24);assert.equal(c.variants({stage:'expanded'}).length,24);assert.equal(new Set(variants.map(v=>v.id)).size,24);
  const hash=a=>require('crypto').createHash('sha256').update(JSON.stringify(a)).digest('hex');
  assert.equal(hash(historical('beginner')),'05fae8237799990ebc37919bbd105a097c85735c0f23b930364da6e81e65d343');
@@ -476,8 +476,8 @@ test('context variant compiler rejects invalid source, lesson, chain, script, du
 test('structural audit checks the complete active and historical catalogue without overstating linguistic validation',()=>{
  const {runAudit,auditRows}=require('./scripts/audit.cjs'),report=runAudit();
  assert.equal(report.ok,true);assert.equal(report.kind,'structural-not-linguistic-certification');assert.deepEqual(report.errors,[]);
- assert.equal(report.scopes.beginner.active,2173);assert.equal(report.scopes.beginner.historical,11);assert.equal(report.scopes.expanded.active,2543);assert.equal(report.scopes.expanded.historical,13);
- assert.equal(report.answerChecks,2569);assert.equal(report.negativeChecks,5723);assert.equal(report.lessons.length,12);
+ assert.equal(report.scopes.beginner.active,2173);assert.equal(report.scopes.beginner.historical,21);assert.equal(report.scopes.expanded.active,2543);assert.equal(report.scopes.expanded.historical,23);
+ assert.equal(report.answerChecks,2581);assert.equal(report.negativeChecks,5739);assert.equal(report.lessons.length,12);
  assert.deepEqual(report.sharedPrompts.map(r=>r.reason).sort(),['distinct-audio','distinct-skill']);
  const e=k.exercises.starter().find(e=>e.format==='text'&&e.normalizer==='ja'),dup={...e,id:'different-id'};
  assert.ok(auditRows([e,e]).errors.some(e=>e.code==='duplicate-id'));
@@ -534,7 +534,7 @@ test('transfer observations remain opt-in and do not alter grades, bank selectio
  const v=k.content.variants()[0],day=86400000,h=[{kind:'answer',id:'source',x:v.of,time:0,ok:true,rate:'good'},{kind:'answer',id:'variant',x:v.id,time:day,ok:true,rate:'good'}];
  const before=JSON.stringify(h),d=k.curriculum.diagnose(h,{now:day}),p=k.memory.plan(h,{now:day,minutes:5});
  const result=k.transfer.profile(h,{now:day});assert.equal(result.totals.firstDelayed,1);assert.equal(result.totals.delayedCurrent,1);
- assert.equal(k.exam.create(h,{now:day}).bank,'cf-180');assert.deepEqual(k.curriculum.diagnose(h,{now:day}),d);assert.deepEqual(k.memory.plan(h,{now:day,minutes:5}),p);assert.equal(JSON.stringify(h),before);
+ assert.equal(k.exam.create(h,{now:day}).bank,'cf-250');assert.deepEqual(k.curriculum.diagnose(h,{now:day}),d);assert.deepEqual(k.memory.plan(h,{now:day,minutes:5}),p);assert.equal(JSON.stringify(h),before);
 });
 
 test('editorially mapped choice distractors offer explicit distinct same-concept practice without leaking responses',()=>{
@@ -681,11 +681,11 @@ test('reading practice rejects malformed requests and snapshots cannot bypass a 
 
 test('interop export is deterministic, canonical, scoped and free of learner/answer data',()=>{
  const fixture=require('./test-fixtures/interop-baseline-v1.json'),hash=x=>require('node:crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex');
- assert.equal(k.version,'0.24.0');
+ assert.equal(k.version,'0.25.0');
  for(const stage of ['beginner','expanded'])for(let maxLesson=1;maxLesson<=12;maxLesson++){
   const r=k.interop.exportCurriculum({stage,maxLesson});assert.deepEqual(r,k.interop.exportCurriculum({stage,maxLesson}));
   assert.deepEqual(r.counts,{lessons:maxLesson,concepts:maxLesson*3,anchors:maxLesson*12});
-  assert.equal(r.curriculum,'kanaforge-genki-aligned-g1');assert.equal(r.curriculumVersion,'1.0.0');assert.equal(r.schemaVersion,'1.0.0');assert.equal(r.engineVersion,'0.24.0');assert.equal(r.stage,stage);
+  assert.equal(r.curriculum,'kanaforge-genki-aligned-g1');assert.equal(r.curriculumVersion,'1.0.0');assert.equal(r.schemaVersion,'1.0.0');assert.equal(r.engineVersion,'0.25.0');assert.equal(r.stage,stage);
   assert.deepEqual(r.lessons.map(l=>l.lesson),Array.from({length:maxLesson},(_,i)=>i+1));
   const anchors=r.lessons.flatMap(l=>l.concepts.flatMap(c=>{assert.equal(c.anchors.length,4);assert.deepEqual(c.anchors.map(a=>a.skill),['recognition','recognition','production','production']);return c.anchors.map(a=>{assert.deepEqual(Object.keys(a),['id','skill','stage','format']);return a.id;});}));
   assert.equal(new Set(anchors).size,anchors.length);assert.deepEqual(anchors,k.curriculum.catalogue({stage}).filter(x=>x.lesson<=maxLesson&&!k.content.isRetired(x.id)).map(x=>x.id));
@@ -698,7 +698,7 @@ test('interop export is deterministic, canonical, scoped and free of learner/ans
 test('interop release preserves every previous exercise and active exam bank hash',()=>{
  const fixture=require('./test-fixtures/interop-baseline-v1.json'),hash=x=>require('node:crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex');
  for(const stage of ['beginner','expanded']){
-  const rows=[...k.exercises.starter(stage),...k.curriculum.catalogue({stage}),...k.advanced.catalogue({stage})];assert.equal(hash(rows),fixture.exerciseCatalogues[stage]);assert.equal(hash(k.exam.catalogue({stage})),fixture.examCatalogues[stage]);
+  const rows=[...k.exercises.starter(stage),...k.curriculum.catalogue({stage}),...k.advanced.catalogue({stage})];assert.equal(hash(rows.filter(e=>!e.id.startsWith('@kf:cf.p250.'))),fixture.exerciseCatalogues[stage]);assert.equal(hash(k.exam.catalogue({stage,bank:'cf-180'})),fixture.examCatalogues[stage]);
  }
 });
 test('interop accepts real KotobaBridge 0.5.0 fixtures and plans exactly through readingBridge',()=>{
@@ -746,4 +746,47 @@ test('interop CLI and browser-style script work without network or module depend
  const cross=JSON.parse(vm.runInContext('JSON.stringify(KanaForge.interop.exportCurriculum({maxLesson:2,stage:"expanded"}))',context));assert.deepEqual(cross,k.interop.exportCurriculum({maxLesson:2,stage:'expanded'}));
  const req=require('./test-fixtures/kotobabridge-context-v1.json').requests[1].request;
  const remote=JSON.parse(vm.runInContext('JSON.stringify(KanaForge.interop.planContext([],'+JSON.stringify(req)+',{now:0}))',context));assert.deepEqual(remote,k.interop.planContext([],req,{now:0}));
+});
+
+test('0.25 editorial revision bank replaces exactly ten prompts; historic catalogue remains addressable',()=>{
+ const rows=require('./content/packs/250.json').revisions,revs=k.content.revisions().filter(r=>r.to.startsWith('@kf:cf.p250.'));
+ assert.equal(rows.length,10);assert.equal(revs.length,10);
+ for(const stage of ['beginner','expanded']){
+  const old=k.exam.catalogue({stage,bank:'cf-180'}),active=k.exam.catalogue({stage,bank:'cf-250'});
+  assert.equal(old.length,active.length);
+  const oldIds=new Set(old.map(e=>e.id)),newIds=new Set(active.map(e=>e.id));
+  assert.deepEqual(new Set([...oldIds].filter(id=>!newIds.has(id))),new Set(revs.map(r=>r.from)));
+  assert.deepEqual(new Set([...newIds].filter(id=>!oldIds.has(id))),new Set(revs.map(r=>r.to)));
+  for(const r of revs){
+   const a=k.exam.item(r.from),b=k.exam.item(r.to);
+   for(const prop of ['concept','skill','stage','difficulty','lesson','normalizer','format','type','domain'])assert.equal(a[prop],b[prop],prop);
+   assert.ok(k.content.isRetired(r.from));assert.ok(!k.content.isRetired(r.to));
+   assert.ok(k.exercises.grade(a,a.answers[0]).correct);
+  }
+ }
+});
+test('0.25 targeted valid Japanese alternatives and explicit teaching boundaries',()=>{
+ const cases=[
+  ['location-register',['どこ','どちら'],['どれ','どんな','ここ']],
+  ['which-bag',['どの'],['どれ','どんな']],
+  ['exist-new-information',['が'],['は','も','を']],
+  ['exist-negative-register',['いません'],['ありません','いない','います']],
+  ['skill-neutral',['が'],['は','も','を']],
+  ['permission-variants',['もいいですか','いいですか'],['はいけません','ください']],
+  ['not-yet-reading',['よんでいません'],['よみません','よみました','よんでいます']]
+ ];
+ for(const [suffix,accepted,rejected] of cases){
+  const e=k.exam.item('@kf:cf.p250.revision.'+suffix);
+  assert.deepEqual(new Set(e.answers),new Set(accepted),suffix);
+  for(const a of accepted){assert.equal(k.exercises.grade(e,a).correct,true,suffix+' '+a);assert.equal(k.exercises.grade(e,a+'。').correct,true);}
+  for(const a of rejected)assert.equal(k.exercises.grade(e,a).correct,false,suffix+' '+a);
+ }
+ for(const [suffix,correct] of [['which-book','どのほん'],['weather-change','Empezó a hacer frío'],['price-excess','Es demasiado caro']]){
+   const e=k.exam.item('@kf:cf.p250.revision.'+suffix);
+   assert.equal(e.options.find(o=>e.answers.includes(o.id)).label,correct);
+   for(const o of e.options)assert.equal(k.exercises.grade(e,o.id).correct,o.label===correct);
+ }
+ // Historical scoring is intentionally not rewritten.
+ assert.equal(k.exercises.grade(k.exam.item('@kf:cf.p100.grammar.this-place.p'),'どちら').correct,false);
+ assert.equal(k.exercises.grade(k.exam.item('@kf:cf.p100.grammar.te-may.p'),'いいですか').correct,false);
 });

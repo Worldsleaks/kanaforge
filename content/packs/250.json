@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "id": "p250",
+  "title": "Content Factory · Precisión lingüística y evaluación justa",
+  "revisions": [
+    {
+      "id": "location-register",
+      "lesson": 2,
+      "replaces": "@kf:cf.p100.grammar.this-place.p",
+      "reason": "Aceptar la forma cortés de preguntar por un lugar.",
+      "prompt": "¿Dónde está la recepción? Completa con el interrogativo de lugar, en su forma básica o cortés: うけつけは ___ ですか。",
+      "hint": "Hay una forma básica y otra más cortés.",
+      "explanation": "どこ pregunta por la ubicación; どちら también puede usarse cortésmente para preguntar dónde está algo. En este contexto se aceptan ambas.",
+      "answers": [
+        "どこ",
+        "どちら"
+      ]
+    },
+    {
+      "id": "which-bag",
+      "lesson": 2,
+      "replaces": "@kf:cf.p100.grammar.which-noun.p",
+      "reason": "Distinguir selección de un objeto concreto y pregunta sobre su tipo.",
+      "prompt": "Hay tres bolsos delante de ti. Completa «¿Cuál de esos bolsos?» con el interrogativo que elige uno de los conocidos: ___ かばんですか。",
+      "hint": "Va delante del nombre y selecciona uno del grupo.",
+      "explanation": "どの acompaña al sustantivo cuando se selecciona uno de un conjunto; どれ lo sustituye. どんな pregunta por el tipo o las características.",
+      "answers": [
+        "どの"
+      ]
+    },
+    {
+      "id": "which-book",
+      "lesson": 2,
+      "replaces": "@kf:cf.p100.grammar.which-noun.r",
+      "reason": "Contextualizar la selección de un sustantivo entre alternativas.",
+      "prompt": "Hay varios libros sobre la mesa. ¿Qué expresión pregunta «¿cuál de estos libros?» seleccionando uno?",
+      "hint": "El interrogativo debe acompañar al nombre.",
+      "explanation": "どのほん selecciona un libro entre alternativas; どれ se usa sin el sustantivo. どんなほん preguntaría qué tipo de libro.",
+      "correct": "どのほん",
+      "distractors": [
+        "どれほん",
+        "どんなほん"
+      ]
+    },
+    {
+      "id": "exist-new-information",
+      "lesson": 4,
+      "replaces": "@kf:cf.p100.grammar.there-are.p",
+      "reason": "La partícula depende del contexto informativo; precisar el patrón neutro.",
+      "prompt": "Entras en el jardín y anuncias por primera vez que hay un perro, sin contrastarlo con otro animal. Completa: にわに いぬ ___ います。",
+      "hint": "Marca de forma neutra lo que existe.",
+      "explanation": "が introduce aquí el animal que existe; は podría marcar tema o contraste y も añadir otro animal, pero no se pide ninguno de esos significados.",
+      "answers": [
+        "が"
+      ]
+    },
+    {
+      "id": "exist-negative-register",
+      "lesson": 4,
+      "replaces": "@kf:cf.p100.grammar.negative-existence.p",
+      "reason": "Delimitar la familia cortés de conjugación pedida.",
+      "prompt": "Completa «No hay ningún gato en casa» con la forma negativa de いる de la familia cortés en ます: いえにねこが ___。",
+      "hint": "Usa el negativo cortés de いる, no el de ある.",
+      "explanation": "いません es el negativo cortés de います; ありません corresponde a ある. いない es la forma corta, válida en otro registro, pero no es la pedida.",
+      "answers": [
+        "いません"
+      ]
+    },
+    {
+      "id": "skill-neutral",
+      "lesson": 5,
+      "replaces": "@kf:cf.p100.grammar.skill-ga.p",
+      "reason": "Distinguir marcador neutro de actividad y tema contrastivo.",
+      "prompt": "Te preguntan qué habilidad no se te da bien. Completa «No se me da bien cocinar», sin tema contrastivo ni adición: りょうり ___ へたです。",
+      "hint": "Marca la actividad evaluada.",
+      "explanation": "が marca la actividad con へた o じょうず en esta construcción. は puede introducir un tema contrastivo y も añadir una habilidad; no son el objetivo de esta frase.",
+      "answers": [
+        "が"
+      ]
+    },
+    {
+      "id": "permission-variants",
+      "lesson": 6,
+      "replaces": "@kf:cf.p100.grammar.te-may.p",
+      "reason": "Reconocer las variantes naturales de la pregunta de permiso.",
+      "prompt": "Pide permiso para tomar prestado el libro con una pregunta terminada en いいですか. Completa: ほんをかりて ___。",
+      "hint": "Pregunta si es aceptable realizar la acción; la partícula も puede aparecer.",
+      "explanation": "もいいですか es la construcción de permiso estudiada. En conversación también se usa いいですか directamente tras la forma て; ambas se aceptan aquí.",
+      "answers": [
+        "もいいですか",
+        "いいですか"
+      ]
+    },
+    {
+      "id": "not-yet-reading",
+      "lesson": 9,
+      "replaces": "@kf:cf.p100.grammar.already.p",
+      "reason": "Precisar que el libro aún no se ha leído y evaluar el aspecto estudiado.",
+      "prompt": "Completa «Todavía no he leído el libro» usando la forma て de よむ con la negación cortés de います: まだほんを ___。",
+      "hint": "Expresa una acción aún no realizada, no un hábito.",
+      "explanation": "まだほんを よんでいません indica que la lectura todavía no se ha realizado. よみません puede expresar hábito o intención negativa, no la construcción pedida.",
+      "answers": [
+        "よんでいません"
+      ]
+    },
+    {
+      "id": "weather-change",
+      "lesson": 10,
+      "replaces": "@kf:cf.p100.grammar.become-i.r",
+      "reason": "Distinguir frío ambiental de algo frío al tacto y traducir un cambio.",
+      "prompt": "Al caer la tarde alguien comenta el tiempo: さむくなりました。 ¿Qué expresa?",
+      "hint": "El adjetivo cambia a la forma en く seguida de なる.",
+      "explanation": "さむい describe el frío ambiental; つめたい, el frío al tacto. さむくなりました expresa que empezó a hacer frío.",
+      "correct": "Empezó a hacer frío",
+      "distractors": [
+        "Empezó a hacer calor",
+        "Dejó de hacer frío"
+      ]
+    },
+    {
+      "id": "price-excess",
+      "lesson": 12,
+      "replaces": "@kf:cf.p100.grammar.excess-adjective.r",
+      "reason": "高い puede indicar precio o altura; fijar el contexto de precio.",
+      "prompt": "Al ver el precio de un bolso, alguien dice たかすぎます。 ¿Qué significa en esta situación?",
+      "hint": "El contexto es el precio de compra, no la altura.",
+      "explanation": "たかい puede significar caro o alto. Aquí indica precio; al quitar la い y añadir すぎる se expresa un exceso.",
+      "correct": "Es demasiado caro",
+      "distractors": [
+        "Es barato",
+        "No es caro"
+      ]
+    }
+  ]
+}

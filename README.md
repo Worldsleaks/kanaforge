@@ -2,6 +2,12 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — emblem of an anvil, notebook and vermilion brushstroke" width="220"></p>
 
+## 0.25.0 — Linguistic precision and fairer assessment
+
+Ten original beginner prompts are revised in the append-only `p250` pack: accept polite location alternatives and conversational permission forms, clarify neutral particle contexts and explicitly requested verb forms, distinguish selection from type and ambient cold from touch, and disambiguate price versus height. The new `cf-250` bank replaces exactly those ten rows; past exercise IDs, grades and exam-bank snapshots are preserved.
+
+Active totals remain **2,173 beginner / 2,543 expanded**; 144 canonical anchors and the KotobaBridge v1 context mapping are unchanged. [Editorial audit, sources and limitations](docs/AUDIT-0.25.0.md).
+
 ## 0.24.0 — Curriculum interoperability
 
 - `interop.exportCurriculum({stage,maxLesson})` exports deterministic, versioned static metadata for 12 lessons, 36 concepts and 144 canonical recognition/production anchors; no questions, answers, grades, schedules or learner history.
