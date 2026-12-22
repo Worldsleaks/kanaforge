@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.37.1 — Joint quota consolidation
+
+Equal-quality first-probe allocations now preserve useful unrelated reinforcement where possible without sacrificing assessment breadth, balance, due/new budgets or cue protection. [Audit](docs/AUDIT-0.37.1.md).
+
 ## 0.37.0 — Coordinated cumulative study sessions
 
 `cumulativeEvidence.plan(ledger, options)` allocates a single bounded session between strictly eligible first-probe assessment and ordinary adaptive reinforcement. Concept/family reservations prevent planned practice cues from contaminating selected independent probes. No automatic credit, new exercises, or scheduling writes. [Session guide](docs/CUMULATIVE-SESSION-PLAN.md) · [Audit](docs/AUDIT-0.37.0.md).

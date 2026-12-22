@@ -74,3 +74,18 @@ t('0.37 actual exposure to other selected activities cannot contaminate the rema
   a.ok(c[q.kind].horizons[7].eligible>=1,q.id);
  }
 });
+t('0.37.1 equally balanced assessment allocations do not unnecessarily consume due practice',()=>{
+ const first=probes.find(p=>p.kind==='holdout'&&p.routeId==='distance'),other=probes.find(p=>p.kind==='holdout'&&p.routeId==='routine-nonpast');
+ const weak=adaptive.find(c=>c.concept===first.concept).items.find(x=>x.id!==first.foundation&&x.id!==first.context);
+ const events=[...prep(first),envelope(other.foundation,3,T-7*D),envelope(other.context,4,T-7*D),envelope(weak.id,5,T-7*D,{ok:false,rate:'again'})];
+ const options={now:T,limit:2,assessmentLimit:1,newLimit:0,reviews:{[weak.id]:{due:T}}};
+ const ledg=led(events),before=JSON.stringify(ledg),r=E.plan(ledg,options);
+ a.equal(r.assessment.length,1);a.equal(r.assessment[0].concept,other.concept);a.deepEqual(r.practice.map(x=>x.id),[weak.id]);a.equal(r.newCount,0);
+ a.deepEqual(E.plan(ledg,{...options,reviews:new Map([[weak.id,{due:T}]])}),r);
+ a.deepEqual(plan([...events].reverse(),options),r);
+ a.equal(JSON.stringify(ledg),before);
+ // Blocking the alternative leaves the original assessment intact; no
+ // quota filler, and its related ordinary practice remains protected.
+ const reserved=E.plan(ledg,{...options,reserved:[other.id]});a.equal(reserved.assessment[0].concept,first.concept);a.equal(reserved.practice.length,0);
+ const wait=E.plan(ledg,{...options,reviews:{[weak.id]:{due:T+1}}});a.equal(wait.assessment[0].concept,first.concept);a.equal(wait.practice.length,0);
+});

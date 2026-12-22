@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.37.0';
+  const version = '0.37.1';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -2506,8 +2506,13 @@ const KanaForge = (() => {
     if(!Number.isInteger(limit)||limit<1||limit>8||!(reviews instanceof Map||interopPlain(reviews)))throw new TypeError('Invalid adaptive grammar options');
     const newLimit=given===undefined?Math.min(limit,3):given;if(!Number.isInteger(newLimit)||newLimit<0||newLimit>limit)throw new TypeError('Invalid adaptive new limit');
     const reservedIds=interopDenseArray(reserved,10000);if(reservedIds.some(id=>!identifier(id)||/[^A-Za-z0-9_@.:-]/u.test(id)))throw new TypeError('Invalid adaptive reservations');
-    const blocked=new Set(reservedIds),holdoutConcepts=new Set();for(const id of blocked){const probe=novelProbes.get(id)??scenarioProbes.get(id);if(probe)holdoutConcepts.add(competencyRouteConcept[probe.routeId]);}
     const {rows}=grammarAdaptiveState(history,{stage,lesson,now});
+    return grammarAdaptivePlanFromRows(rows,{stage,lesson,now,reviews,limit,newLimit,blocked:new Set(reservedIds)});
+  }
+  // Internal planner for one validated, immutable-by-convention state snapshot.
+  // Cumulative planning may compare several equal-quality assessment allocations.
+  function grammarAdaptivePlanFromRows(rows,{stage,lesson,now,reviews,limit,newLimit,blocked}){
+    const holdoutConcepts=new Set();for(const id of blocked){const probe=novelProbes.get(id)??scenarioProbes.get(id);if(probe)holdoutConcepts.add(competencyRouteConcept[probe.routeId]);}
     const cmp=(a,b)=>a<b?-1:a>b?1:0;
     function reviewState(q){
       let has=false,value;
@@ -2610,18 +2615,24 @@ const KanaForge = (() => {
       if(p)for(const cue of risk(p))blocked.add(cue);
     }
     const compare=(a,b)=>a.lesson-b.lesson||(a.id<b.id?-1:a.id>b.id?1:0);
-    const pool=[...novelState(history,scope,true).rows.map(p=>({...p,kind:'holdout'})),...scenarioState(history,scope,true).map(p=>({...p,kind:'scenario'}))]
+    const pool=assessmentLimit===0?[]:[...novelState(history,scope,true).rows.map(p=>({...p,kind:'holdout'})),...scenarioState(history,scope,true).map(p=>({...p,kind:'scenario'}))]
       .filter(p=>p.eligibleHorizons.includes(horizon))
       .map(p=>({...p,concept:competencyRouteConcept[p.routeId],risk:risk(p)}))
       .filter(p=>![...p.risk].some(id=>blocked.has(id))).sort(compare);
     // Four slots at most from fourteen fixed probes; exact bounded subset
     // selection, first maximize breadth, then skill and probe-kind balance.
-    let best=[],bestSkill=Infinity,bestKind=Infinity;
+    let best=[],bestSkill=Infinity,bestKind=Infinity,tied=[];
     function search(i,chosen){
       const skill=Math.abs(2*chosen.filter(p=>p.skill==='recognition').length-chosen.length);
       const kind=Math.abs(2*chosen.filter(p=>p.kind==='holdout').length-chosen.length);
-      if(chosen.length>best.length||chosen.length===best.length&&(skill<bestSkill||skill===bestSkill&&kind<bestKind)){best=[...chosen];bestSkill=skill;bestKind=kind;}
-      if(i===pool.length||chosen.length===assessmentLimit)return;
+      const better=chosen.length>best.length||chosen.length===best.length&&(skill<bestSkill||skill===bestSkill&&kind<bestKind);
+      if(better){best=[...chosen];bestSkill=skill;bestKind=kind;tied=[];}
+      // Only record complete candidate subsets; recording at every recursive
+      // node would duplicate the same subset once per skipped suffix.
+      if(i===pool.length||chosen.length===assessmentLimit){
+        if(chosen.length===best.length&&skill===bestSkill&&kind===bestKind)tied.push([...chosen]);
+        return;
+      }
       const p=pool[i];
       if(!chosen.some(q=>q.concept===p.concept||q.family===p.family||q.risk.has(p.id)||p.risk.has(q.id))){
         chosen.push(p);search(i+1,chosen);chosen.pop();
@@ -2629,12 +2640,22 @@ const KanaForge = (() => {
       search(i+1,chosen);
     }
     search(0,[]);
-    const assessment=best.map(p=>{
-      for(const id of p.risk)blocked.add(id);
-      return {id:p.id,kind:p.kind,concept:p.concept,routeId:p.routeId,lesson:p.lesson,skill:p.skill,horizon,reason:'first-recorded-independent-probe'};
-    });
-    const practiceSlots=limit-assessment.length;
-    const plan=practiceSlots?grammarAdaptivePlan(history,{...scope,reviews,reserved:[...blocked],limit:practiceSlots,newLimit:Math.min(newLimit,practiceSlots)}):{selected:[],newCount:0};
+    const practiceSlots=limit-best.length;
+    let plan={selected:[],newCount:0};
+    // Do not sacrifice assessment breadth or balance. Among otherwise equal
+    // allocations, maximize useful practice under the original due/new quotas.
+    // Reuse a single state snapshot; equal cue sets share a computed result.
+    if(practiceSlots){
+      const {rows}=grammarAdaptiveState(history,scope),memo=new Map();
+      for(const allocation of tied){
+        const cues=new Set(blocked);for(const p of allocation)for(const id of p.risk)cues.add(id);
+        const key=JSON.stringify([...cues].sort());let candidate=memo.get(key);
+        if(!candidate){candidate=grammarAdaptivePlanFromRows(rows,{...scope,reviews,blocked:cues,limit:practiceSlots,newLimit:Math.min(newLimit,practiceSlots)});memo.set(key,candidate);}
+        if(allocation===tied[0]||candidate.selected.length>plan.selected.length){best=allocation;plan=candidate;}
+        if(plan.selected.length===practiceSlots)break;
+      }
+    }
+    const assessment=best.map(p=>({id:p.id,kind:p.kind,concept:p.concept,routeId:p.routeId,lesson:p.lesson,skill:p.skill,horizon,reason:'first-recorded-independent-probe'}));
     return {schemaVersion:'1.0.0',stage,lesson,asOf:now,ledgerEvents:history.length,horizon,limit,assessmentLimit,newLimit,
       assessment,practice:plan.selected,newCount:plan.newCount,
       limitations:['Canonical cumulative ledger only; actual learner encounters, host trust and consent are required.',

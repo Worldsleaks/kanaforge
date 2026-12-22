@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.37.1 — 2026-12-22
+
+- Among assessment allocations tied on breadth, skill balance and generation balance, maximize the number of eligible ordinary practice suggestions without exceeding quotas or cue reservations.
+- Reuse one adaptive evidence snapshot across tied allocations; skip probe analysis when assessment quota is zero. Preserve existing standalone adaptive plans and output contracts.
+- Add previous-commit differential, quota regression and tenth offline bridge lifecycle pilot. No curriculum or grading changes.
+
 ## 0.37.0 — 2026-12-22
 
 - Add read-only canonical-ledger coordinated assessment/refinement plan with bounded joint quotas, separate evidence and practice items, and exact 1/7/30-day prerequisites.

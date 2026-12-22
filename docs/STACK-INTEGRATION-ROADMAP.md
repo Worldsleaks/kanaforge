@@ -1,14 +1,14 @@
 # Proposed Japanese learning stack integration roadmap
 
-Status: Gate A engine contracts consolidated in KotobaBridge 0.13.0 and KanaForge 0.37.0. Host integration still requires separate approval.
+Status: Gate A engine contracts consolidated in KotobaBridge 0.13.1 and KanaForge 0.37.1. Host integration still requires separate approval.
 No application deployment or migration is authorized by this document.
 
 ## Current baseline
 
 | Component | State |
 | --- | --- |
-| KotobaBridge | 0.13.0, local linguistic/dialogue analysis, separate grammar v1/v2 frames, indexed Godot pack and strict portable v1 handoff |
-| KanaForge | 0.37.0, adaptive grammar and standalone pedagogy/assessment engine and isolated everyday scenarios, versioned contracts, host replay ledger and separate unified competence evidence |
+| KotobaBridge | 0.13.1, local linguistic/dialogue analysis, separate grammar v1/v2 frames, indexed Godot pack and strict portable v1 handoff |
+| KanaForge | 0.37.1, adaptive grammar and standalone pedagogy/assessment engine and isolated everyday scenarios, versioned contracts, host replay ledger and separate unified competence evidence |
 | Hikari | 4.0.0 frozen pending user validation; embeds KotobaBridge 0.4.0 and KanaForge 0.23.0 |
 | Nihongo Life | Standalone Godot development; native pack infrastructure exists in KotobaBridge but actual game integration is not validated |
 | Supabase | Hikari authentication and optional canonical history synchronization |
@@ -130,3 +130,7 @@ Strict manifest wire import and a refusal-first compatible planning API close ma
 ## Revision-safe reader and coordinated study sessions — 0.13.0 / 0.37.0
 
 Ninth pinned offline pilot rejects a stale reader choice even if the numeric indices still exist, accepts a current choice with an unchanged minimal handoff, and demonstrates a canonical session where independent evidence and adaptive practice coexist without planned cue contamination. No application deployment or student efficacy claim. Next: 0.13.1 / 0.37.1 stress host boundaries, quota edge cases and actual educational review before Gate B.
+
+## Host lifecycle and quota consolidation — 0.13.1 / 0.37.1
+
+Local reader cancellation and reuse of the exact snapshot; equal-quality assessment allocation preserves more valid ordinary practice when possible. Tenth offline integration pilot verifies cancelled callbacks, existing v1 wire and explicit grading/quota behavior. Independent educational review and actual application validation remain required before Gate B.

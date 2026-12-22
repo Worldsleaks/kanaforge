@@ -155,3 +155,25 @@ jobs:
         if: matrix.node-version == 22
       - run: node examples/stack-pilot-v9/run.cjs .pilot-kotobabridge-v8 .pilot-kotobabridge-v9
         if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/kanaforge
+          ref: 3b66411ed0065e49bc25414817fe5b95917aaf9f
+          path: .session-plan-baseline
+          persist-credentials: false
+      - run: test "$(git -C .session-plan-baseline rev-parse HEAD)" = 3b66411ed0065e49bc25414817fe5b95917aaf9f
+        if: matrix.node-version == 22
+      - run: node test-session-parity.cjs .session-plan-baseline
+        if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/KotobaBridge
+          ref: e53b00bfa28373363671ad3aa117a4f3fe7a1d53
+          path: .pilot-kotobabridge-v10
+          persist-credentials: false
+      - run: test "$(git -C .pilot-kotobabridge-v10 rev-parse HEAD)" = e53b00bfa28373363671ad3aa117a4f3fe7a1d53
+        if: matrix.node-version == 22
+      - run: node examples/stack-pilot-v10/run.cjs .pilot-kotobabridge-v9 .pilot-kotobabridge-v10
+        if: matrix.node-version == 22
