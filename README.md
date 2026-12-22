@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.38.0 — Evidence-aware progressive sessions and editorial preview
+
+`cumulativeEvidence.planProgression` retains first-probe integrity at explicit minimum 1/7/30-day horizons, protects prepared waiting opportunities and coordinates unrelated ordinary practice. `stackIntegration.planEditorialHandoff` previews ordinary proposals without reading learner state. [Progression guide](docs/CUMULATIVE-PROGRESSION.md) · [Audit](docs/AUDIT-0.38.0.md).
+
 ## 0.37.1 — Joint quota consolidation
 
 Equal-quality first-probe allocations now preserve useful unrelated reinforcement where possible without sacrificing assessment breadth, balance, due/new budgets or cue protection. [Audit](docs/AUDIT-0.37.1.md).

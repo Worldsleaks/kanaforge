@@ -177,3 +177,29 @@ jobs:
         if: matrix.node-version == 22
       - run: node examples/stack-pilot-v10/run.cjs .pilot-kotobabridge-v9 .pilot-kotobabridge-v10
         if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/kanaforge
+          ref: 6201c98454fd8278e4b40d16683d5a550ac0e069
+          path: .progression-baseline
+          persist-credentials: false
+      - run: test "$(git -C .progression-baseline rev-parse HEAD)" = 6201c98454fd8278e4b40d16683d5a550ac0e069
+        if: matrix.node-version == 22
+      - run: node test-session-parity.cjs .progression-baseline
+        if: matrix.node-version == 22
+      - run: python scripts/build-progression-schema.py --check
+        if: matrix.node-version == 22
+      - run: python scripts/check-progression-schema.py
+        if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/KotobaBridge
+          ref: 4c2494839898d43dc988c01875cc58ae1707aa42
+          path: .pilot-kotobabridge-v11
+          persist-credentials: false
+      - run: test "$(git -C .pilot-kotobabridge-v11 rev-parse HEAD)" = 4c2494839898d43dc988c01875cc58ae1707aa42
+        if: matrix.node-version == 22
+      - run: node examples/stack-pilot-v11/run.cjs .pilot-kotobabridge-v11 .pilot-kotobabridge-v10
+        if: matrix.node-version == 22

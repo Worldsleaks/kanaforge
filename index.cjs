@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.37.1';
+  const version = '0.38.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -1899,7 +1899,7 @@ const KanaForge = (() => {
     return e;
   }
   const novelHorizons=(interval)=>assessmentHorizons.filter(d=>interval>=d*DAY_MS);
-  function novelState(history,{stage,lesson,now},strictConceptCues=false){
+  function novelState(history,{stage,lesson,now},strictConceptCues=false,includeDelay=false){
     contextScope(stage,lesson,now);
     const timeline=contextTimeline(history,now,strictConceptCues?strictEvidenceKnown:novelKnown,novelEvent,true,strictConceptCues),rows=[];
     for(const probe of novelProbes.values()){
@@ -1936,7 +1936,7 @@ const KanaForge = (() => {
       }
       const eligibleHorizons=observations===0&&ready()&&last!==null?novelHorizons(now-last):[];
       rows.push({id:probe.id,routeId:probe.routeId,family:probe.family,lesson:probe.lesson,skill:probe.skill,observations,firstOutcome,
-        qualifiedHorizons,eligibleHorizons});
+        qualifiedHorizons,eligibleHorizons,...(includeDelay?{preparedElapsedMs:observations===0&&ready()&&last!==null?now-last:null}:{})});
     }
     return {rows,conflictingEvents:timeline.conflictingEvents};
   }
@@ -2191,6 +2191,14 @@ const KanaForge = (() => {
     if(handoff.source!==transport)return unavailable('transport-mismatch',compatibility);
     return {schemaVersion:'1.0.0',status:'ready',reason:null,compatibility,proposal:planHandoff(history,handoff,practice)};
   }
+  // Editorial preview intentionally has no learner history/schedule/reservation
+  // inputs. A v1 reader handoff remains a topic suggestion, never a grade.
+  function planEditorialHandoff(rawHandoff,manifest,options){
+    const {engineVersion,stage='beginner',lesson=12,now,limit=4}=interopOptions(options,['engineVersion','stage','lesson','now','limit']);
+    contextScope(stage,lesson,now);
+    if(!bridgeVersion(engineVersion)||!Number.isInteger(limit)||limit<1||limit>6)throw new TypeError('Invalid editorial preview bounds');
+    return planCompatibleHandoff([],rawHandoff,manifest,{engineVersion,transport:'reader',practice:{stage,lesson,now,limit,newLimit:limit}});
+  }
   // Unified, read-only competence evidence. Stable curriculum anchors,
   // curated routes and held-out probes are disjoint denominators, not one score.
   const competencyRouteConcept=Object.freeze({
@@ -2336,7 +2344,7 @@ const KanaForge = (() => {
   }
   const scenarioFamilyIds=new Map([...scenarioProbes.values()].map(p=>[p.family,holdoutFamilyIds.get(p.family)]));
   const scenarioRelated=new Set([...scenarioFamilyIds.values()].flatMap(ids=>[...ids]));
-  function scenarioState(history,{stage,lesson,now},strictConceptCues=false){
+  function scenarioState(history,{stage,lesson,now},strictConceptCues=false,includeDelay=false){
     contextScope(stage,lesson,now);
     // Reject conflicting IDs across the whole host snapshot, including
     // unrelated known/unknown targets. Do not silently drop corrupt mapped
@@ -2383,7 +2391,7 @@ const KanaForge = (() => {
         last=time;
       }
       rows.push({id:probe.id,routeId:probe.routeId,family:probe.family,scene:probe.scene,concept:competencyRouteConcept[probe.routeId],lesson:probe.lesson,skill:probe.skill,
-        observations,firstOutcome,qualifiedHorizons,eligibleHorizons:observations===0&&ready()&&last!==null?novelHorizons(now-last):[]});
+        observations,firstOutcome,qualifiedHorizons,eligibleHorizons:observations===0&&ready()&&last!==null?novelHorizons(now-last):[],...(includeDelay?{preparedElapsedMs:observations===0&&ready()&&last!==null?now-last:null}:{})});
     }
     return rows;
   }
@@ -2598,8 +2606,15 @@ const KanaForge = (() => {
   // One read-only session plan: independent first probes take explicitly
   // budgeted slots, and ordinary reinforcement cannot cue those probes.
   // The host still has to commit actual exposures/outcomes and replan.
-  function cumulativeEvidencePlan(ledger,options={}){
-    const {stage='beginner',lesson=12,now=Date.now(),horizon=7,limit=6,assessmentLimit:givenAssessment,newLimit:givenNew,reviews={},reserved=[]}=interopOptions(options,['stage','lesson','now','horizon','limit','assessmentLimit','newLimit','reviews','reserved']);
+  function cumulativeEvidencePlan(ledger,options={}){return coordinatedPlan(ledger,options,false);}
+  function cumulativeProgressionPlan(ledger,options={}){return coordinatedPlan(ledger,options,true);}
+  function coordinatedPlan(ledger,options,progressive){
+    const common=['stage','lesson','now','limit','assessmentLimit','newLimit','reviews','reserved'];
+    const o=interopOptions(options,progressive?[...common,'minimumHorizon','protectWaiting']:[...common,'horizon']);
+    const {stage='beginner',lesson=12,now=Date.now(),limit=6,assessmentLimit:givenAssessment,newLimit:givenNew,reviews={},reserved=[]}=o;
+    const horizon=progressive?(o.minimumHorizon===undefined?7:o.minimumHorizon):(o.horizon===undefined?7:o.horizon);
+    const protectWaiting=progressive?(o.protectWaiting===undefined?true:o.protectWaiting):false;
+    if(typeof protectWaiting!=='boolean')throw new TypeError('Invalid progression waiting policy');
     contextScope(stage,lesson,now);
     if(!assessmentHorizons.includes(horizon)||!Number.isInteger(limit)||limit<1||limit>8||!(reviews instanceof Map||interopPlain(reviews)))throw new TypeError('Invalid cumulative plan bounds');
     const assessmentLimit=givenAssessment===undefined?Math.min(limit,2):givenAssessment,newLimit=givenNew===undefined?Math.min(limit,3):givenNew;
@@ -2615,22 +2630,30 @@ const KanaForge = (() => {
       if(p)for(const cue of risk(p))blocked.add(cue);
     }
     const compare=(a,b)=>a.lesson-b.lesson||(a.id<b.id?-1:a.id>b.id?1:0);
-    const pool=assessmentLimit===0?[]:[...novelState(history,scope,true).rows.map(p=>({...p,kind:'holdout'})),...scenarioState(history,scope,true).map(p=>({...p,kind:'scenario'}))]
-      .filter(p=>p.eligibleHorizons.includes(horizon))
-      .map(p=>({...p,concept:competencyRouteConcept[p.routeId],risk:risk(p)}))
+    const probes=assessmentLimit===0?[]:[...novelState(history,scope,true,progressive).rows.map(p=>({...p,kind:'holdout'})),...scenarioState(history,scope,true,progressive).map(p=>({...p,kind:'scenario'}))];
+    const waiting=progressive?probes.filter(p=>p.preparedElapsedMs!==null&&p.preparedElapsedMs<horizon*DAY_MS).sort(compare).map(p=>{
+      if(protectWaiting)for(const id of risk(p))blocked.add(id);
+      return {id:p.id,kind:p.kind,concept:competencyRouteConcept[p.routeId],routeId:p.routeId,lesson:p.lesson,skill:p.skill,
+        remainingMs:horizon*DAY_MS-p.preparedElapsedMs,protectedByPolicy:protectWaiting};
+    }):[];
+    const pool=probes.filter(p=>p.eligibleHorizons.includes(horizon))
+      .map(p=>({...p,concept:competencyRouteConcept[p.routeId],risk:risk(p),horizon:progressive?Math.max(...p.eligibleHorizons):horizon}))
       .filter(p=>![...p.risk].some(id=>blocked.has(id))).sort(compare);
     // Four slots at most from fourteen fixed probes; exact bounded subset
     // selection, first maximize breadth, then skill and probe-kind balance.
-    let best=[],bestSkill=Infinity,bestKind=Infinity,tied=[];
+    let best=[],bestSkill=Infinity,bestKind=Infinity,bestDelay=-1,tied=[];
     function search(i,chosen){
       const skill=Math.abs(2*chosen.filter(p=>p.skill==='recognition').length-chosen.length);
       const kind=Math.abs(2*chosen.filter(p=>p.kind==='holdout').length-chosen.length);
-      const better=chosen.length>best.length||chosen.length===best.length&&(skill<bestSkill||skill===bestSkill&&kind<bestKind);
-      if(better){best=[...chosen];bestSkill=skill;bestKind=kind;tied=[];}
+      // A 30-day observation has priority over all shorter opportunities
+      // among otherwise equally balanced sets. At most four picks.
+      const delay=progressive?5*chosen.filter(p=>p.horizon===30).length+chosen.filter(p=>p.horizon===7).length:0;
+      const better=chosen.length>best.length||chosen.length===best.length&&(skill<bestSkill||skill===bestSkill&&(kind<bestKind||kind===bestKind&&delay>bestDelay));
+      if(better){best=[...chosen];bestSkill=skill;bestKind=kind;bestDelay=delay;tied=[];}
       // Only record complete candidate subsets; recording at every recursive
       // node would duplicate the same subset once per skipped suffix.
       if(i===pool.length||chosen.length===assessmentLimit){
-        if(chosen.length===best.length&&skill===bestSkill&&kind===bestKind)tied.push([...chosen]);
+        if(chosen.length===best.length&&skill===bestSkill&&kind===bestKind&&delay===bestDelay)tied.push([...chosen]);
         return;
       }
       const p=pool[i];
@@ -2655,15 +2678,19 @@ const KanaForge = (() => {
         if(plan.selected.length===practiceSlots)break;
       }
     }
-    const assessment=best.map(p=>({id:p.id,kind:p.kind,concept:p.concept,routeId:p.routeId,lesson:p.lesson,skill:p.skill,horizon,reason:'first-recorded-independent-probe'}));
+    const assessment=best.map(p=>({id:p.id,kind:p.kind,concept:p.concept,routeId:p.routeId,lesson:p.lesson,skill:p.skill,horizon:p.horizon,reason:'first-recorded-independent-probe'}));
+    if(progressive)return {schemaVersion:'1.0.0',kind:'cumulative-progression-plan',stage,lesson,asOf:now,ledgerEvents:history.length,minimumHorizon:horizon,protectWaiting,limit,assessmentLimit,newLimit,assessment,practice:plan.selected,newCount:plan.newCount,waiting,
+      limitations:['Canonical ledger only; each first probe is a single opportunity, and longer horizons also satisfy shorter horizons, not additional credits.',
+        'Prepared waiting probes are protected only when the policy is enabled and assessment quota is positive; unlogged exposures remain unknown.',
+        'No real reservations, grades or scheduling writes; recompute after each actual encounter or reservation change.']};
     return {schemaVersion:'1.0.0',stage,lesson,asOf:now,ledgerEvents:history.length,horizon,limit,assessmentLimit,newLimit,
       assessment,practice:plan.selected,newCount:plan.newCount,
       limitations:['Canonical cumulative ledger only; actual learner encounters, host trust and consent are required.',
         'Assessment suggestions are unscored first-probe opportunities; selected and reserved probes protect their related concepts and families against planned practice cues.',
         'No scheduling, reservations, grades or proficiency score are written; replan after any actual encounter or reservation change.']};
   }
-  const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan});
-  const stackIntegration=Object.freeze({contractInfo,checkBridgeManifest,planCompatibleHandoff,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch,historyFromLedger});
+  const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan});
+  const stackIntegration=Object.freeze({contractInfo,checkBridgeManifest,planCompatibleHandoff,planEditorialHandoff,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch,historyFromLedger});
   return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency,scenarioAssessment,grammarAdaptive,cumulativeEvidence});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.38.0 — 2026-12-22
+
+- Add opt-in cumulative progression plan: explicit minimum horizon, highest eligible horizon for each first probe, prepared waiting time and conservative cue protection, joint quota allocation.
+- Add history-free editorial proposal preview using existing v1 reader compatibility/handoff checks. No grade or learner ledger read.
+- Separate reproducible progression schema, differential checks and eleventh offline pilot. No curriculum, bank, grading or existing planner changes.
+
 ## 0.37.1 — 2026-12-22
 
 - Among assessment allocations tied on breadth, skill balance and generation balance, maximize the number of eligible ordinary practice suggestions without exceeding quotas or cue reservations.
