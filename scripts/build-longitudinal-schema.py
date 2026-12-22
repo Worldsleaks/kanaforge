@@ -49,6 +49,22 @@ for rule in s['$defs']['recovery'].get('allOf',[]):
  rules.append({'if':prop('practice',{'contains':group}),'then':prop('recovery',{'contains':group,'minContains':0,'maxContains':0})})
 for concept in s['$defs']['waitingProbe']['properties']['concept']['enum']:
  rules.append({'if':prop('assessment',{'contains':prop('concept',{'const':concept})}),'then':prop('recovery',contains('concept',concept,0))})
+# Conditional windows are nested counts over the same prepared set, <=14.
+# Compact reusable total definitions avoid expanding the same tuple repeatedly.
+def pair(a,b):return {'properties':{'atOrAbove':{'const':a},'below':{'const':b}}}
+def at(index,rule):
+ return {'prefixItems':[{}]*index+[rule],'minItems':index+1}
+for total in range(15):
+ s['$defs']['windowTotal'+str(total)]={'anyOf':[pair(a,total-a) for a in range(total+1)]}
+rules.append({'if':prop('assessmentLimit',{'minimum':1}),'then':prop('windows',{'anyOf':[{'prefixItems':[{'$ref':'#/$defs/windowTotal'+str(total)}]*3} for total in range(15)]})})
+for i in [0,1]:
+ for n in range(15):
+  rules.append({'if':prop('windows',at(i,prop('atOrAbove',{'const':n}))),'then':prop('windows',at(i+1,prop('atOrAbove',{'maximum':n})))})
+rules.append(cond('ledgerEvents',0,{'windows':{'items':False,'prefixItems':[pair(0,0)]*3}}))
+for i,h in enumerate([1,7,30]):
+ for n in range(15):
+  rules.append({'if':{'properties':{'minimumHorizon':{'const':h},'windows':at(i,prop('below',{'const':n}))}},'then':prop('waiting',{'minItems':n,'maxItems':n})})
+  rules.append({'if':{'properties':{'minimumHorizon':{'const':h},'windows':at(i,prop('atOrAbove',{'const':n}))}},'then':prop('assessment',{'maxItems':n})})
 # Remaining cross-field relations (matching tuples, prepared windows and
 # runtime cue graph) are authoritatively validated by the planner.
 out=root/'schemas/cumulative-longitudinal-plan-v1.schema.json'

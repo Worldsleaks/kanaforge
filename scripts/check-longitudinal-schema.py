@@ -9,5 +9,11 @@ for r in rows:v.validate(r)
 r=rows[1];assert r['recovery'] and r['windows'] and r['waiting']
 q=r['recovery'][0];w=r['windows'][0]
 bad=[{**r,'kind':'other'},{**r,'ledgerEvents':0},{**r,'recoveryLimit':0},{**r,'recovery':[{**q,'elapsedMs':30*86400000}]},{**r,'recovery':[{**q,'id':'@kf:unknown'}]},{**r,'recovery':[{**q,'concept':'g1.l02.location'}]},{**r,'recovery':[q,q]},{**r,'windows':[]},{**r,'windows':[{**w,'horizon':7},*r['windows'][1:]]},{**r,'windows':[{**w,'below':0,'nextInMs':1},*r['windows'][1:]]},{**r,'score':10}]
+bad.extend([
+ {**r,'windows':[{**w,'atOrAbove':14,'below':1,'nextInMs':1},*r['windows'][1:]]},
+ {**r,'windows':[{**w,'atOrAbove':0,'below':0,'nextInMs':None},*r['windows'][1:]]},
+ {**r,'waiting':[]},
+ {**rows[0],'windows':[{**x,'atOrAbove':1} for x in rows[0]['windows']]},
+])
 for b in bad:assert not v.is_valid(b),b
-print('Longitudinal schema: 15 actual plans and 11 malformed payloads')
+print('Longitudinal schema: 15 actual plans and 15 malformed payloads')

@@ -255,3 +255,14 @@ jobs:
         if: matrix.node-version == 22
       - run: node examples/stack-pilot-v13/run.cjs .pilot-kotobabridge-v13 .pilot-kotobabridge-v12
         if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/kanaforge
+          ref: 85a6be22b44c16ae1532d5dd5be1a01e88193f55
+          path: .longitudinal-hotfix-baseline
+          persist-credentials: false
+      - run: test "$(git -C .longitudinal-hotfix-baseline rev-parse HEAD)" = 85a6be22b44c16ae1532d5dd5be1a01e88193f55
+        if: matrix.node-version == 22
+      - run: node test-session-parity.cjs .longitudinal-hotfix-baseline
+        if: matrix.node-version == 22

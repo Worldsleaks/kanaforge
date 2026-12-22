@@ -1,4 +1,4 @@
-# Longitudinal cumulative plan v1 — 0.39.0
+# Longitudinal cumulative plan v1 — 0.39.1
 
 ```js
 const plan = kanaforge.cumulativeEvidence.planLongitudinal(ledger, {
@@ -44,3 +44,5 @@ proficiency score or new content is produced.
 The structural schema is separate; cue relations, chronology and conditional
 window counts depend on the trusted runtime. Existing plan/planProgression,
 adaptive APIs, portable v1 handoffs and curriculum remain unchanged.
+
+0.39.1: last credible ordinary outcomes may enter recovery when stale. Contradictory/unconfirmed observations cannot become eligible merely through aging; a new credible outcome is needed. Window schemas reject different prepared-set totals, increasing nested counts and inconsistent waiting/assessment counts.

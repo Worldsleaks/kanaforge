@@ -6,7 +6,7 @@ const k=require('../../index.cjs'),S=k.stackIntegration,fixture=require('./nativ
 const bridgeRoot=path.resolve(process.argv[2]??'');
 if(process.argv.length!==3)throw new Error('Usage: node examples/stack-pilot/run.cjs PATH-TO-KOTOBA-BRIDGE-0.9.1');
 const kb=require(path.join(bridgeRoot,'src','bridge.cjs'));
-assert.equal(kb.VERSION,'0.9.1');assert.equal(k.version,'0.39.0');
+assert.equal(kb.VERSION,'0.9.1');assert.equal(k.version,'0.39.1');
 assert.equal(fixture.sourceCommit,'52704f441340204cceac709a89407bc1499c872c');
 assert.deepEqual(S.contractInfo().mapping,kb.courseMapping());
 const T=1700000000000,D=86400000,uuid=n=>'00000000-0000-4000-8000-'+n.toString(16).padStart(12,'0');

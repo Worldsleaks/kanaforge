@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.39.0';
+  const version = '0.39.1';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -2485,7 +2485,7 @@ const KanaForge = (() => {
       if(!byItem.has(e.x))byItem.set(e.x,new Map());const times=byItem.get(e.x);
       if(!times.has(e.time))times.set(e.time,[]);times.get(e.time).push(grammarAdaptiveOutcome(e,q));
     }
-    const rows=[],items=new Map();
+    const rows=[],items=new Map(),lastOutcomes=new Map();
     for(const c of grammarAdaptiveConcepts.values()){
       if(c.lesson>lesson)continue;
       for(const q of c.items.values()){
@@ -2496,7 +2496,7 @@ const KanaForge = (() => {
           lastObservationAt=time;outcome=events.length===1?events[0]:'unconfirmed';
         }
         const state=lastObservationAt===null?lastExposureAt===null?'unseen':'exposure-only':lastObservationAt<now-30*DAY_MS?'stale':outcome;
-        items.set(q.id,{...q,state,lastObservationAt,lastExposureAt});
+        items.set(q.id,{...q,state,lastObservationAt,lastExposureAt});lastOutcomes.set(q.id,outcome);
       }
       for(const skill of ['recognition','production']){
         const members=[...c.items.values()].filter(q=>q.skill===skill).map(q=>items.get(q.id));
@@ -2505,7 +2505,7 @@ const KanaForge = (() => {
         rows.push({concept:c.concept,lesson:c.lesson,focus:c.focus,skill,status,counts,items:members});
       }
     }
-    return {rows,items};
+    return {rows,items,lastOutcomes};
   }
   function grammarAdaptiveProfile(history,options={}){
     const {stage='beginner',lesson=12,now=Date.now()}=interopOptions(options,['stage','lesson','now']);
@@ -2677,12 +2677,12 @@ const KanaForge = (() => {
     }
     search(0,[]);
     const practiceSlots=limit-best.length;
-    let plan={selected:[],newCount:0},adaptiveRows=[];
+    let plan={selected:[],newCount:0},adaptiveRows=[],lastOutcomes=new Map();
     // Do not sacrifice assessment breadth or balance. Among otherwise equal
     // allocations, maximize useful practice under the original due/new quotas.
     // Reuse a single state snapshot; equal cue sets share a computed result.
     if(practiceSlots){
-      const {rows}=grammarAdaptiveState(history,scope),memo=new Map();adaptiveRows=rows;
+      const state=grammarAdaptiveState(history,scope),{rows}=state,memo=new Map();adaptiveRows=rows;lastOutcomes=state.lastOutcomes;
       for(const allocation of tied){
         const cues=new Set(practiceProtected);for(const p of allocation)for(const id of p.risk)cues.add(id);
         const key=JSON.stringify([...cues].sort());let candidate=memo.get(key);
@@ -2696,7 +2696,7 @@ const KanaForge = (() => {
       // Recovery fills only unused ordinary slots. It cannot change the
       // assessment allocation, active-difficulty plan or new-item quota.
       const cues=new Set(practiceProtected);for(const p of best)for(const id of p.risk)cues.add(id);
-      const recovery=longitudinalRecovery(adaptiveRows,plan.selected,cues,reviews,now,Math.min(recoveryLimit,practiceSlots-plan.selected.length));
+      const recovery=longitudinalRecovery(adaptiveRows,lastOutcomes,plan.selected,cues,reviews,now,Math.min(recoveryLimit,practiceSlots-plan.selected.length));
       // Descriptive, conditional elapsed-time windows, not reservations or
       // forecast grades. Probes can count in several nested horizons.
       const windows=assessmentLimit===0?[]:assessmentHorizons.map(h=>{
@@ -2720,13 +2720,13 @@ const KanaForge = (() => {
         'Assessment suggestions are unscored first-probe opportunities; selected and reserved probes protect their related concepts and families against planned practice cues.',
         'No scheduling, reservations, grades or proficiency score are written; replan after any actual encounter or reservation change.']};
   }
-  function longitudinalRecovery(rows,practice,blocked,reviews,now,limit){
+  function longitudinalRecovery(rows,lastOutcomes,practice,blocked,reviews,now,limit){
     if(!limit)return [];
     const key=q=>q.concept+'|'+q.skill,groups=new Set(practice.map(key)),concepts=new Set(practice.map(q=>q.concept)),ids=new Set(practice.map(q=>q.id)),pool=[];
     for(const row of rows){
       if(groups.has(key(row))||['needs-reinforcement','unconfirmed'].includes(row.status))continue;
       for(const q of row.items){
-        if(q.state!=='stale'||blocked.has(q.id)||ids.has(q.id))continue;
+        if(q.state!=='stale'||!['clean','incorrect','assisted'].includes(lastOutcomes.get(q.id))||blocked.has(q.id)||ids.has(q.id))continue;
         const r=adaptiveReviewState(q,reviews,now);
         if(r?.reason!=='due')continue;
         pool.push({id:q.id,concept:row.concept,lesson:row.lesson,skill:row.skill,reason:'stale-due',elapsedMs:now-q.lastObservationAt,due:r.due,priority:row.status==='insufficient-evidence'?0:1});

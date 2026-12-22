@@ -63,3 +63,25 @@ t('0.39 explicit host time and bounded options; empty history never manufactures
  const boundary=plan(prep(p,M),{now:M,minimumHorizon:30});a.equal(boundary.windows[2].nextInMs,30*D);
  const x=catalogue[0].items[0].id,far=plan([event(x,1,0)],{now:M,assessmentLimit:0,reviews:{[x]:{due:0}}});a.equal(far.recovery[0].elapsedMs,M);
 });
+t('0.39.1 temporal conflict never becomes eligible stale recovery merely through aging',()=>{
+ const x=catalogue[0].items[0].id,y=catalogue[1].items[0].id,time=T-31*D,opts={lesson:12,limit:4,assessmentLimit:0,newLimit:0,reviews:{[x]:{due:T},[y]:{due:T}}};
+ const events=[event(x,1,time,true),event(x,2,time,false),event(y,3,time,true)];
+ const l=ledger(events),r=E.planLongitudinal(l,{now:T,...opts});
+ a.deepEqual(r.recovery.map(q=>q.id),[y]);
+ // Grade-free re-exposure and replay are not a repair.
+ const repeated=S.reconcileOutcomeBatch(l,[exposure(x,4,T),events[0]],{now:T}).ledger;
+ a.deepEqual(E.planLongitudinal(repeated,{now:T,...opts}).recovery.map(q=>q.id),[y]);
+ // A fresh recorded grade can eventually become stale and due.
+ const repaired=S.reconcileOutcomeBatch(repeated,[event(x,5,T+1,true)],{now:T+1}).ledger;
+ a.ok(!E.planLongitudinal(repaired,{now:T+1,...opts}).recovery.some(q=>q.id===x));
+ a.ok(E.planLongitudinal(repaired,{now:T+31*D,...opts}).recovery.some(q=>q.id===x));
+});
+t('0.39.1 deterministic 90-day simulated chronology preserves due quota, exposure and replay integrity',()=>{
+ const x=catalogue[0].items[0].id,base=event(x,1,0);let l=ledger([base],0),next=2;
+ for(let day=1;day<=90;day++){
+  const now=day*D,options={now,lesson:1,assessmentLimit:0,limit:1,recoveryLimit:1,newLimit:0,reviews:{[x]:{due:now}}};
+  const r=E.planLongitudinal(l,options);a.equal(r.ledgerEvents,l.outcomes.length);a.deepEqual(r,E.planLongitudinal(l,options));a.ok(r.recovery.length<=1);
+  if(day===31||day===62){a.equal(r.recovery[0].id,x);const e=event(x,next++,now);l=S.reconcileOutcomeBatch(l,[e,e],{now}).ledger;a.deepEqual(E.planLongitudinal(l,options).recovery,[]);}
+  else a.deepEqual(r.recovery,[]);
+ }
+});

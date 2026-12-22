@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.39.1 — Conservative longitudinal recovery
+
+Do not let aging turn an unconfirmed contradictory observation into a recovery candidate. Enforce nested-window consistency in the schema and test a simulated 90-day history. Prior progression and ordinary adaptive APIs remain unchanged. [Audit](docs/AUDIT-0.39.1.md).
+
 ## 0.39.0 — Longitudinal practice and recovery
 
 A new read-only longitudinal planner preserves the existing independent assessment and active-difficulty allocation, fills spare slots with explicitly due stale ordinary observations, and exposes conditional 1/7/30-day preparation windows. No forecast grades, schedule writes or automatic credit. [Guide](docs/LONGITUDINAL-PLAN.md) · [Audit](docs/AUDIT-0.39.0.md).

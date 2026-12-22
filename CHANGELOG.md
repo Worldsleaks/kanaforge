@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.39.1 — 2026-12-22
+
+- Do not let aging turn an unconfirmed contradictory observation into a recovery candidate. Enforce nested-window consistency in the schema and test a simulated 90-day history. Prior progression and ordinary adaptive APIs remain unchanged.
+
 ## 0.39.0 — 2026-12-22
 
 - A new read-only longitudinal planner preserves the existing independent assessment and active-difficulty allocation, fills spare slots with explicitly due stale ordinary observations, and exposes conditional 1/7/30-day preparation windows. No forecast grades, schedule writes or automatic credit.
