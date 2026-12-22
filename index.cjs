@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.44.1';
+  const version = '0.45.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -3048,7 +3048,67 @@ const KanaForge = (() => {
     });
     return {schemaVersion:'1.0.0',kind:'conceptual-reinforcement-plan',review,protectedConcepts,session,recommendations,limitations:[...reinforcementLimitations]};
   }
-  const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan,planItinerary:cumulativeItineraryPlan,planTutor:cumulativeTutorPlan,planStudyCycle:cumulativeStudyCyclePlan,prerequisiteGraph,reviewPrerequisites,diagnoseConceptualResponse,planConceptualReinforcement});
+  const recoveryReviewLimitations=[
+    'Historical ledger view only: a difficulty is a recorded ordinary anchor error or assisted answer, not an inferred misconception.',
+    'Recovery requires a clean correction of the difficulty anchor, then a different clean same-skill anchor after the selected quiet interval since the last known concept cue.',
+    'Exams, exposures, skips, held-out responses and other-skill events do not validate recovery; known concept cues reset the interval. Simultaneous conflicting observations are unconfirmed.',
+    'Validation describes recorded observations, not mastery, JLPT readiness, a guarantee of retention or a causal diagnosis. No exercise scheduling, credit, persistence or forecasts.'
+  ];
+  function reviewConceptualRecovery(ledger,options){
+    const o=interopOptions(options,['now','lesson','targets','minimumHorizon']),{now,lesson=12,minimumHorizon=7}=o;
+    contextScope('beginner',lesson,now);
+    if(!assessmentHorizons.includes(minimumHorizon))throw new TypeError('Invalid recovery horizon');
+    const scoped=curriculumIndex.filter(c=>c.lesson<=lesson).map(c=>c.id);
+    const targets=o.targets===undefined?scoped:interopDenseArray(o.targets,36);
+    if(!targets.length||new Set(targets).size!==targets.length||targets.some(id=>typeof id!=='string'||!scoped.includes(id)))throw new TypeError('Invalid recovery targets');
+    targets.sort((a,b)=>prerequisiteIds.get(a)-prerequisiteIds.get(b));
+    const selected=new Set(targets),records=[...readOutcomeLedger(ledger,now).values()].sort(compareOutcomeRecords),byConcept=new Map(targets.map(id=>[id,new Map()]));
+    for(const {envelope} of records){
+      const e=envelope.event,known=grammarAdaptiveKnown.get(e.x),probe=novelProbes.get(e.x)??scenarioProbes.get(e.x);
+      const concept=known?.concept??(probe?competencyRouteConcept[probe.routeId]:portableOrdinary.get(e.x)?.concept);
+      if(!selected.has(concept))continue;
+      const times=byConcept.get(concept);if(!times.has(e.time))times.set(e.time,[]);
+      const anchor=known?.kind==='anchor'&&envelope.purpose==='practice'&&e.kind==='answer';
+      times.get(e.time).push({e,known,anchor});
+    }
+    const interval=minimumHorizon*DAY_MS,rows=[];
+    for(const id of targets)for(const skill of ['recognition','production']){
+      let lastCueAt=null,difficultyAt=null,difficultyItem=null,difficultyKind=null,correctionAt=null,validationAt=null,validationItem=null,unconfirmedAt=null,episodes=0,validatedEpisodes=0,relapses=0,episodeValidated=false;
+      for(const [time,events] of byConcept.get(id)){
+        const relevant=events.filter(r=>r.anchor&&r.known.skill===skill);
+        if(relevant.length>1){
+          // Do not choose an ordering for simultaneous ordinary observations.
+          unconfirmedAt=time;correctionAt=null;validationAt=null;validationItem=null;
+        }else if(relevant.length===1){
+          const {e}=relevant[0],same=events.filter(r=>r.e.x===e.x);
+          if(same.length>1){unconfirmedAt=time;correctionAt=null;validationAt=null;validationItem=null;}
+          else if(!e.ok||e.assisted){
+            if(difficultyAt===null||episodeValidated){episodes++;if(episodeValidated)relapses++;}
+            episodeValidated=false;difficultyAt=time;difficultyItem=e.x;difficultyKind=e.assisted?'assisted':'incorrect';correctionAt=null;validationAt=null;validationItem=null;unconfirmedAt=null;
+          }else if(difficultyAt!==null){
+            if(e.x===difficultyItem&&correctionAt===null&&time>difficultyAt){correctionAt=time;unconfirmedAt=null;}
+            else if(correctionAt!==null&&e.x!==difficultyItem&&time>correctionAt&&events.length===1&&lastCueAt!==null&&time-lastCueAt>=interval){
+              validationAt=time;validationItem=e.x;unconfirmedAt=null;
+              if(!episodeValidated){validatedEpisodes++;episodeValidated=true;}
+            }
+          }else unconfirmedAt=null;
+        }
+        // Every mapped event, even exam/other skill/exposure, may have cued
+        // the concept. A later clean distinct anchor must wait again.
+        lastCueAt=time;
+      }
+      const elapsed=lastCueAt===null?null:now-lastCueAt;
+      let status,remainingMs=null;
+      if(unconfirmedAt!==null)status='unconfirmed';
+      else if(difficultyAt===null)status='no-difficulty-observed';
+      else if(correctionAt===null)status='needs-correction';
+      else if(validationAt!==null)status=now-validationAt>30*DAY_MS?'stale-validation':'validated';
+      else {remainingMs=Math.max(0,interval-elapsed);status=remainingMs?'waiting':'eligible-for-check';}
+      rows.push({id,lesson:prerequisiteNodes.get(id).lesson,skill,status,episodes,validatedEpisodes,relapses,difficulty:difficultyAt===null?null:{itemId:difficultyItem,at:difficultyAt,kind:difficultyKind},correctionAt,validation:validationAt===null?null:{itemId:validationItem,at:validationAt},unconfirmedAt,lastCueAt,remainingMs});
+    }
+    return {schemaVersion:'1.0.0',kind:'conceptual-recovery-review',curriculum:interopCurriculum,lesson,asOf:now,ledgerEvents:records.length,minimumHorizon,targets,rows,limitations:[...recoveryReviewLimitations]};
+  }
+  const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan,planItinerary:cumulativeItineraryPlan,planTutor:cumulativeTutorPlan,planStudyCycle:cumulativeStudyCyclePlan,prerequisiteGraph,reviewPrerequisites,diagnoseConceptualResponse,planConceptualReinforcement,reviewConceptualRecovery});
   const stackIntegration=Object.freeze({contractInfo,checkBridgeManifest,planCompatibleHandoff,planEditorialHandoff,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch,historyFromLedger});
   return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency,scenarioAssessment,grammarAdaptive,cumulativeEvidence});
 })();

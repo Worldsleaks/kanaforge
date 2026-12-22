@@ -472,3 +472,22 @@ jobs:
         if: matrix.node-version == 22
       - run: node examples/stack-pilot-v18/run.cjs .pilot-kotobabridge-v18
         if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/kanaforge
+          ref: c3b562441723d30755697a13f91bf1368528fa6e
+          path: .recovery-baseline
+          persist-credentials: false
+      - run: test "$(git -C .recovery-baseline rev-parse HEAD)" = c3b562441723d30755697a13f91bf1368528fa6e
+        if: matrix.node-version == 22
+      - run: node test-itinerary-parity.cjs .recovery-baseline
+        if: matrix.node-version == 22
+      - run: node test-prerequisite-parity.cjs .recovery-baseline
+        if: matrix.node-version == 22
+      - run: node test-conceptual-parity.cjs .recovery-baseline
+        if: matrix.node-version == 22
+      - run: python scripts/build-recovery-schema.py --check
+        if: matrix.node-version == 22
+      - run: python scripts/check-recovery-schema.py
+        if: matrix.node-version == 22

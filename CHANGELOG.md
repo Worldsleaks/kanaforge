@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.45.0 — 2026-12-23
+
+- Review actual ordinary anchor difficulty, correction on the same anchor and a different clean same-skill anchor after a 1/7/30-day quiet interval. Conflicts, assisted attempts, staleness and relapse separated; no scheduling or credit.
+
 ## 0.44.1 — 2026-12-22
 
 - Use the unchanged tutor to annotate conceptual follow-up suggestions, reserve the just-reviewed item and cued assessment families, and distinguish observed difficulty, conflicting, stale and missing evidence. 240 synthetic differential histories and pilot 18.
