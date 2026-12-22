@@ -1,0 +1,7 @@
+# Curriculum prerequisite review v1
+
+`cumulativeEvidence.prerequisiteGraph()` returns an authored acyclic graph of 36 canonical Genki-aligned concepts (52 directed edges). Edges identify structural relationships, not empirical causal dependencies. `cumulativeEvidence.reviewPrerequisites(ledger,{now,lesson:12,targets:['g1.l11.desire'],limit:6})` accepts a canonical ledger, explicit safe-integer clock, lesson 1–12, 1–8 distinct scoped targets and focus limit 1–12. Returns shortest paths to each target and exactly one row per skill per antecedent. The target itself appears only if it is also a prerequisite of another selected target.
+
+Each row describes two canonical ordinary anchors. Latest unambiguous observation is clean, incorrect, assisted, stale (older than 30 days), unconfirmed, unseen or exposure only. Old unconfirmed observations stay unconfirmed. Recent observations are not mastery. Priority: recent incorrect/assistance, unconfirmed, missing evidence, stale, then no advisory selection for fully recent clean observations. Distance and curriculum order break ties. Exposure and review do not confer credit.
+
+Schemas: `schemas/curriculum-prerequisite-graph-v1.schema.json` and `schemas/curriculum-prerequisite-review-v1.schema.json`. No new grading, scheduling, persistence or progression gates; actual study sessions remain the existing tutor's responsibility. Graph and review are detached views. Synthetic validation, not a human efficacy study.

@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.42.1';
+  const version = '0.43.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -2868,7 +2868,106 @@ const KanaForge = (() => {
     }
     return out;
   }
-  const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan,planItinerary:cumulativeItineraryPlan,planTutor:cumulativeTutorPlan,planStudyCycle:cumulativeStudyCyclePlan});
+  // Reviewed structural review relationships, not experimentally validated
+  // learning prerequisites or gates. Every edge points to an earlier
+  // canonical concept. Bundled concepts may have several distinct bases.
+  const prerequisiteDefinitions=[
+    ['l01.identity',[]],
+    ['l01.questions',[['l01.identity','polite-predicate']]],
+    ['l01.possession',[['l01.identity','nominal-predicate']]],
+    ['l02.demonstratives',[['l01.identity','nominal-predicate']]],
+    ['l02.negation',[['l01.identity','polite-predicate']]],
+    ['l02.location',[['l02.demonstratives','deictic-reference'],['l01.questions','question-form']]],
+    ['l03.polite-verbs',[]],
+    ['l03.object-place',[['l03.polite-verbs','verb-predicate']]],
+    ['l03.time-destination',[['l03.polite-verbs','verb-predicate']]],
+    ['l04.existence',[['l02.location','location-reference'],['l03.polite-verbs','verb-predicate']]],
+    ['l04.past-polite',[['l03.polite-verbs','polite-inflection'],['l01.identity','nominal-predicate']]],
+    ['l04.relative-place',[['l04.existence','existence-predicate'],['l01.possession','nominal-link']]],
+    ['l05.i-adjectives',[['l01.identity','topic-predicate']]],
+    ['l05.na-adjectives',[['l01.identity','nominal-predicate']]],
+    ['l05.likes',[['l05.na-adjectives','adjectival-predicate']]],
+    ['l06.te-form',[['l03.polite-verbs','verb-class-inflection']]],
+    ['l06.permission',[['l06.te-form','te-construction']]],
+    ['l06.sequence-reason',[['l06.te-form','te-construction'],['l03.polite-verbs','verb-predicate']]],
+    ['l07.progressive',[['l06.te-form','te-construction']]],
+    ['l07.adjective-link',[['l05.i-adjectives','adjective-inflection'],['l05.na-adjectives','adjectival-predicate']]],
+    ['l07.purpose',[['l03.polite-verbs','verb-stem'],['l03.time-destination','destination']]],
+    ['l08.dictionary',[['l03.polite-verbs','verb-class-inflection']]],
+    ['l08.short-negative',[['l08.dictionary','plain-inflection']]],
+    ['l08.quotations',[['l08.dictionary','plain-predicate'],['l08.short-negative','negative-inflection']]],
+    ['l09.short-past',[['l08.dictionary','plain-inflection'],['l06.te-form','shared-sound-change']]],
+    ['l09.modification',[['l08.dictionary','plain-predicate'],['l09.short-past','plain-inflection']]],
+    ['l09.not-yet',[['l09.short-past','past-inflection'],['l07.progressive','te-construction']]],
+    ['l10.comparison',[['l05.i-adjectives','adjectival-predicate'],['l05.na-adjectives','adjectival-predicate']]],
+    ['l10.superlative-change',[['l05.i-adjectives','adjective-inflection'],['l05.na-adjectives','adjectival-predicate']]],
+    ['l10.intention',[['l08.dictionary','plain-predicate'],['l08.short-negative','negative-inflection']]],
+    ['l11.desire',[['l03.polite-verbs','verb-stem']]],
+    ['l11.examples',[['l09.short-past','past-inflection']]],
+    ['l11.experience',[['l09.short-past','past-inflection']]],
+    ['l12.explanation',[['l08.dictionary','plain-predicate'],['l09.short-past','past-inflection'],['l05.na-adjectives','nominal-link']]],
+    ['l12.advice',[['l09.short-past','past-inflection'],['l08.short-negative','negative-inflection'],['l03.polite-verbs','verb-stem']]],
+    ['l12.obligation',[['l08.short-negative','negative-inflection']]]
+  ];
+  const prerequisiteIds=new Map(curriculumIndex.map((c,i)=>[c.id,i])),prerequisiteNodes=new Map();
+  for(const [suffix,edges] of prerequisiteDefinitions){
+    const id='g1.'+suffix,c=curriculumIndex[prerequisiteIds.get(id)];
+    if(!c||prerequisiteNodes.has(id))throw Error('Invalid prerequisite concept: '+id);
+    const prerequisites=edges.map(([suffix,reason])=>({id:'g1.'+suffix,reason}));
+    if(new Set(prerequisites.map(q=>q.id)).size!==prerequisites.length||prerequisites.some(q=>!prerequisiteIds.has(q.id)||prerequisiteIds.get(q.id)>=prerequisiteIds.get(id)))throw Error('Invalid prerequisite DAG: '+id);
+    prerequisiteNodes.set(id,{id,lesson:c.lesson,prerequisites});
+  }
+  if(prerequisiteNodes.size!==curriculumIndex.length)throw Error('Incomplete prerequisite graph');
+  const prerequisiteLimitations=[
+    'Authored structural review relationships, not empirical prerequisites or a lock on curriculum progression.',
+    'Direct and transitive review targets use scoped canonical anchors only. Recognition and production remain independent.',
+    'Evidence categories describe actual recorded observations; absence, age or contradiction does not prove a learning deficiency.',
+    'No exercises, cue scheduling, grades, mastery, diagnosis or state writes. The protected tutor remains the session planner.'
+  ];
+  function prerequisiteGraph(){
+    return {schemaVersion:'1.0.0',kind:'curriculum-prerequisite-graph',curriculum:interopCurriculum,curriculumVersion:'1.0.0',
+      nodes:[...prerequisiteNodes.values()].map(q=>({...q,prerequisites:q.prerequisites.map(e=>({...e}))})),limitations:[...prerequisiteLimitations]};
+  }
+  function reviewPrerequisites(ledger,options){
+    const o=interopOptions(options,['now','lesson','targets','limit']),{now,lesson=12,limit=6}=o;
+    contextScope('beginner',lesson,now);
+    if(!Number.isInteger(limit)||limit<1||limit>12)throw new TypeError('Invalid prerequisite focus limit');
+    const targets=interopDenseArray(o.targets,8);
+    if(!targets.length||new Set(targets).size!==targets.length||targets.some(id=>typeof id!=='string'||!prerequisiteNodes.has(id)||prerequisiteNodes.get(id).lesson>lesson))throw new TypeError('Invalid scoped prerequisite targets');
+    targets.sort((a,b)=>prerequisiteIds.get(a)-prerequisiteIds.get(b));
+    const history=historyFromLedger(ledger,{now}),{rows,lastOutcomes}=grammarAdaptiveState(history,{stage:'beginner',lesson,now});
+    const closure=new Map();
+    for(const target of targets){
+      const distances=new Map(),queue=prerequisiteNodes.get(target).prerequisites.map(e=>[e.id,1]);
+      for(let i=0;i<queue.length;i++){
+        const [id,distance]=queue[i];if(distances.has(id))continue;distances.set(id,distance);
+        for(const e of prerequisiteNodes.get(id).prerequisites)queue.push([e.id,distance+1]);
+      }
+      for(const [id,distance] of distances){
+        if(!closure.has(id))closure.set(id,[]);
+        closure.get(id).push({targetId:target,distance});
+      }
+    }
+    const statuses=['needs-reinforcement','unconfirmed','insufficient-evidence','stale-evidence','recent-observations'];
+    function evidence(row){
+      const anchors=row.items.filter(q=>q.kind==='anchor'),counts={available:anchors.length,clean:0,incorrect:0,assisted:0,unconfirmed:0,stale:0,unseen:0,exposureOnly:0};
+      for(const q of anchors){const state=q.state==='stale'&&lastOutcomes.get(q.id)==='unconfirmed'?'unconfirmed':q.state==='exposure-only'?'exposureOnly':q.state;counts[state]++;}
+      const status=counts.incorrect+counts.assisted?'needs-reinforcement':counts.unconfirmed?'unconfirmed':counts.unseen+counts.exposureOnly?'insufficient-evidence':counts.stale?'stale-evidence':'recent-observations';
+      return {status,counts};
+    }
+    const report=[];
+    for(const [id,relations] of closure){
+      const node=prerequisiteNodes.get(id),distance=Math.min(...relations.map(r=>r.distance));
+      for(const skill of ['recognition','production']){
+        const row=rows.find(r=>r.concept===id&&r.skill===skill);
+        report.push({id,lesson:node.lesson,skill,distance,relations:relations.map(r=>({...r})),...evidence(row)});
+      }
+    }
+    report.sort((a,b)=>a.lesson-b.lesson||prerequisiteIds.get(a.id)-prerequisiteIds.get(b.id)||Number(a.skill==='production')-Number(b.skill==='production'));
+    const attention=report.filter(r=>r.status!=='recent-observations').sort((a,b)=>statuses.indexOf(a.status)-statuses.indexOf(b.status)||a.distance-b.distance||a.lesson-b.lesson||prerequisiteIds.get(a.id)-prerequisiteIds.get(b.id)||Number(a.skill==='production')-Number(b.skill==='production')).slice(0,limit).map(({id,skill,status})=>({id,skill,status}));
+    return {schemaVersion:'1.0.0',kind:'curriculum-prerequisite-review',curriculum:interopCurriculum,lesson,asOf:now,ledgerEvents:history.length,targets,limit,rows:report,attention,limitations:[...prerequisiteLimitations]};
+  }
+  const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan,planItinerary:cumulativeItineraryPlan,planTutor:cumulativeTutorPlan,planStudyCycle:cumulativeStudyCyclePlan,prerequisiteGraph,reviewPrerequisites});
   const stackIntegration=Object.freeze({contractInfo,checkBridgeManifest,planCompatibleHandoff,planEditorialHandoff,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch,historyFromLedger});
   return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency,scenarioAssessment,grammarAdaptive,cumulativeEvidence});
 })();

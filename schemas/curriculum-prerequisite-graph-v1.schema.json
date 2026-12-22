@@ -1,0 +1,440 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://worldsleaks.github.io/kanaforge/schemas/curriculum-prerequisite-graph-v1.schema.json",
+  "const": {
+    "schemaVersion": "1.0.0",
+    "kind": "curriculum-prerequisite-graph",
+    "curriculum": "kanaforge-genki-aligned-g1",
+    "curriculumVersion": "1.0.0",
+    "nodes": [
+      {
+        "id": "g1.l01.identity",
+        "lesson": 1,
+        "prerequisites": []
+      },
+      {
+        "id": "g1.l01.questions",
+        "lesson": 1,
+        "prerequisites": [
+          {
+            "id": "g1.l01.identity",
+            "reason": "polite-predicate"
+          }
+        ]
+      },
+      {
+        "id": "g1.l01.possession",
+        "lesson": 1,
+        "prerequisites": [
+          {
+            "id": "g1.l01.identity",
+            "reason": "nominal-predicate"
+          }
+        ]
+      },
+      {
+        "id": "g1.l02.demonstratives",
+        "lesson": 2,
+        "prerequisites": [
+          {
+            "id": "g1.l01.identity",
+            "reason": "nominal-predicate"
+          }
+        ]
+      },
+      {
+        "id": "g1.l02.negation",
+        "lesson": 2,
+        "prerequisites": [
+          {
+            "id": "g1.l01.identity",
+            "reason": "polite-predicate"
+          }
+        ]
+      },
+      {
+        "id": "g1.l02.location",
+        "lesson": 2,
+        "prerequisites": [
+          {
+            "id": "g1.l02.demonstratives",
+            "reason": "deictic-reference"
+          },
+          {
+            "id": "g1.l01.questions",
+            "reason": "question-form"
+          }
+        ]
+      },
+      {
+        "id": "g1.l03.polite-verbs",
+        "lesson": 3,
+        "prerequisites": []
+      },
+      {
+        "id": "g1.l03.object-place",
+        "lesson": 3,
+        "prerequisites": [
+          {
+            "id": "g1.l03.polite-verbs",
+            "reason": "verb-predicate"
+          }
+        ]
+      },
+      {
+        "id": "g1.l03.time-destination",
+        "lesson": 3,
+        "prerequisites": [
+          {
+            "id": "g1.l03.polite-verbs",
+            "reason": "verb-predicate"
+          }
+        ]
+      },
+      {
+        "id": "g1.l04.existence",
+        "lesson": 4,
+        "prerequisites": [
+          {
+            "id": "g1.l02.location",
+            "reason": "location-reference"
+          },
+          {
+            "id": "g1.l03.polite-verbs",
+            "reason": "verb-predicate"
+          }
+        ]
+      },
+      {
+        "id": "g1.l04.past-polite",
+        "lesson": 4,
+        "prerequisites": [
+          {
+            "id": "g1.l03.polite-verbs",
+            "reason": "polite-inflection"
+          },
+          {
+            "id": "g1.l01.identity",
+            "reason": "nominal-predicate"
+          }
+        ]
+      },
+      {
+        "id": "g1.l04.relative-place",
+        "lesson": 4,
+        "prerequisites": [
+          {
+            "id": "g1.l04.existence",
+            "reason": "existence-predicate"
+          },
+          {
+            "id": "g1.l01.possession",
+            "reason": "nominal-link"
+          }
+        ]
+      },
+      {
+        "id": "g1.l05.i-adjectives",
+        "lesson": 5,
+        "prerequisites": [
+          {
+            "id": "g1.l01.identity",
+            "reason": "topic-predicate"
+          }
+        ]
+      },
+      {
+        "id": "g1.l05.na-adjectives",
+        "lesson": 5,
+        "prerequisites": [
+          {
+            "id": "g1.l01.identity",
+            "reason": "nominal-predicate"
+          }
+        ]
+      },
+      {
+        "id": "g1.l05.likes",
+        "lesson": 5,
+        "prerequisites": [
+          {
+            "id": "g1.l05.na-adjectives",
+            "reason": "adjectival-predicate"
+          }
+        ]
+      },
+      {
+        "id": "g1.l06.te-form",
+        "lesson": 6,
+        "prerequisites": [
+          {
+            "id": "g1.l03.polite-verbs",
+            "reason": "verb-class-inflection"
+          }
+        ]
+      },
+      {
+        "id": "g1.l06.permission",
+        "lesson": 6,
+        "prerequisites": [
+          {
+            "id": "g1.l06.te-form",
+            "reason": "te-construction"
+          }
+        ]
+      },
+      {
+        "id": "g1.l06.sequence-reason",
+        "lesson": 6,
+        "prerequisites": [
+          {
+            "id": "g1.l06.te-form",
+            "reason": "te-construction"
+          },
+          {
+            "id": "g1.l03.polite-verbs",
+            "reason": "verb-predicate"
+          }
+        ]
+      },
+      {
+        "id": "g1.l07.progressive",
+        "lesson": 7,
+        "prerequisites": [
+          {
+            "id": "g1.l06.te-form",
+            "reason": "te-construction"
+          }
+        ]
+      },
+      {
+        "id": "g1.l07.adjective-link",
+        "lesson": 7,
+        "prerequisites": [
+          {
+            "id": "g1.l05.i-adjectives",
+            "reason": "adjective-inflection"
+          },
+          {
+            "id": "g1.l05.na-adjectives",
+            "reason": "adjectival-predicate"
+          }
+        ]
+      },
+      {
+        "id": "g1.l07.purpose",
+        "lesson": 7,
+        "prerequisites": [
+          {
+            "id": "g1.l03.polite-verbs",
+            "reason": "verb-stem"
+          },
+          {
+            "id": "g1.l03.time-destination",
+            "reason": "destination"
+          }
+        ]
+      },
+      {
+        "id": "g1.l08.dictionary",
+        "lesson": 8,
+        "prerequisites": [
+          {
+            "id": "g1.l03.polite-verbs",
+            "reason": "verb-class-inflection"
+          }
+        ]
+      },
+      {
+        "id": "g1.l08.short-negative",
+        "lesson": 8,
+        "prerequisites": [
+          {
+            "id": "g1.l08.dictionary",
+            "reason": "plain-inflection"
+          }
+        ]
+      },
+      {
+        "id": "g1.l08.quotations",
+        "lesson": 8,
+        "prerequisites": [
+          {
+            "id": "g1.l08.dictionary",
+            "reason": "plain-predicate"
+          },
+          {
+            "id": "g1.l08.short-negative",
+            "reason": "negative-inflection"
+          }
+        ]
+      },
+      {
+        "id": "g1.l09.short-past",
+        "lesson": 9,
+        "prerequisites": [
+          {
+            "id": "g1.l08.dictionary",
+            "reason": "plain-inflection"
+          },
+          {
+            "id": "g1.l06.te-form",
+            "reason": "shared-sound-change"
+          }
+        ]
+      },
+      {
+        "id": "g1.l09.modification",
+        "lesson": 9,
+        "prerequisites": [
+          {
+            "id": "g1.l08.dictionary",
+            "reason": "plain-predicate"
+          },
+          {
+            "id": "g1.l09.short-past",
+            "reason": "plain-inflection"
+          }
+        ]
+      },
+      {
+        "id": "g1.l09.not-yet",
+        "lesson": 9,
+        "prerequisites": [
+          {
+            "id": "g1.l09.short-past",
+            "reason": "past-inflection"
+          },
+          {
+            "id": "g1.l07.progressive",
+            "reason": "te-construction"
+          }
+        ]
+      },
+      {
+        "id": "g1.l10.comparison",
+        "lesson": 10,
+        "prerequisites": [
+          {
+            "id": "g1.l05.i-adjectives",
+            "reason": "adjectival-predicate"
+          },
+          {
+            "id": "g1.l05.na-adjectives",
+            "reason": "adjectival-predicate"
+          }
+        ]
+      },
+      {
+        "id": "g1.l10.superlative-change",
+        "lesson": 10,
+        "prerequisites": [
+          {
+            "id": "g1.l05.i-adjectives",
+            "reason": "adjective-inflection"
+          },
+          {
+            "id": "g1.l05.na-adjectives",
+            "reason": "adjectival-predicate"
+          }
+        ]
+      },
+      {
+        "id": "g1.l10.intention",
+        "lesson": 10,
+        "prerequisites": [
+          {
+            "id": "g1.l08.dictionary",
+            "reason": "plain-predicate"
+          },
+          {
+            "id": "g1.l08.short-negative",
+            "reason": "negative-inflection"
+          }
+        ]
+      },
+      {
+        "id": "g1.l11.desire",
+        "lesson": 11,
+        "prerequisites": [
+          {
+            "id": "g1.l03.polite-verbs",
+            "reason": "verb-stem"
+          }
+        ]
+      },
+      {
+        "id": "g1.l11.examples",
+        "lesson": 11,
+        "prerequisites": [
+          {
+            "id": "g1.l09.short-past",
+            "reason": "past-inflection"
+          }
+        ]
+      },
+      {
+        "id": "g1.l11.experience",
+        "lesson": 11,
+        "prerequisites": [
+          {
+            "id": "g1.l09.short-past",
+            "reason": "past-inflection"
+          }
+        ]
+      },
+      {
+        "id": "g1.l12.explanation",
+        "lesson": 12,
+        "prerequisites": [
+          {
+            "id": "g1.l08.dictionary",
+            "reason": "plain-predicate"
+          },
+          {
+            "id": "g1.l09.short-past",
+            "reason": "past-inflection"
+          },
+          {
+            "id": "g1.l05.na-adjectives",
+            "reason": "nominal-link"
+          }
+        ]
+      },
+      {
+        "id": "g1.l12.advice",
+        "lesson": 12,
+        "prerequisites": [
+          {
+            "id": "g1.l09.short-past",
+            "reason": "past-inflection"
+          },
+          {
+            "id": "g1.l08.short-negative",
+            "reason": "negative-inflection"
+          },
+          {
+            "id": "g1.l03.polite-verbs",
+            "reason": "verb-stem"
+          }
+        ]
+      },
+      {
+        "id": "g1.l12.obligation",
+        "lesson": 12,
+        "prerequisites": [
+          {
+            "id": "g1.l08.short-negative",
+            "reason": "negative-inflection"
+          }
+        ]
+      }
+    ],
+    "limitations": [
+      "Authored structural review relationships, not empirical prerequisites or a lock on curriculum progression.",
+      "Direct and transitive review targets use scoped canonical anchors only. Recognition and production remain independent.",
+      "Evidence categories describe actual recorded observations; absence, age or contradiction does not prove a learning deficiency.",
+      "No exercises, cue scheduling, grades, mastery, diagnosis or state writes. The protected tutor remains the session planner."
+    ]
+  }
+}

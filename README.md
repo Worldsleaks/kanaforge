@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.43.0 — Curriculum prerequisite review
+
+36 authored concepts and 52 directed dependencies, shortest direct/transitive paths, independent recognition/production evidence and bounded advisory review. Canonical ledger only; no gates, automatic credit or tutor changes. [Contract](docs/PREREQUISITES.md).
+
 ## 0.42.1 — Cycle workload and evidence audit
 
 Six six-week synthetic profiles with independent distinct-observation oracle, interrupted study, repetition, unconfirmed evidence and weekly caps. Cross-link cycle targets and weekly observation counts with the nested tutor schema; preserve exact study-cycle runtime.

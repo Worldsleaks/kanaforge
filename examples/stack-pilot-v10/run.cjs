@@ -2,7 +2,7 @@
 // Offline integration acceptance only; synthetic learner, no external state.
 const a=require('node:assert/strict'),path=require('node:path'),k=require('../../index.cjs'),S=k.stackIntegration,E=k.cumulativeEvidence,D=86400000,T=40*D;
 const old=require(path.resolve(process.argv[2],'src','bridge.cjs')),kb=require(path.resolve(process.argv[3],'src','bridge.cjs'));
-a.equal(k.version,'0.42.1');a.equal(old.VERSION,'0.13.0');a.equal(kb.VERSION,'0.13.1');
+a.equal(k.version,'0.43.0');a.equal(old.VERSION,'0.13.0');a.equal(kb.VERSION,'0.13.1');
 const text='駅はどこですか。',s=kb.createReaderSession(text),o=old.createReaderSession(text),pick=s.choices.find(c=>c.surface==='どこ'),previous=o.choices.find(c=>c.surface==='どこ');
 const metadata={requestId:'00000000-0000-4000-8000-000000000001',createdAt:T,source:'reader'},callback=s.handoff,h=callback([pick],metadata);
 a.deepEqual(h,o.handoff([previous],metadata));a.equal(s.annotate([pick]).course,s.view.course);s.close();s.close();

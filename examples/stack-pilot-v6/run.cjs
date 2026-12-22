@@ -4,7 +4,7 @@
 const a=require('node:assert/strict'),path=require('node:path'),k=require('../../index.cjs'),S=k.stackIntegration,G=k.grammarAdaptive;
 if(process.argv.length!==4)throw Error('Usage: node examples/stack-pilot-v6/run.cjs KB-0.11.0 KB-0.11.1');
 const old=require(path.resolve(process.argv[2],'src','bridge.cjs')),kb=require(path.resolve(process.argv[3],'src','bridge.cjs')),D=86400000,T=40*D;
-a.equal(k.version,'0.42.1');a.equal(old.VERSION,'0.11.0');a.equal(kb.VERSION,'0.11.1');
+a.equal(k.version,'0.43.0');a.equal(old.VERSION,'0.11.0');a.equal(kb.VERSION,'0.11.1');
 a.deepEqual(S.contractInfo().mapping,kb.courseMapping());
 const turns=[{speaker:'a',text:'駅はどこですか。'},{speaker:'b',text:'駅はあそこです！？'}];
 a.equal(old.analyzeDialogue(turns).exchanges.length,1);a.equal(kb.analyzeDialogue(turns).exchanges.length,0);

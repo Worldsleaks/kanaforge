@@ -2,7 +2,7 @@
 // Synthetic reviewed corpus: report alone is not a handoff, grade or learner data.
 const a=require('node:assert/strict'),path=require('node:path'),k=require('../../index.cjs'),S=k.stackIntegration,E=k.cumulativeEvidence,D=86400000,T=60*D;
 const kb=require(path.resolve(process.argv[2],'src','bridge.cjs')),old=require(path.resolve(process.argv[3],'src','bridge.cjs'));
-a.equal(k.version,'0.42.1');a.equal(kb.VERSION,'0.16.0');a.equal(old.VERSION,'0.15.1');
+a.equal(k.version,'0.43.0');a.equal(kb.VERSION,'0.16.0');a.equal(old.VERSION,'0.15.1');
 const source={schemaVersion:'1.0.0',passageId:'studio.'+'a'.repeat(48),turns:[{id:'q',speaker:'a',text:'駅はどこですか。'},{id:'r',speaker:'b',text:'駅はあそこです。'}]},c={schemaVersion:'1.0.0',corpusId:'example',entries:[{id:'e',lesson:2,expectedConceptIds:['g1.l02.location'],source}]};
 const audit=kb.auditCorpus(c);a.equal(audit.totals.entries,1);a.deepEqual(audit.entries[0].absentExpectedConceptIds,[]);a.equal(audit.totals.exchanges,1);
 a.equal(S.planEditorialHandoff(audit,kb.consumerManifest(),{engineVersion:kb.VERSION,now:T,lesson:2}).reason,'invalid-handoff');

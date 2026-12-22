@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.43.0 — 2026-12-22
+
+- 36 authored concepts and 52 directed dependencies, shortest direct/transitive paths, independent recognition/production evidence and bounded advisory review. Canonical ledger only; no gates, automatic credit or tutor changes.
+
 ## 0.42.1 — 2026-12-22
 
 - Six six-week synthetic profiles with independent distinct-observation oracle, interrupted study, repetition, unconfirmed evidence and weekly caps. Cross-link cycle targets and weekly observation counts with the nested tutor schema; preserve exact study-cycle runtime.
