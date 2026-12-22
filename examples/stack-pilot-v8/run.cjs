@@ -3,7 +3,7 @@
 const a=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),k=require('../../index.cjs'),S=k.stackIntegration,E=k.cumulativeEvidence,D=86400000,T=40*D;
 if(process.argv.length!==4)throw Error('Usage: node examples/stack-pilot-v8/run.cjs KB-0.12.0 KB-0.12.1');
 const old=require(path.resolve(process.argv[2],'src','bridge.cjs')),kb=require(path.resolve(process.argv[3],'src','bridge.cjs'));
-a.equal(k.version,'0.36.1');a.equal(old.VERSION,'0.12.0');a.equal(kb.VERSION,'0.12.1');
+a.equal(k.version,'0.37.0');a.equal(old.VERSION,'0.12.0');a.equal(kb.VERSION,'0.12.1');
 a.equal(fs.readFileSync(path.resolve(process.argv[3],'schemas/consumer-manifest-v1.schema.json'),'utf8'),fs.readFileSync(path.join(__dirname,'../../schemas/bridge-consumer-manifest-v1.schema.json'),'utf8'));
 const manifest=kb.parseConsumerManifest(Buffer.from(JSON.stringify(kb.consumerManifest()))),oldManifest=kb.parseConsumerManifest(JSON.stringify(old.consumerManifest()));
 a.throws(()=>kb.parseConsumerManifest(JSON.stringify(manifest).replace('"engine":','"engine":"kotobabridge","engine":')));

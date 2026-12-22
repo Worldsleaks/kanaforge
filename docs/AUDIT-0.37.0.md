@@ -1,0 +1,10 @@
+# KanaForge 0.37.0 — coordinated study session audit
+
+Baseline 0.36.1 (d35aa24e978efd4efc3eb845790fb71f67effcf3). One additive canonical-ledger planner; no new exercises, curriculum IDs, grading, historical APIs, storage or apps.
+
+- 153 Node tests passed. New coverage: all 14 isolated assessment probes, exact 1/7/30-day boundaries, recorded mapped cue handling (unlogged exposure remains unknown), reserved concept/family protection, quota limits 1–8 / assessment 0–4 / new 0–limit, balanced allocation, canonical ledger validation, zero/MAX_SAFE_INTEGER, actual exposure to other selected activities, no grade or persistence from selection.
+- Direct differential against 0.36.1: 288 synthetic histories × five standalone evidence profiles = 1,440 identical results; 288 identical cumulative evidence profiles. Content build check and 2,615 positive / 5,819 negative answer checks unchanged.
+- Ten schema scripts passed; generated adaptive/cumulative/session schemas reproduce exactly. The new closed plan schema checks 15 actual plans, 11 malformed counterexamples, item membership and quotas. Runtime additionally verifies cue relations, chronology and host ledger. Package dry-run passed.
+- A full 50,000-event canonical ledger of exposure-only records produced no assessment or practice credit; diagnostic local elapsed time approximately 0.5 s, not a platform performance promise.
+- Nine pinned offline pilots passed. Pilot IX uses real KotobaBridge 0.12.1 and 0.13.0 (3035957497eed775c8ae8271e253f0e5ed2f3d22): stale/copy handle refusal, unchanged v1 wire, exact pin gating, three explicit synthetic grader outcomes, joint allocation of an eligible assessment and unrelated due practice, actual probe exposure consuming novelty, idempotent retry.
+- The planner reserves no real activities; the host must recompute after encounters/reservation changes and actually record exposures/outcomes. No independent learner study, linguistic review, app acceptance, deployed site, authorization or JLPT efficacy claim.

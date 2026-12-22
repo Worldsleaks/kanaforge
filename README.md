@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.37.0 — Coordinated cumulative study sessions
+
+`cumulativeEvidence.plan(ledger, options)` allocates a single bounded session between strictly eligible first-probe assessment and ordinary adaptive reinforcement. Concept/family reservations prevent planned practice cues from contaminating selected independent probes. No automatic credit, new exercises, or scheduling writes. [Session guide](docs/CUMULATIVE-SESSION-PLAN.md) · [Audit](docs/AUDIT-0.37.0.md).
+
 ## 0.36.1 — Compatibility recovery and exposure clocks
 
 `stackIntegration.planCompatibleHandoff` refuses invalid or incompatible manifests and mismatched requests before planning. The canonical cumulative report preserves assessed grades during simultaneous grade-free exposure while resetting time since the cue. No new exercise bank or application changes. [Audit](docs/AUDIT-0.36.1.md).

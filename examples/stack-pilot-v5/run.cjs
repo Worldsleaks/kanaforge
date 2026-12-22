@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),path=require('node:path'),k=require('../../index.cjs'),S=k.stackIntegration,G=k.grammarAdaptive;
 if(process.argv.length!==4)throw Error('Usage: node examples/stack-pilot-v5/run.cjs KB-0.10.1 KB-0.11.0');
 const old=require(path.resolve(process.argv[2],'src','bridge.cjs')),kb=require(path.resolve(process.argv[3],'src','bridge.cjs')),T=40*86400000;
-assert.equal(k.version,'0.36.1');assert.equal(kb.VERSION,'0.11.0');assert.equal(old.VERSION,'0.10.1');assert.deepEqual(S.contractInfo().mapping,kb.courseMapping());
+assert.equal(k.version,'0.37.0');assert.equal(kb.VERSION,'0.11.0');assert.equal(old.VERSION,'0.10.1');assert.deepEqual(S.contractInfo().mapping,kb.courseMapping());
 const turns=[{speaker:'a',text:'駅はどこですか。'},{speaker:'b',text:'駅はあそこです。'},{speaker:'a',text:'本を読んで、学校に行きます。'}],dialogue=kb.analyzeDialogue(turns);
 assert.equal(dialogue.exchanges[0].kind,'location-topic-reply');assert.equal(dialogue.turns[2].sentences[0].connector.kind,'te-link');
 const cases=[[turns[0].text,'どこ','g1.l02.location'],[turns[1].text,'あそこ','g1.l02.location'],[turns[2].text,'読んで','g1.l06.te-form']];

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.37.0 — 2026-12-22
+
+- Add read-only canonical-ledger coordinated assessment/refinement plan with bounded joint quotas, separate evidence and practice items, and exact 1/7/30-day prerequisites.
+- Protect selected and externally reserved probes from related ordinary cues; maximize distinct eligible concepts, then balance recognition/production and both probe generations.
+- Preserve previous standalone APIs, content and grading; generated closed plan schema and ninth reproducible offline pilot.
+
 ## 0.36.1 — Conservative compatibility recovery and exposure clocks
 
 - Add read-only `stackIntegration.planCompatibleHandoff` with explicit refusal reasons before learner history is read.

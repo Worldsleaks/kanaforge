@@ -1,0 +1,27 @@
+'use strict';
+// Technical acceptance only, no app/storage/real learner.
+const a=require('node:assert/strict'),path=require('node:path'),k=require('../../index.cjs'),S=k.stackIntegration,E=k.cumulativeEvidence,D=86400000,T=40*D;
+if(process.argv.length!==4)throw Error('Usage: node examples/stack-pilot-v9/run.cjs KB-0.12.1 KB-0.13.0');
+const old=require(path.resolve(process.argv[2],'src','bridge.cjs')),kb=require(path.resolve(process.argv[3],'src','bridge.cjs'));
+a.equal(k.version,'0.37.0');a.equal(old.VERSION,'0.12.1');a.equal(kb.VERSION,'0.13.0');
+const text='駅はどこですか。',previous=kb.createReaderSession('駅はここです。'),session=kb.createReaderSession(text),stale=previous.choices.find(c=>c.surface==='ここ'),current=session.choices.find(c=>c.surface==='どこ');
+a.ok(stale&&current);a.equal(stale.matchIndex,current.matchIndex);a.equal(stale.candidateIndex,current.candidateIndex);
+const metadata={requestId:'00000000-0000-4000-8000-000000000001',createdAt:T,source:'reader'};
+a.throws(()=>session.handoff([stale],metadata),TypeError);a.throws(()=>session.handoff([{...current}],metadata),TypeError);
+const h=session.handoff([current],metadata);a.deepEqual(h,old.contextHandoff(text,[{matchIndex:current.matchIndex,candidateIndex:current.candidateIndex}],metadata));
+const manifest=kb.parseConsumerManifest(JSON.stringify(kb.consumerManifest())),opts={engineVersion:kb.VERSION,transport:'reader',practice:{now:T,lesson:2}};
+a.equal(S.planCompatibleHandoff([],h,old.consumerManifest(),opts).reason,'incompatible-manifest');
+const offered=S.planCompatibleHandoff([],h,manifest,opts);a.equal(offered.status,'ready');a.ok(offered.proposal.proposal.selected.length);
+const empty=S.emptyOutcomeLedger();a.equal(E.profile(empty,{now:T,lesson:2}).ledgerEvents,0);a.equal(E.plan(empty,{now:T,lesson:2}).assessment.length,0);
+const p=k.scenarioAssessment.catalogue().find(p=>p.routeId==='distance'),q=k.exam.item(p.foundation),r=k.exam.item(p.context),weakItem=k.grammarAdaptive.catalogue()[0].items[0],w=k.exam.item(weakItem.id);
+const good1=k.exercises.grade(q,q.answers[0],{assisted:false}),good2=k.exercises.grade(r,r.answers[0],{assisted:false}),wrong=k.exercises.grade(w,'definitely-not-the-answer',{assisted:false});
+a.equal(good1.correct,true);a.equal(good2.correct,true);a.equal(wrong.correct,false);
+const envelope=(id,n,time,g)=>({schemaVersion:'1.0.0',kind:'learning-outcome',curriculum:manifest.mapping.curriculum,curriculumVersion:manifest.curriculumVersion,stage:'beginner',lesson:2,purpose:'practice',event:{id:'37000000-0000-4000-8000-'+String(n).padStart(12,'0'),kind:'answer',x:id,time,ok:g.correct,rate:g.rate,assisted:g.assisted}});
+const base=[envelope(p.foundation,1,T-7*D,good1),envelope(p.context,2,T-7*D,good2),envelope(w.id,3,T-1,wrong)],ledger=S.reconcileOutcomeBatch(empty,base,{now:T}).ledger,settings={now:T,lesson:2,limit:2,assessmentLimit:1,newLimit:0,reviews:{[w.id]:{due:T}}};
+const plan=E.plan(ledger,settings);a.equal(plan.assessment.length,1);a.equal(plan.assessment[0].concept,p.concept);a.deepEqual(plan.practice.map(q=>q.id),[w.id]);
+const reserved=E.plan(ledger,{...settings,reserved:[p.id]});a.equal(reserved.assessment.length,0);a.deepEqual(reserved.practice.map(q=>q.id),[w.id]);
+const probe=plan.assessment[0],profile=E.profile(ledger,{now:T,lesson:2}).rows.find(row=>row.concept===probe.concept&&row.skill===probe.skill);a.equal(profile[probe.kind].horizons[7].passed,0);
+const show={schemaVersion:'1.0.0',kind:'learning-outcome',curriculum:manifest.mapping.curriculum,curriculumVersion:manifest.curriculumVersion,stage:'beginner',lesson:2,purpose:'holdout',event:{id:'37000000-0000-4000-8000-000000000004',kind:'exposure',x:probe.id,time:T}};
+const next=S.reconcileOutcomeBatch(ledger,[show],{now:T}).ledger;a.ok(!E.plan(next,settings).assessment.some(x=>x.concept===probe.concept));
+a.equal(ledger.outcomes.length,3);a.equal(next.outcomes.length,4);a.deepEqual(S.reconcileOutcomeBatch(next,[show],{now:T}).ledger,next);
+console.log(JSON.stringify({bridge:kb.VERSION,kanaforge:k.version,staleChoiceRejected:true,wireParity:true,compatibleProposal:true,assessmentSlots:plan.assessment.length,practiceSlots:plan.practice.length,probeExposureConsumed:true,automaticCredit:false}));
