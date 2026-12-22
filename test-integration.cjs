@@ -197,3 +197,38 @@ test('0.32 concept-wide 1/7/30-day boundaries and synchronized duplicates',()=>{
  assert.deepEqual(C.profile(Array(50000).fill(f),{now}),C.profile([f],{now}));
  assert.throws(()=>C.profile(Array(50001).fill(f),{now}),TypeError);
 });
+test('0.32.1 unknown assistance cannot establish independent context or transfer prerequisites in the unified view',()=>{
+ const f=evt(foundation,'f',0,{assisted:undefined}),c=evt(ctx,'c',D,{assisted:undefined}),p=evt(probe,'p',8*D);
+ const h=[f,c,p]; const s=get(h);
+ assert.equal(s.foundation.clean,0);assert.equal(s.context.clean,0);
+ assert.equal(s.context.unconfirmed,1);assert.equal(s.holdout.seen,1);assert.equal(s.holdout.horizons[7].passed,0);
+ // Standalone historical evaluators deliberately retain their old interpretation.
+ assert.equal(k.contextAssessment.profile(h,{now}).contextSkills.recognition.clean,1);
+ assert.equal(k.novelAssessment.profile(h,{now}).skills.recognition.horizons[7].passed,1);
+ assert.equal(get([evt(foundation,'f',0),evt(ctx,'c',D),p]).holdout.horizons[7].passed,1);
+ assert.equal(get([evt(foundation,'f',0),evt(ctx,'c',D,{assisted:true,rate:'hard'}),p]).context.weak,1);
+ const first=evt(ctx,'first',0),unconfirmed=evt(ctx,'later',7*D,{assisted:undefined});
+ assert.equal(get([first,unconfirmed]).context.horizons[7].confirmed,0);
+ assert.equal(get([first,unconfirmed]).context.clean,0);
+});
+test('0.32.1 reconstructs all committed history and preserves grades, skip/holdout and exam semantics',()=>{
+ const a=outcome(foundation,1,{}, {lesson:2}),b=outcome(ctx,2,{}, {lesson:2,purpose:'exam'}),
+ c=outcome(probe,3,{}, {lesson:2,purpose:'holdout'}),skip=outcome(ctx,4,{}, {lesson:2,event:{id:uuid(4),kind:'skip',x:ctx,time:4}});
+ const first=S.reconcileOutcomeBatch(S.emptyOutcomeLedger(),[b,a],{now}),second=S.reconcileOutcomeBatch(first.ledger,[c,b,skip],{now});
+ const persisted=JSON.parse(JSON.stringify(second.ledger)),before=JSON.stringify(persisted);
+ const history=S.historyFromLedger(persisted,{now});
+ assert.deepEqual(history,[...first.events,...second.events]);assert.deepEqual(history,S.normalizeOutcomeBatch([skip,c,a,b],{now}).events);
+ assert.equal(history[1].exam,true);assert.equal(history[3].kind,'exposure');
+ assert.equal(JSON.stringify(persisted),before);
+ assert.deepEqual(S.historyFromLedger({...persisted,outcomes:[...persisted.outcomes].reverse()},{now}),history);
+ assert.deepEqual(S.historyFromLedger(S.emptyOutcomeLedger(),{now}),[]);
+ assert.throws(()=>S.historyFromLedger({...persisted,outcomes:[...persisted.outcomes,a]},{now}),/Duplicate identity/);
+ assert.throws(()=>S.historyFromLedger(persisted,{now:0}));
+});
+test('0.32.1 full-ledger projection is complete beyond the transport batch bound',()=>{
+ const a=outcome(foundation,1,{}, {lesson:2}),rows=Array.from({length:2050},(_,i)=>({...a,event:{...a.event,id:uuid(i+1)}}));
+ const first=S.reconcileOutcomeBatch(S.emptyOutcomeLedger(),rows.slice(0,2048),{now});
+ const second=S.reconcileOutcomeBatch(first.ledger,rows.slice(2048),{now});
+ assert.equal(S.historyFromLedger(second.ledger,{now}).length,2050);
+ assert.equal(S.reconcileOutcomeBatch(second.ledger,[a],{now}).events.length,0);
+});

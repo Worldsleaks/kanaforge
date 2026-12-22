@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.32.0';
+  const version = '0.32.1';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -2067,18 +2067,28 @@ const KanaForge = (() => {
   function emptyOutcomeLedger(){
     return {schemaVersion:'1.0.0',kind:'outcome-ledger',outcomes:[]};
   }
-  function reconcileOutcomeBatch(previous,batch,options={}){
-    const {now=Date.now()}=interopOptions(options,['now']);
-    if(!stackTime(now))throw new TypeError('Invalid host clock');
+  function readOutcomeLedger(previous,now){
     const ledger=stackExact(previous,['schemaVersion','kind','outcomes']);
     if(ledger.schemaVersion!=='1.0.0'||ledger.kind!=='outcome-ledger')throw new TypeError('Invalid outcome ledger');
-    const records=new Map(),additions=[];let duplicates=0;
-    const identical=(a,b)=>JSON.stringify(a.envelope)===JSON.stringify(b.envelope);
+    const records=new Map();
     for(const raw of interopDenseArray(ledger.outcomes,OUTCOME_LEDGER_LIMIT)){
       const item=canonicalOutcome(raw,now),id=item.envelope.event.id;
       if(records.has(id))throw new TypeError('Duplicate identity in persisted ledger');
       records.set(id,item);
     }
+    return records;
+  }
+  const compareOutcomeRecords=(a,b)=>a.historyEvent.time-b.historyEvent.time||(a.historyEvent.id<b.historyEvent.id?-1:a.historyEvent.id>b.historyEvent.id?1:0);
+  function historyFromLedger(previous,options={}){
+    const {now=Date.now()}=interopOptions(options,['now']);
+    if(!stackTime(now))throw new TypeError('Invalid host clock');
+    return [...readOutcomeLedger(previous,now).values()].sort(compareOutcomeRecords).map(x=>x.historyEvent);
+  }
+  function reconcileOutcomeBatch(previous,batch,options={}){
+    const {now=Date.now()}=interopOptions(options,['now']);
+    if(!stackTime(now))throw new TypeError('Invalid host clock');
+    const records=readOutcomeLedger(previous,now),additions=[];let duplicates=0;
+    const identical=(a,b)=>JSON.stringify(a.envelope)===JSON.stringify(b.envelope);
     for(const raw of interopDenseArray(batch,portableLimits.outcomeBatch)){
       const item=canonicalOutcome(raw,now),id=item.envelope.event.id,prior=records.get(id);
       if(prior){
@@ -2088,9 +2098,8 @@ const KanaForge = (() => {
       if(records.size>=OUTCOME_LEDGER_LIMIT)throw new RangeError('Outcome ledger capacity exceeded');
       records.set(id,item);additions.push(item);
     }
-    const compare=(a,b)=>a.historyEvent.time-b.historyEvent.time||(a.historyEvent.id<b.historyEvent.id?-1:a.historyEvent.id>b.historyEvent.id?1:0);
-    return {schemaVersion:'1.0.0',ledger:{schemaVersion:'1.0.0',kind:'outcome-ledger',outcomes:[...records.values()].sort(compare).map(x=>x.envelope)},
-      events:additions.sort(compare).map(x=>x.historyEvent),duplicates};
+    return {schemaVersion:'1.0.0',ledger:{schemaVersion:'1.0.0',kind:'outcome-ledger',outcomes:[...records.values()].sort(compareOutcomeRecords).map(x=>x.envelope)},
+      events:additions.sort(compareOutcomeRecords).map(x=>x.historyEvent),duplicates};
   }
   function contractInfo(){
     return {schemaVersion:'1.0.0',curriculum:interopCurriculum,curriculumVersion:'1.0.0',mapping:interopContextMapping(),
@@ -2170,7 +2179,17 @@ const KanaForge = (() => {
     const catalogue=competencyCatalogue({stage,lesson});
     // A single data-only snapshot ensures identical source data for every
     // dimension; replay conflicts fail the whole view rather than looking clean.
-    const snapshot=handoffHistory(history,now,false);
+    const snapshot=handoffHistory(history,now,false).map(e=>{
+      // Legacy good/again without a recorded assistance flag was accepted
+      // by the standalone contextual evaluator. The unified view requires
+      // explicitly independent observations in all three dimensions.
+      // Project only credible known answers to an unconfirmed observation,
+      // not storage changes or fabricated incorrect grades.
+      const normalized=retentionEvent(e,competencyKnown,now);
+      if(normalized&&['clean','incorrect'].includes(normalized.outcome)&&e.assisted!==false)
+        return {...e,ok:undefined};
+      return e;
+    });
     const timeline=contextTimeline(snapshot,now,competencyKnown,competencyEvent);
     const contextual=contextAssessmentProfile(snapshot,{stage,lesson,now}),novel=novelProfile(snapshot,{stage,lesson,now});
     const contextRows=contextual.rows.filter(r=>r.kind==='context');
@@ -2189,11 +2208,11 @@ const KanaForge = (() => {
       skills:aggregate(anchorRows,contextRows,novel.rows),ambiguousAnchorBuckets:ambiguousBuckets,
       limitations:['Foundation, context and held-out evidence have separate denominators; zero available means not assessed, not failed.',
         'Recognition and production are separate; an observation is not proficiency or a JLPT score.',
-        'Foundation recall uses explicit unaided outcomes and concept-wide cue intervals; contextual and held-out evidence retains its existing route/family rules.',
+        'Independent evidence across all dimensions requires explicit unaided outcomes; foundation intervals use mapped concept-wide cues, context and holdout retain route/family rules.',
         'Read-only data from trusted host history; no grades, schedules, persistence or automatic credit are written.']};
   }
   const competency=Object.freeze({catalogue:competencyCatalogue,profile:competencyProfile});
-  const stackIntegration=Object.freeze({contractInfo,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch});
+  const stackIntegration=Object.freeze({contractInfo,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch,historyFromLedger});
   return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;

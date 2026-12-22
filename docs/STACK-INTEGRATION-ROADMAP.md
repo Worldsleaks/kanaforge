@@ -1,14 +1,14 @@
 # Proposed Japanese learning stack integration roadmap
 
-Status: Gate A engine contracts implemented in KotobaBridge 0.9.0 and KanaForge 0.32.0. Host integration still requires separate approval.
+Status: Gate A engine contracts implemented in KotobaBridge 0.9.1 and KanaForge 0.32.1. Host integration still requires separate approval.
 No application deployment or migration is authorized by this document.
 
 ## Current baseline
 
 | Component | State |
 | --- | --- |
-| KotobaBridge | 0.9.0, local linguistic analysis, opt-in grammar frames, indexed Godot pack and strict portable v1 handoff |
-| KanaForge | 0.32.0, standalone pedagogy/assessment engine, versioned contracts, host replay ledger and separate unified competence evidence |
+| KotobaBridge | 0.9.1, local linguistic analysis, opt-in grammar frames, indexed Godot pack and strict portable v1 handoff |
+| KanaForge | 0.32.1, standalone pedagogy/assessment engine, versioned contracts, host replay ledger and separate unified competence evidence |
 | Hikari | 4.0.0 frozen pending user validation; embeds KotobaBridge 0.4.0 and KanaForge 0.23.0 |
 | Nihongo Life | Standalone Godot development; native pack infrastructure exists in KotobaBridge but actual game integration is not validated |
 | Supabase | Hikari authentication and optional canonical history synchronization |
@@ -84,3 +84,13 @@ Each gate has a separate candidate branch, immutable commit, reproducible
 CI evidence, compatibility/rollback notes and explicit application approval.
 Do not advance Hikari or the game merely because an engine release passed.
 Proposed version numbers beyond the current releases are not commitments.
+
+
+## Isolated synthetic pilot — implemented
+
+See [STACK-PILOT.md](STACK-PILOT.md). The acceptance circuit pins
+KotobaBridge 0.9.1, runs both engines offline, verifies an actual native
+Godot fixture against a reader handoff, tests canonical grading and ledger
+reload/replay, and demonstrates separate recall/holdout evidence.
+This is a technical test, not a real learner efficacy study or a live
+application integration. Gate B and C still require explicit app approval.

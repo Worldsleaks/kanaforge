@@ -1,0 +1,25 @@
+{
+  "bridgeVersion": "0.9.1",
+  "sourceCommit": "52704f441340204cceac709a89407bc1499c872c",
+  "handoff": {
+    "context": {
+      "conceptIds": [
+        "g1.l02.location"
+      ],
+      "limitations": [
+        "Explicit candidate associations only, not a diagnosis of a difficulty.",
+        "No text, candidate identity, spans, learner history or practice credit is included."
+      ],
+      "mappingVersion": "1.0.0",
+      "schemaVersion": "1.0.0",
+      "selectionCount": 1
+    },
+    "createdAt": 1700000000000,
+    "curriculum": "kanaforge-genki-aligned-g1",
+    "curriculumVersion": "1.0.0",
+    "kind": "practice-context",
+    "requestId": "00000000-0000-4000-8000-000000000002",
+    "schemaVersion": "1.0.0",
+    "source": "game"
+  }
+}

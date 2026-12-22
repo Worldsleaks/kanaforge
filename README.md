@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — emblem of an anvil, notebook and vermilion brushstroke" width="220"></p>
 
+## 0.32.1 — Evidence consistency and offline integration pilot
+
+Unified competency evidence requires explicit unassisted observations throughout foundation, context and holdout prerequisites; standalone historical evaluators are unchanged. `stackIntegration.historyFromLedger` reconstructs cumulative history rather than a replay delta. The isolated pilot exercises KotobaBridge 0.9.1 reader/native handoffs, canonical grading, durable synthetic snapshot reload, duplicate/conflict handling and delayed recall/holdout evidence. [Pilot](docs/STACK-PILOT.md) · [Audit](docs/AUDIT-0.32.1.md).
+
 ## 0.32.0 — Unified competency evidence
 
 `competency.catalogue(options)` and `competency.profile(history, options)` join 36 stable concepts with explicit contextual routes and held-out probes. 144 foundation anchors, 12 context targets and 8 holdouts keep separate recognition/production denominators and 1/7/30-day evidence. No combined score, new grading, scheduling or persistence. [Model](docs/COMPETENCY.md) · [Audit](docs/AUDIT-0.32.0.md).

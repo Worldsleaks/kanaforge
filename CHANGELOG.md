@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.32.1 — 2026-12-22
+
+- Require explicit unassisted evidence consistently across the opt-in competency view, including context and holdout prerequisites, without changing standalone historical evaluators.
+- Add validated full-ledger history reconstruction, distinct from reconciliation deltas.
+- Isolated pinned KotobaBridge 0.9.1 reader/native-to-KanaForge replay and assessment pilot; synthetic storage only, no app changes. [Audit](docs/AUDIT-0.32.1.md).
+
 ## 0.32.0 — 2026-12-22
 
 - Add opt-in unified read-only competency catalogue/profile across 36 canonical concepts, 144 anchors, 12 contextual targets and 8 isolated holdouts. Split recognition and production, separate denominators and delayed evidence.

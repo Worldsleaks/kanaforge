@@ -112,3 +112,15 @@ existing UUID rejects the entire call. Duplicate IDs in a persisted
 snapshot are rejected even if identical. For now an operator must define
 a safe migration/archive policy before capacity is exhausted.
 The helper is not durable storage, authentication, user binding or a database.
+
+
+## Reconstruct cumulative history (0.32.1)
+
+`historyFromLedger(ledger,{now})` validates the complete bounded snapshot,
+rejects corrupt/duplicate identities and returns all canonical history
+events in deterministic time/ID order. Unlike reconciliation, this is a
+read-only full projection, not a set of new events to append. It is not
+limited to the 2,048-observation transport batch. Hosts can derive their
+profile from a single committed ledger snapshot, including after reload,
+instead of maintaining a second mutable event log. It adds no storage,
+authentication or cross-process transaction guarantee.

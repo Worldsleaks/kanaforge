@@ -38,3 +38,14 @@ jobs:
       - run: node cli.cjs check ぎょ gyo
       - run: node cli.cjs coverage
       - run: npm pack --dry-run
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/KotobaBridge
+          ref: 52704f441340204cceac709a89407bc1499c872c
+          path: .pilot-kotobabridge
+          persist-credentials: false
+      - run: test "$(git -C .pilot-kotobabridge rev-parse HEAD)" = 52704f441340204cceac709a89407bc1499c872c
+        if: matrix.node-version == 22
+      - run: node examples/stack-pilot/run.cjs .pilot-kotobabridge
+        if: matrix.node-version == 22

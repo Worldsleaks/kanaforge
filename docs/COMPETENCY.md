@@ -40,3 +40,18 @@ without usable identity/time cannot be trusted as evidence.
 The host owns storage, access control, consent, and trusted grading.
 The view is not a standardized language examination and cannot predict
 JLPT success. It does not update history, grades, practice queues or schedules.
+
+
+## Consistent evidence policy (0.32.1)
+
+The unified view now requires explicit unassisted reporting for independent
+foundation and contextual observations and held-out prerequisites. A legacy
+good/again answer with unknown assistance is treated as unconfirmed in this
+read-only view, not silently counted as independent success or failure.
+The standalone context and novel evaluators retain their historical rules.
+This may lower computed unified profiles from incomplete old history; no
+stored grade, schedule, catalogue or alternate evaluator is rewritten.
+
+After a host reload, use `stackIntegration.historyFromLedger(ledger,{now})`
+to derive the complete canonical history. Never use only the last
+`reconcileOutcomeBatch(...).events` delta as the cumulative profile.
