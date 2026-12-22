@@ -96,28 +96,38 @@
             ]
           },
           "qualifiedHorizons": {
-            "type": "array",
-            "items": {
-              "enum": [
+            "enum": [
+              [],
+              [
+                1
+              ],
+              [
+                1,
+                7
+              ],
+              [
                 1,
                 7,
                 30
               ]
-            },
-            "maxItems": 3,
-            "uniqueItems": true
+            ]
           },
           "eligibleHorizons": {
-            "type": "array",
-            "items": {
-              "enum": [
+            "enum": [
+              [],
+              [
+                1
+              ],
+              [
+                1,
+                7
+              ],
+              [
                 1,
                 7,
                 30
               ]
-            },
-            "maxItems": 3,
-            "uniqueItems": true
+            ]
           },
           "scene": {
             "enum": [
@@ -151,7 +161,247 @@
           "scene",
           "concept"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "@kf:probe.p340.distance"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "routeId": {
+                  "const": "distance"
+                },
+                "family": {
+                  "const": "distance"
+                },
+                "lesson": {
+                  "const": 2
+                },
+                "skill": {
+                  "const": "recognition"
+                },
+                "scene": {
+                  "const": "market-stall"
+                },
+                "concept": {
+                  "const": "g1.l02.location"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "@kf:probe.p340.routine-nonpast"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "routeId": {
+                  "const": "routine-nonpast"
+                },
+                "family": {
+                  "const": "polite-nonpast"
+                },
+                "lesson": {
+                  "const": 3
+                },
+                "skill": {
+                  "const": "recognition"
+                },
+                "scene": {
+                  "const": "evening-reading"
+                },
+                "concept": {
+                  "const": "g1.l03.polite-verbs"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "@kf:probe.p340.routine-negative"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "routeId": {
+                  "const": "routine-negative"
+                },
+                "family": {
+                  "const": "polite-nonpast"
+                },
+                "lesson": {
+                  "const": 3
+                },
+                "skill": {
+                  "const": "production"
+                },
+                "scene": {
+                  "const": "cafe-drink"
+                },
+                "concept": {
+                  "const": "g1.l03.polite-verbs"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "@kf:probe.p340.past-affirmative"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "routeId": {
+                  "const": "past-affirmative"
+                },
+                "family": {
+                  "const": "polite-past"
+                },
+                "lesson": {
+                  "const": 4
+                },
+                "skill": {
+                  "const": "recognition"
+                },
+                "scene": {
+                  "const": "ticket-counter"
+                },
+                "concept": {
+                  "const": "g1.l04.past-polite"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "@kf:probe.p340.past-negative"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "routeId": {
+                  "const": "past-negative"
+                },
+                "family": {
+                  "const": "polite-past"
+                },
+                "lesson": {
+                  "const": 4
+                },
+                "skill": {
+                  "const": "production"
+                },
+                "scene": {
+                  "const": "bookshop-yesterday"
+                },
+                "concept": {
+                  "const": "g1.l04.past-polite"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "@kf:probe.p340.ongoing-production"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "routeId": {
+                  "const": "ongoing-production"
+                },
+                "family": {
+                  "const": "ongoing"
+                },
+                "lesson": {
+                  "const": 7
+                },
+                "skill": {
+                  "const": "production"
+                },
+                "scene": {
+                  "const": "reading-room"
+                },
+                "concept": {
+                  "const": "g1.l07.progressive"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "observations": {
+                  "const": 0
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "firstOutcome": {
+                  "const": "unseen"
+                },
+                "qualifiedHorizons": {
+                  "const": []
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "firstOutcome": {
+                  "not": {
+                    "const": "unseen"
+                  }
+                },
+                "eligibleHorizons": {
+                  "const": []
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "firstOutcome": {
+                  "not": {
+                    "enum": [
+                      "clean",
+                      "incorrect"
+                    ]
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "qualifiedHorizons": {
+                  "const": []
+                }
+              }
+            }
+          }
+        ]
       },
       "maxItems": 6
     },

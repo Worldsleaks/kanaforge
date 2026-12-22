@@ -75,3 +75,44 @@ test('scenario: concept-wide cues, failed exams, invalid methods, stress and rep
  a.ok(k.novelAssessment.profile(h,{now:at}).rows.find(q=>q.id===old.id).eligibleHorizons.includes(7));
  a.deepEqual(k.novelAssessment.profile([...h,e(p.id,'scenario',at-1,{kind:'exposure'})],{now:at}).rows.find(q=>q.id===old.id).eligibleHorizons,[]);
 });
+test('0.34.1 scenario selection is globally balanced for every eligible subset, limit and family reservation',()=>{
+ // Independent oracle enumerates subsets by bitmask rather than planner recursion.
+ function oracle(candidates,limit){let count=0,delta=0;for(let mask=0;mask<2**candidates.length;mask++){
+  const subset=candidates.filter((_,i)=>mask>>i&1);if(subset.length>limit||new Set(subset.map(x=>x.family)).size!==subset.length)continue;
+  const d=Math.abs(2*subset.filter(x=>x.skill==='recognition').length-subset.length);
+  if(subset.length>count||subset.length===count&&d<delta){count=subset.length;delta=d;}
+ }return {count,delta};}
+ const families=[...new Set(rows.map(q=>q.family))];
+ let checked=0;for(let mask=0;mask<2**rows.length;mask++){
+  const candidates=rows.filter((_,i)=>mask>>i&1),h=candidates.flatMap(prereq);
+  const eligible=S.profile(h,{now:T}).rows.filter(q=>q.eligibleHorizons.includes(7));a.deepEqual(eligible.map(q=>q.id),candidates.map(q=>q.id));
+  for(const family of [null,...families])for(let limit=1;limit<=6;limit++){
+   const reserved=family?[rows.find(q=>q.family===family).id]:[],opts={now:T,limit,horizon:7,reserved};
+   const plan=S.plan(h,opts),pool=eligible.filter(q=>q.family!==family),best=oracle(pool,limit);
+   a.equal(plan.selected.length,best.count);a.equal(Math.abs(plan.skills.recognition-plan.skills.production),best.delta);
+   a.equal(plan.available,pool.length);a.equal(plan.reservedCount,eligible.length-pool.length);
+   a.equal(new Set(plan.selected.map(q=>q.family)).size,plan.selected.length);
+   a.ok(plan.selected.every(q=>pool.some(p=>p.id===q.id)));checked++;
+   if(limit===6)a.deepEqual(S.plan([...h].reverse(),opts),plan);
+  }
+ }a.equal(checked,1920);
+});
+test('0.34.1 older holdouts: family reservations from both generations and mapped ordinary practice',()=>{
+ const old=k.novelAssessment.catalogue(),h=old.flatMap(prereq),opts={now:T,limit:8,horizon:7};
+ a.equal(k.novelAssessment.profile(h,{now:T}).totals.available,8);
+ for(const q of old){
+  const canonical=k.competency.catalogue().find(c=>c.routeIds.includes(q.routeId));
+  for(const id of [q.id,q.foundation,q.context,canonical.anchors[0].id,...rows.filter(p=>p.family===q.family).map(p=>p.id)]){
+   const plan=k.novelAssessment.plan(h,{...opts,reserved:[id]});a.ok(!plan.selected.some(p=>p.family===q.family),id);
+  }
+ }
+});
+test('0.34.1 older holdouts: distinct identities at an identical target/time cannot establish first evidence',()=>{
+ const old=k.novelAssessment.catalogue(),at=8*D;
+ for(const q of old){const h=prereq(q),first=e(q.id,'probe',at),r=history=>k.novelAssessment.profile(history,{now:at}).rows.find(x=>x.id===q.id);
+  a.ok(r([...h,first]).qualifiedHorizons.includes(7));a.deepEqual(r([...h,first,first]),r([...h,first]));
+  const second={...first,id:'distinct'};a.equal(r([...h,first,second]).firstOutcome,'unconfirmed');a.deepEqual(r([...h,first,second]).qualifiedHorizons,[]);
+  const dup={...h[1],id:'distinct-prereq'};a.deepEqual(r([...h,dup]).eligibleHorizons,[]);
+  const late=e(q.context,'recovered',2*D);a.ok(r([...h,dup,late]).eligibleHorizons.includes(1));
+ }
+});

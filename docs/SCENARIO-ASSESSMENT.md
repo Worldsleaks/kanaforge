@@ -1,4 +1,4 @@
-# Everyday scenario assessment (0.34.0)
+# Everyday scenario assessment (0.34.x)
 
 Six original Spanish-instruction, beginner-script questions, separate from ordinary practice, exam, and the eight p300 holdouts. They measure first recorded contextual performance, not certified learning or JLPT readiness.
 
@@ -15,7 +15,7 @@ Six original Spanish-instruction, beginner-script questions, separate from ordin
 
 `scenarioAssessment.catalogue()` returns stable p340 IDs, scenes, concept, route, prerequisites and skill. `question(id)` returns a detached answer-free prompt and options when applicable. Call `grade(id, response, {assisted:false})` only after a genuine learner submission; a choice uses its option ID, production uses the requested kana form. The grading response contains feedback. Record a terminal answer, skip or exposure in the existing portable `learning-outcome` v1 envelope with `purpose:'holdout'`. Never emit an outcome for a suggestion alone. Reconcile against a host-owned ledger and reconstruct cumulative history with `stackIntegration.historyFromLedger`.
 
-`profile(history,{stage:'beginner',lesson:7,now})` outputs a read-only profile; `plan(history,{stage:'beginner',lesson:7,now,horizon:7,limit:4,reserved:[]})` suggests first-recorded probes. The separate v1 JSON schemas describe these outputs. The host owns reservations, exposure logging and scheduling. Pass ordinary and old holdout reservations if relevant. Only one selected probe per family; `available` counts eligible unreserved candidates, not distinct families. Report recognition and production separately.
+`profile(history,{stage:'beginner',lesson:7,now})` outputs a read-only profile; `plan(history,{stage:'beginner',lesson:7,now,horizon:7,limit:4,reserved:[]})` suggests first-recorded probes. The separate v1 JSON schemas describe these outputs. The host owns reservations, exposure logging and scheduling. Pass ordinary and old holdout reservations if relevant. Only one selected probe per family; 0.34.1 maximizes distinct eligible families within the requested limit and then minimizes the recognition/production difference. Both the p300 and p340 planners respect mapped family reservations. `available` counts eligible unreserved candidates, not distinct families. Report recognition and production separately.
 
 ## Evidence rules
 
@@ -26,3 +26,5 @@ Six original Spanish-instruction, beginner-script questions, separate from ordin
 - Grammatical analysis in KotobaBridge 0.10.0 is a separate opt-in v2 view; the handoff still requires explicitly selected mapped lexical candidates. No new automatic mapping for grammar frames.
 
 Real classroom/learner validation and host integration are pending; no application or storage change is authorized.
+
+0.34.1 tightens serialized row metadata and valid horizon/observation combinations, and treats distinct same-time p300 identities as unconfirmed rather than one clean result. The production probes explicitly cue the target grammar; they measure controlled production, not spontaneous grammar selection. The published prompts and accepted answers have not changed.

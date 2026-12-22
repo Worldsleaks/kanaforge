@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.34.1 — 2026-12-22
+
+- Correct avoidable skill imbalance with exhaustive bounded scenario selection. Enforce concept/family reservations across both holdout generations.
+- Reject independent p300 evidence from distinct same-target/same-time identities; exact replays remain idempotent. Tighten scenario JSON schema metadata and state invariants without changing valid output shape or probe IDs.
+- Retain ordinary assessment/content and three original integration pilots; add pinned KotobaBridge 0.10.1 handoff-parity pilot. [Audit](docs/AUDIT-0.34.1.md).
+
 ## 0.34.0 — 2026-12-22
 
 - Add opt-in `scenarioAssessment` with six everyday first-recorded probes, explicit same-skill prerequisites, recognition/production split, concept/family-wide cue intervals and isolated v1 profile/plan schemas.

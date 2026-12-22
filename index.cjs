@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.34.0';
+  const version = '0.34.1';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -1642,12 +1642,13 @@ const KanaForge = (() => {
     if(!known.has(x)||!identifier(id)||!['answer','exposure','skip'].includes(kind)||!Number.isSafeInteger(time)||time<0||time>now)return null;
     return {id,x,time,outcome:kind==='answer'?'unconfirmed':'exposure'};
   }
-  function contextTimeline(history,now,known=reinforcementItems,normalize=retentionEvent){
+  function contextTimeline(history,now,known=reinforcementItems,normalize=retentionEvent,strictSameTime=false){
     const events=new Map(),conflicts=new Set(),byItem=new Map();
     function add(e,outcome=e.outcome){
       if(!byItem.has(e.x))byItem.set(e.x,new Map());
       const times=byItem.get(e.x);
       if(!times.has(e.time))times.set(e.time,new Set());
+      else if(strictSameTime)times.get(e.time).add('conflict'); // distinct canonical identities at the same target/time
       times.get(e.time).add(outcome);
     }
     for(const raw of interopDenseArray(history,50000)){
@@ -1895,7 +1896,7 @@ const KanaForge = (() => {
   const novelHorizons=(interval)=>assessmentHorizons.filter(d=>interval>=d*DAY_MS);
   function novelState(history,{stage,lesson,now}){
     contextScope(stage,lesson,now);
-    const timeline=contextTimeline(history,now,novelKnown,novelEvent),rows=[];
+    const timeline=contextTimeline(history,now,novelKnown,novelEvent,true),rows=[];
     for(const probe of novelProbes.values()){
       if(probe.lesson>lesson)continue;
       const familyRoutes=reinforcementRows.filter(r=>novelFamily(r.id)===probe.family),times=new Map(),states=new Map();
@@ -1951,8 +1952,9 @@ const KanaForge = (() => {
     const ids=interopDenseArray(reserved,10000);
     if(ids.some(id=>!identifier(id)))throw new TypeError('Invalid reservations');
     const blocked=new Set(ids),{rows}=novelState(history,{stage,lesson,now});
-    const reservedScenarioFamilies=new Set(ids.map(id=>scenarioProbes.get(id)?.family).filter(Boolean));
-    const eligible=rows.filter(r=>r.eligibleHorizons.includes(horizon)),pool=eligible.filter(r=>!blocked.has(r.id)&&!reservedScenarioFamilies.has(r.family));
+    // Reservations are exposure risks for the entire related family, regardless
+    // of which generation of holdout or mapped practice created them.
+    const eligible=rows.filter(r=>r.eligibleHorizons.includes(horizon)),pool=eligible.filter(r=>![...holdoutFamilyIds.get(r.family)].some(id=>blocked.has(id)));
     const selected=[],lessons=new Map(),families=new Set(),skills={recognition:0,production:0},available=pool.length;
     const cmp=(a,b)=>a<b?-1:a>b?1:0;
     while(pool.length&&selected.length<limit){
@@ -2271,14 +2273,17 @@ const KanaForge = (() => {
   // recorded cues. Preserve source evidence and never read raw responses.
   const scenarioKnown=new Map([...portableOrdinary].map(([id,exercise])=>[id,{exercise}]));
   for(const [id,value] of novelKnown)scenarioKnown.set(id,value);
-  const scenarioFamilyIds=new Map();
-  for(const probe of scenarioProbes.values()){
+  const holdoutFamilyIds=new Map();
+  for(const probe of [...novelProbes.values(),...scenarioProbes.values()]){
     const concept=competencyRouteConcept[probe.routeId],ids=new Set();
     for(const [id,q] of portableOrdinary)if(q.concept===concept)ids.add(id);
     for(const route of reinforcementRows)if(novelFamily(route.id)===probe.family)for(const id of [...route.foundations,...route.contexts])ids.add(id);
     for(const p of [...novelProbes.values(),...scenarioProbes.values()])if(p.family===probe.family)ids.add(p.id);
-    scenarioFamilyIds.set(probe.family,ids);
+    const family=holdoutFamilyIds.get(probe.family)??new Set();
+    for(const id of ids)family.add(id);
+    holdoutFamilyIds.set(probe.family,family);
   }
+  const scenarioFamilyIds=new Map([...scenarioProbes.values()].map(p=>[p.family,holdoutFamilyIds.get(p.family)]));
   const scenarioRelated=new Set([...scenarioFamilyIds.values()].flatMap(ids=>[...ids]));
   function scenarioState(history,{stage,lesson,now}){
     contextScope(stage,lesson,now);
@@ -2344,11 +2349,28 @@ const KanaForge = (() => {
     if(ids.some(id=>!identifier(id)))throw new TypeError('Invalid scenario reservations');
     const blocked=new Set(ids),rows=scenarioState(history,{stage,lesson,now}),eligible=rows.filter(r=>r.eligibleHorizons.includes(horizon));
     const pool=eligible.filter(r=>![...scenarioFamilyIds.get(r.family)].some(id=>blocked.has(id))),available=pool.length;
-    const selected=[],families=new Set(),skills={recognition:0,production:0};
-    while(pool.length&&selected.length<limit){
-      pool.sort((a,b)=>skills[a.skill]-skills[b.skill]||a.lesson-b.lesson||(a.id<b.id?-1:a.id>b.id?1:0));
-      const q=pool.shift();if(families.has(q.family))continue;families.add(q.family);
-      selected.push({id:q.id,routeId:q.routeId,family:q.family,scene:q.scene,concept:q.concept,lesson:q.lesson,skill:q.skill,horizon,reason:'first-recorded-scenario-probe'});
+    // Six fixed candidates: exhaustively choose the maximum number of
+    // distinct families, then minimize recognition/production imbalance.
+    // Greedy choice can consume a mixed-skill family before a later
+    // single-skill family, producing avoidable imbalance. First equal
+    // optimum follows deterministic lesson/ID order. Order the chosen
+    // subset to alternate skills when possible, without changing its score.
+    const order=(a,b)=>a.lesson-b.lesson||(a.id<b.id?-1:a.id>b.id?1:0);
+    pool.sort(order);let best=[],bestDelta=Infinity;
+    function search(i,chosen,families,recognition){
+      const delta=Math.abs(2*recognition-chosen.length);
+      if(chosen.length>best.length||chosen.length===best.length&&delta<bestDelta){best=[...chosen];bestDelta=delta;}
+      if(i===pool.length||chosen.length===limit)return;
+      const q=pool[i];if(!families.has(q.family)){
+        families.add(q.family);chosen.push(q);search(i+1,chosen,families,recognition+(q.skill==='recognition'?1:0));chosen.pop();families.delete(q.family);
+      }
+      search(i+1,chosen,families,recognition);
+    }
+    search(0,[],new Set(),0);
+    const selected=[],skills={recognition:0,production:0};
+    while(best.length){
+      best.sort((a,b)=>skills[a.skill]-skills[b.skill]||order(a,b));
+      const q=best.shift();selected.push({id:q.id,routeId:q.routeId,family:q.family,scene:q.scene,concept:q.concept,lesson:q.lesson,skill:q.skill,horizon,reason:'first-recorded-scenario-probe'});
       skills[q.skill]++;
     }
     return {schemaVersion:'1.0.0',stage,lesson,horizon,eligible:eligible.length,available,reservedCount:eligible.length-available,selected,skills,limitations:[...scenarioLimitations]};

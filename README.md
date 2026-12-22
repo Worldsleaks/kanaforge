@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.34.1 — Assessment integrity and balance
+
+Scenario planning now maximizes eligible family coverage before balancing recognition and production. Related reservations block both holdout generations; distinct same-time p300 observations cannot qualify as independent evidence. Tightened metadata/state schemas, unchanged IDs and ordinary content. [Audit](docs/AUDIT-0.34.1.md).
+
 ## 0.34.0 — Independent everyday scenario assessment
 
 Six original held-out scenarios split recognition and production with explicit same-skill prerequisites, concept-wide exposure intervals and first-recorded evidence at 1/7/30 days. `scenarioAssessment` is opt-in and separate from ordinary practice, exams and the eight previous holdouts. Portable v1 outcomes remain compatible; a third offline acceptance pilot checks KotobaBridge 0.10.0 grammar v2 without automatic mappings or credit. [Model](docs/SCENARIO-ASSESSMENT.md) · [Audit](docs/AUDIT-0.34.0.md).

@@ -73,3 +73,14 @@ jobs:
         if: matrix.node-version == 22
       - run: node examples/stack-pilot-v3/run.cjs .pilot-kotobabridge-v3
         if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/KotobaBridge
+          ref: 3e7ffbc39f668ab1d2e5a371f91108007585645e
+          path: .pilot-kotobabridge-v4
+          persist-credentials: false
+      - run: test "$(git -C .pilot-kotobabridge-v4 rev-parse HEAD)" = 3e7ffbc39f668ab1d2e5a371f91108007585645e
+        if: matrix.node-version == 22
+      - run: node examples/stack-pilot-v4/run.cjs .pilot-kotobabridge-v3 .pilot-kotobabridge-v4
+        if: matrix.node-version == 22
