@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.47.1 — Productive comparability and contamination audit
+
+Strict NFC single-form grading, 4 authored pair comparisons, exact-answer overlap catalogue and cue protection; eight ordinary overlaps already mapped, no older-probe answer overlaps. 240 synthetic histories and pilot 21. [Contract](docs/PRODUCTIVE-TRANSFER.md) · [Audit](docs/AUDIT-0.47.1.md).
+
 ## 0.47.0 — Isolated productive transfer probes
 
 Eight new text-production probes in four separate pairs: polite nonpast/past negative, godan む て-form and ongoing action. Explicit same-skill prerequisites and 1/7/30-day cue intervals; first encounter only. Existing banks and denominators unchanged. [Contract](docs/PRODUCTIVE-TRANSFER.md).

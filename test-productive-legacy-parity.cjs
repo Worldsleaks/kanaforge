@@ -1,6 +1,11 @@
 'use strict';
 const a=require('node:assert/strict'),path=require('node:path'),k=require('./index.cjs'),old=require(path.resolve(process.argv[2],'index.cjs')),S=k.stackIntegration,E=k.cumulativeEvidence,D=86400000,T=100*D;
 a.equal(old.version,'0.46.1');a.deepEqual(k.novelAssessment.catalogue(),old.novelAssessment.catalogue());a.deepEqual(k.scenarioAssessment.catalogue(),old.scenarioAssessment.catalogue());a.deepEqual(S.contractInfo(),old.stackIntegration.contractInfo());
+// New IDs require an upgraded consumer; a legacy validator fails closed.
+for(const q of k.productiveAssessment.catalogue()){
+ const e={schemaVersion:'1.0.0',kind:'learning-outcome',curriculum:'kanaforge-genki-aligned-g1',curriculumVersion:'1.0.0',stage:'beginner',lesson:12,purpose:'holdout',event:{id:'47000000-0000-4000-8000-000000000001',kind:'exposure',x:q.id,time:T}};
+ a.deepEqual(S.validateOutcome(e,{now:T}),e);a.throws(()=>old.stackIntegration.validateOutcome(e,{now:T}),TypeError);
+}
 let seed=470;const rand=n=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)>>>9)%n;
 const rows=E.reviewContextTransfer(S.emptyOutcomeLedger(),{now:T}).rows;
 for(let i=0;i<96;i++){

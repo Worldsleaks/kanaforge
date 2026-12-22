@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.47.1 — 2026-12-23
+
+- Strict NFC single-form grading, 4 authored pair comparisons, exact-answer overlap catalogue and cue protection; eight ordinary overlaps already mapped, no older-probe answer overlaps. 240 synthetic histories and pilot 21.
+
 ## 0.47.0 — 2026-12-23
 
 - Eight new text-production probes in four separate pairs: polite nonpast/past negative, godan む て-form and ongoing action. Explicit same-skill prerequisites and 1/7/30-day cue intervals; first encounter only. Existing banks and denominators unchanged.

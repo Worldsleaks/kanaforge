@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.47.0';
+  const version = '0.47.1';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -2555,7 +2555,7 @@ const KanaForge = (() => {
       return d?.enumerable&&Object.hasOwn(d,'value')&&stackTime(d.value)&&d.value<=now?{reason:'due',due:d.value}:null;
   }
   function grammarAdaptivePlanFromRows(rows,{stage,lesson,now,reviews,limit,newLimit,blocked}){
-    const holdoutConcepts=new Set();for(const id of blocked){const probe=findHoldout(id);if(probe)holdoutConcepts.add(competencyRouteConcept[probe.routeId]);}
+    const holdoutConcepts=new Set();blocked=new Set(blocked);for(const id of [...blocked]){const probe=findHoldout(id);if(probe)holdoutConcepts.add(competencyRouteConcept[probe.routeId]);if(productiveProbes.has(id))for(const cue of productiveCueFamilyIds.get(probe.family))blocked.add(cue);}
     const cmp=(a,b)=>a<b?-1:a>b?1:0;
     const pool=[];
     for(const row of rows){
@@ -2605,6 +2605,25 @@ const KanaForge = (() => {
     const ids=strictScenarioFamilies.get(p.family)??new Set(holdoutFamilyIds.get(p.family));
     for(const id of strictCueIds.get(competencyRouteConcept[p.routeId]))ids.add(id);
     strictScenarioFamilies.set(p.family,ids);
+  }
+  // Conservative exact-answer overlap audit. Scenario novelty is not
+  // lexical novelty; a different normal practice item may reveal the same
+  // target form. Expand only the new assessment's risk catalogue.
+  const productiveCueFamilyIds=new Map(),productiveCueAudit=new Map();
+  const normalizedKeys=q=>q.format==='text'&&q.normalizer==='ja'?new Set(q.answers.map(a=>normalizeResponse(a,'ja'))):new Set();
+  const ordinaryKeys=new Map([...portableOrdinary].map(([id,q])=>[id,normalizedKeys(q)]));
+  const olderKeys=new Map([...novelProbes.values(),...scenarioProbes.values()].map(q=>[q.id,normalizedKeys(q.exercise)]));
+  const allKeys=new Map();
+  for(const p of productiveProbes.values()){
+    const keys=normalizedKeys(p.exercise),prompt=normalizeResponse(p.exercise.prompt,'ja');
+    if(keys.size!==p.exercise.answers.length||[...keys].some(key=>!key||prompt.includes(key)||allKeys.has(key)))throw Error('Productive answer overlap or leak within catalogue');
+    for(const key of keys)allKeys.set(key,p.id);
+    const matching=source=>[...source].filter(([,other])=>[...keys].some(k=>other.has(k))).map(([id])=>id);
+    const ordinary=matching(ordinaryKeys),older=matching(olderKeys),base=strictScenarioFamilies.get(p.family);
+    const family=productiveCueFamilyIds.get(p.family)??new Set(base);
+    for(const id of [...ordinary,...older])family.add(id);
+    productiveCueFamilyIds.set(p.family,family);
+    productiveCueAudit.set(p.id,Object.freeze({ordinaryAnswerOverlaps:ordinary.length,olderProbeAnswerOverlaps:older.length,additionalAnswerCues:[...new Set([...ordinary,...older])].filter(id=>!base.has(id)).length}));
   }
   const strictScenarioRelated=new Set([...strictScenarioFamilies.values()].flatMap(ids=>[...ids]));
   // A report from one validated cumulative portable ledger, not a replay
@@ -2666,7 +2685,7 @@ const KanaForge = (() => {
     const reservations=interopDenseArray(reserved,10000);
     if(reservations.some(id=>!identifier(id)||/[^A-Za-z0-9_@.:-]/u.test(id)))throw new TypeError('Invalid cumulative reservations');
     const blocked=new Set(reservations.filter(id=>strictEvidenceKnown.has(id))),history=historyFromLedger(ledger,{now}),scope={stage,lesson,now};
-    const risk=p=>new Set([...(holdoutFamilyIds.get(p.family)||[]),...(strictCueIds.get(competencyRouteConcept[p.routeId])||[]),...(strictScenarioFamilies.get(p.family)||[])]);
+    const risk=p=>new Set([...(holdoutFamilyIds.get(p.family)||[]),...(strictCueIds.get(competencyRouteConcept[p.routeId])||[]),...(strictScenarioFamilies.get(p.family)||[]),...(productiveProbes.has(p.id)?productiveCueFamilyIds.get(p.family):[])]);
     // A held-out reservation protects the full related concept/family even
     // when it is not eligible or selected by the current planner.
     for(const id of [...blocked]){
@@ -3058,7 +3077,7 @@ const KanaForge = (() => {
     const protectedConcepts=[...new Set([review.item.concept,...(review.contrast?.relatedPrerequisite?[review.contrast.relatedPrerequisite]:[])])];
     // The just-reviewed item (and explicit antecedent mentioned in feedback)
     // can cue independent probes even if the answer is not yet committed.
-    const probes=allHoldoutProbes().filter(p=>protectedConcepts.includes(competencyRouteConcept[p.routeId])||
+    const probes=[...novelProbes.values(),...scenarioProbes.values()].filter(p=>protectedConcepts.includes(competencyRouteConcept[p.routeId])||
       [...(holdoutFamilyIds.get(p.family)||[]),...(strictCueIds.get(competencyRouteConcept[p.routeId])||[]),...(strictScenarioFamilies.get(p.family)||[])].includes(review.item.id));
     const exclusions=[...new Set([...reserved,review.item.id,...probes.map(p=>p.id)])];
     const session=cumulativeTutorPlan(ledger,{...sessionInput,now:review.asOf,lesson:review.lesson,stage:'beginner',protectWaiting:true,reserved:exclusions});
@@ -3181,7 +3200,7 @@ const KanaForge = (() => {
     'Two qualifying clean first responses constitute limited paired-context evidence, not broad generalization, mastery, JLPT readiness, or a score. Repeated answers never upgrade novelty.',
     'Read-only ledger review; no persisted data, automatic grades, reservations, or teaching credit.'
   ];
-  function reviewPairedTransfer(ledger,options,pairs,maxRoutes){
+  function reviewPairedTransfer(ledger,options,pairs,maxRoutes,cueFamilies=strictScenarioFamilies){
     const o=interopOptions(options,['now','lesson','minimumHorizon','routes']),{now,lesson=12,minimumHorizon=7}=o;
     contextScope('beginner',lesson,now);
     if(!assessmentHorizons.includes(minimumHorizon))throw new TypeError('Invalid transfer horizon');
@@ -3189,7 +3208,7 @@ const KanaForge = (() => {
     if(o.routes!==undefined&&!routes.length||new Set(routes).size!==routes.length||routes.some(r=>typeof r!=='string'||!scope.some(p=>p.routeId===r)))throw new TypeError('Invalid transfer routes');
     const records=[...readOutcomeLedger(ledger,now).values()].sort(compareOutcomeRecords),rows=[],interval=minimumHorizon*DAY_MS;
     for(const p of scope.filter(p=>routes.includes(p.routeId))){
-      const cueIds=strictScenarioFamilies.get(p.family),times=new Map(),states=new Map(),attempts=new Map(p.probes.map(id=>[id,{id,firstAt:null,observations:0,firstOutcome:'unseen',qualified:false,quietBeforeMs:null,reason:'unseen'}]));
+      const cueIds=cueFamilies.get(p.family),times=new Map(),states=new Map(),attempts=new Map(p.probes.map(id=>[id,{id,firstAt:null,observations:0,firstOutcome:'unseen',qualified:false,quietBeforeMs:null,reason:'unseen'}]));
       for(const {envelope} of records){const e=envelope.event;if(!cueIds.has(e.x))continue;if(!times.has(e.time))times.set(e.time,[]);times.get(e.time).push(envelope);}
       let lastCueAt=null;
       const prepared=()=>states.get(p.foundation)==='clean'&&states.get(p.context)==='clean';
@@ -3297,22 +3316,41 @@ const KanaForge = (() => {
   function productiveGrade(id,response,options){
     const p=productiveProbes.get(id),{assisted}=interopOptions(options,['assisted']);
     if(!p||typeof assisted!=='boolean')throw new TypeError('Known productive probe and explicit assistance flag required');
-    return gradeExercise(p.exercise,response,{assisted});
+    // A one-verb completion should not accept a string assembled from
+    // punctuation-separated fragments. NFC handles decomposed kana; only
+    // outer whitespace and authored kana/kanji spellings are tolerated.
+    const normalized=typeof response==='string'&&response.length<=512?response.normalize('NFC').trim():null;
+    const valid=normalized!==null&&p.exercise.answers.some(answer=>answer.normalize('NFC')===normalized);
+    return gradeExercise(p.exercise,valid?normalized:null,{assisted});
   }
   function productiveReview(ledger,options){
-    return {schemaVersion:'1.0.0',kind:'productive-context-transfer-review',curriculum:interopCurriculum,...reviewPairedTransfer(ledger,options,productivePairs,4),limitations:[...productiveLimitations]};
+    return {schemaVersion:'1.0.0',kind:'productive-context-transfer-review',curriculum:interopCurriculum,...reviewPairedTransfer(ledger,options,productivePairs,4,productiveCueFamilyIds),limitations:[...productiveLimitations]};
   }
   function productivePlan(ledger,options){
     const o=interopOptions(options,['now','lesson','minimumHorizon','routes','reserved','limit']),{reserved=[],limit=4,...reviewOptions}=o;
     if(!Number.isInteger(limit)||limit<1||limit>4)throw new TypeError('Invalid productive limit');
     const ids=interopDenseArray(reserved,10000);if(ids.some(id=>!identifier(id)))throw new TypeError('Invalid productive reservations');
     const review=productiveReview(ledger,reviewOptions),blocked=new Set(ids),families=new Set(),selected=[];
-    const pool=review.rows.filter(r=>r.prerequisites.prepared&&r.waitingMs===0&&r.probes.some(p=>p.observations===0)&&![...strictScenarioFamilies.get(r.family)].some(id=>blocked.has(id)));
+    const pool=review.rows.filter(r=>r.prerequisites.prepared&&r.waitingMs===0&&r.probes.some(p=>p.observations===0)&&![...productiveCueFamilyIds.get(r.family)].some(id=>blocked.has(id)));
     pool.sort((a,b)=>b.passed-a.passed||b.qualified-a.qualified||a.lesson-b.lesson||(a.routeId<b.routeId?-1:1));
     for(const row of pool){if(selected.length===limit)break;if(families.has(row.family))continue;families.add(row.family);selected.push({id:row.probes.find(p=>p.observations===0).id,routeId:row.routeId,family:row.family,skill:'production'});}
     return {schemaVersion:'1.0.0',kind:'productive-context-transfer-plan',review,limit,selected,limitations:[...productiveLimitations]};
   }
-  const productiveAssessment=Object.freeze({catalogue:productiveCatalogue,question:productiveQuestion,grade:productiveGrade,review:productiveReview,plan:productivePlan});
+  function productiveCatalogueAudit(){
+    const rows=productivePairs.map(r=>{
+      const probes=r.probes.map(id=>productiveProbes.get(id)),sameClass=probes[0].verbClass===probes[1].verbClass,base=strictScenarioFamilies.get(r.family),risk=productiveCueFamilyIds.get(r.family);
+      return {routeId:r.routeId,family:r.family,target:probes[0].target,lesson:r.lesson,
+        comparability:sameClass?'same-class-different-lexeme':'cross-class-contrast',difficulty:'editorial-only',
+        mappedCueCount:base.size,extendedCueCount:risk.size,
+        items:probes.map(p=>({id:p.id,verbClass:p.verbClass,declaredDifficulty:p.exercise.difficulty,acceptedSpellings:p.exercise.answers.length,...productiveCueAudit.get(p.id)}))};
+    });
+    return {schemaVersion:'1.0.0',kind:'productive-context-catalogue-audit',rows,limitations:[
+      'Editorial comparison: same task target, text format, supplied dictionary form and gloss. Different conjugation classes or lexemes are not calibrated for equal difficulty.',
+      'Exact normalized answer overlaps in ordinary/older text items are recorded cue risks, not proof of memorization. Additional cues block new productive checks and explicit related reservations.',
+      'No answer strings, prompt text, empirical difficulty estimate or learner credit. Audit is for host/editorial use, not a question presentation.'
+    ]};
+  }
+  const productiveAssessment=Object.freeze({catalogue:productiveCatalogue,question:productiveQuestion,grade:productiveGrade,review:productiveReview,plan:productivePlan,auditCatalogue:productiveCatalogueAudit});
   const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan,planItinerary:cumulativeItineraryPlan,planTutor:cumulativeTutorPlan,planStudyCycle:cumulativeStudyCyclePlan,prerequisiteGraph,reviewPrerequisites,diagnoseConceptualResponse,planConceptualReinforcement,reviewConceptualRecovery,planConceptualRecoveryReview,reviewContextTransfer,auditContextTransfer});
   const stackIntegration=Object.freeze({contractInfo,checkBridgeManifest,planCompatibleHandoff,planEditorialHandoff,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch,historyFromLedger});
   return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency,scenarioAssessment,productiveAssessment,grammarAdaptive,cumulativeEvidence});

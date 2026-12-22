@@ -581,3 +581,29 @@ jobs:
         if: matrix.node-version == 22
       - run: python scripts/check-productive-schema.py
         if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/kanaforge
+          ref: 5bbeeca52101f7cb98d65dfe76289d4e50138f8e
+          path: .productive-regression-baseline
+          persist-credentials: false
+      - run: test "$(git -C .productive-regression-baseline rev-parse HEAD)" = 5bbeeca52101f7cb98d65dfe76289d4e50138f8e
+        if: matrix.node-version == 22
+      - run: node test-productive-parity.cjs .productive-regression-baseline
+        if: matrix.node-version == 22
+      - run: python scripts/build-productive-audit-schema.py --check
+        if: matrix.node-version == 22
+      - run: python scripts/check-productive-audit-schema.py
+        if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/KotobaBridge
+          ref: 7185e4adf94f861e5b7e0229c4618636b3c26651
+          path: .pilot-kotobabridge-v21
+          persist-credentials: false
+      - run: test "$(git -C .pilot-kotobabridge-v21 rev-parse HEAD)" = 7185e4adf94f861e5b7e0229c4618636b3c26651
+        if: matrix.node-version == 22
+      - run: node examples/stack-pilot-v21/run.cjs .pilot-kotobabridge-v21
+        if: matrix.node-version == 22

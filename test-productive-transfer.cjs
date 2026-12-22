@@ -48,3 +48,21 @@ t('0.47 new exposure also contaminates old family intervals and reservations; no
  a.throws(()=>P.plan(S.emptyOutcomeLedger(),{now:T,limit:5}),TypeError);a.throws(()=>P.review(S.emptyOutcomeLedger(),{now:T,minimumHorizon:2}),TypeError);
 });
 module.exports={gold,kanji,bad,evt,ledger,review,rows,pair,T,D,good,wrong,help};
+t('0.47.1 exact one-verb grading rejects internal separators and trailing punctuation; accepts NFC and outer whitespace',()=>{
+ for(const [i,c] of P.catalogue().entries()){
+  const form=gold[i];for(const response of [form.split('').join(' '),form.split('').join('、'),form+'。',form+'!',form.slice(0,1)+'\u200b'+form.slice(1),form+'です',null,[],form.repeat(513)])a.equal(P.grade(c.id,response,{assisted:false}).correct,false,c.id);
+  for(const response of ['　'+form+' ',form.normalize('NFD'),kanji[i].normalize('NFD')])a.equal(P.grade(c.id,response,{assisted:false}).correct,true,c.id);
+ }
+});
+t('0.47.1 editorial comparability and normalized answer overlap audit; no keys in report',()=>{
+ const r=P.auditCatalogue();a.equal(r.rows.length,4);a.equal(r.rows.filter(q=>q.comparability==='cross-class-contrast').length,3);a.equal(r.rows.filter(q=>q.comparability==='same-class-different-lexeme').length,1);
+ a.equal(r.rows.flatMap(q=>q.items).reduce((n,q)=>n+q.ordinaryAnswerOverlaps,0),8);
+ a.equal(r.rows.flatMap(q=>q.items).reduce((n,q)=>n+q.olderProbeAnswerOverlaps,0),0);
+ for(const q of r.rows){a.equal(q.difficulty,'editorial-only');a.ok(q.extendedCueCount>=q.mappedCueCount);a.equal(q.items.length,2);a.ok(q.items.every(x=>x.declaredDifficulty===2&&x.acceptedSpellings===2));}
+ const string=JSON.stringify(r);for(const x of [...gold,...kanji])a.ok(!string.includes(x));a.deepEqual(P.auditCatalogue(),r);
+ // A known ordinary answer overlap is a cue, not independent evidence.
+ const target=rows.find(q=>q.routeId==='te-mu'),{p,q,base,a:x,b:y}=pair(target),overlap='@kf:verb.yomu.te',opts={now:T,routes:[target.routeId]};
+ a.equal(k.exam.item(overlap).answers[0],'よんで');
+ a.deepEqual(P.plan(ledger(base),{...opts,reserved:[overlap]}).selected,[]);
+ a.equal(P.review(ledger([...base,x,evt(overlap,5,T-1),y]),opts).rows[0].probes[1].qualified,false);
+});
