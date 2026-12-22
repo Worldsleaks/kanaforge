@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.30.1 — 2026-12-22
+
+- Deterministic synthetic history boundary/outcome matrices (1,188 contextual and 792 held-out histories), 128 mixed seeded histories and 50,000-event duplicate stress.
+- Hotfix stale clean contextual evidence after credible malformed grades; preserve exposure without scoring. Assisted and unconfirmed observations cannot count as independent delayed attempts.
+- Shared conservative normalizer in opt-in contextual/novel assessments; legacy scheduler, grading, bank and all content unchanged. Actual indexed KotobaBridge 0.7.2 envelopes verified. [Audit](docs/AUDIT-0.30.1.md).
+
 ## 0.30.0 — 2026-12-22
 
 - Eight isolated held-out contextual probes (four recognition, four production) covering the eight curated routes; opt-in plans, answer-free presentation, canonical grading and first-outcome evidence at 1/7/30 days.

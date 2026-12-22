@@ -1,0 +1,84 @@
+# Proposed Japanese learning stack integration roadmap
+
+Status: proposal following KotobaBridge 0.7.2 and KanaForge 0.30.1.
+No application deployment or migration is authorized by this document.
+
+## Current baseline
+
+| Component | State |
+| --- | --- |
+| KotobaBridge | 0.7.2, local linguistic analysis, versioned v1 context request and Godot pack, indexed native lookup |
+| KanaForge | 0.30.1, standalone pedagogy/assessment engine, curriculum manifest and v1 APIs |
+| Hikari | 4.0.0 frozen pending user validation; embeds KotobaBridge 0.4.0 and KanaForge 0.23.0 |
+| Nihongo Life | Standalone Godot development; native pack infrastructure exists in KotobaBridge but actual game integration is not validated |
+| Supabase | Hikari authentication and optional canonical history synchronization |
+| Vercel | Hikari distribution, kept unchanged until explicit approval |
+
+KotobaBridge maps explicit candidate selections to canonical concept IDs;
+KanaForge suggests existing activities based on scope, history, reviews
+and reservations. Hikari owns presentation, learner actions and its
+history. Godot can consume generated JSON without Node at runtime. There
+is no shared live cross-host mastery database today.
+
+## Gate A — freeze interoperable contracts (engines only)
+
+- Pin exact source commits, mapping v1, curriculum v1 and context request
+  v1. Keep concept/exercise IDs immutable; version extensions separately.
+- Golden fixture: game dialogue → indexed native candidate → minimal
+  context request → KanaForge proposal, including ambiguous/no-link
+  selection, old schema and malformed data. No implicit credit.
+- Define outcome contract for ordinary practice, assisted/incorrect,
+  skip/exposure, exam and held-out terminal observation; idempotent event
+  identity, explicit timestamp and scope. No raw text, answers, tokens
+  or identifiers beyond the minimum needed. Separate transfer evidence
+  from ordinary practice and avoid reusing held-out prompts.
+- Golden replay of old histories; audit no collateral grading, scheduling
+  or data migration. Engines may add compatibility tooling only.
+
+## Gate B — Hikari integration candidate (requires approval after 4.0 tests)
+
+- Candidate Hikari 4.1 on an isolated branch; upgrade vendored motors one
+  at a time to exact approved commits. Start with reading bridge and old
+  practice APIs; preserve exam bank/history/scheduler and recovery of pending
+  sessions. Compare old/new outputs, document intentional assessment changes.
+- Build and run local + staging browser tests: login, offline mode,
+  service-worker upgrade, synchronized history, IME on Japanese input,
+  Safari/iPad and accessibility. No Supabase schema migration initially.
+- Promote only after user approval, exact tested artifact and rollback
+  reference. No current production changes.
+
+## Gate C — Nihongo Life offline pilot (separate game branch and approval)
+
+- Once existing game RC validation is closed, bundle one original station
+  dialogue and small curriculum manifest. Build pack with pinned Node/ICU;
+  Godot loads indexed res:// JSON, shows ordinary dialogue on failure.
+- Player explicitly chooses a candidate. The game emits a minimal context
+  request only; never claim mastery or automatically award practice credit.
+  No runtime Node, web API or direct database credentials. Start with a
+  local explicit export/import or host handoff, not automatic live sync.
+- Test save/load, offline, keyboard/controller, Japanese display, resource
+  export filters, packaging, native Windows and latency/memory budget.
+
+## Gate D — educational integration and optional synchronization
+
+- Candidate Hikari 4.2 (version provisional): feature-flag contextual and
+  held-out assessment, answer-free presentation, explicit assistance and
+  one canonical terminal encounter. Respect exposure and skip semantics;
+  preserve old scheduling. Use canonical outcomes to render reports.
+- A later reviewed cross-host protocol can import game context requests
+  with consent, deduplication and version checks. Initially requests are
+  practice suggestions, not learner-history events. Any actual game
+  learning outcome transfer would require a separately defined event
+  contract, authorization/RLS, offline retry/conflict handling, privacy
+  review, idempotency and rollback before touching Supabase.
+- End-to-end user test: station interaction → explicit candidate →
+  relevant Hikari activity → actual answer → history → later independent
+  context check. Repeated cues do not create credit; offline failure does
+  not erase data. Pilot with real learners; no claim of JLPT readiness.
+
+## Release policy
+
+Each gate has a separate candidate branch, immutable commit, reproducible
+CI evidence, compatibility/rollback notes and explicit application approval.
+Do not advance Hikari or the game merely because an engine release passed.
+Proposed version numbers beyond the current releases are not commitments.

@@ -2,6 +2,18 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — emblem of an anvil, notebook and vermilion brushstroke" width="220"></p>
 
+## 0.30.1 — Retention evidence hardening
+
+Deterministic synthetic history audits across every routed context and
+holdout at their 1/7/30-day boundaries. Credible malformed encounters
+now revoke stale contextual evidence rather than disappearing; assisted
+or uninterpretable observations cannot count as independent delayed
+attempts. Ordinary grading, scheduling, catalogues, bank cf-270 and
+all eight held-out specs remain unchanged. Historical computed contextual
+profiles may become more conservative; no persisted history is rewritten.
+
+[Deep scan](docs/AUDIT-0.30.1.md) · [Proposed stack integration roadmap](docs/STACK-INTEGRATION-ROADMAP.md).
+
 ## 0.30.0 — First-recorded contextual transfer checks
 
 Eight separately curated held-out questions: four recognition, four production,

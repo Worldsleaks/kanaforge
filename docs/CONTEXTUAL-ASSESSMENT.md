@@ -66,3 +66,7 @@ KotobaBridge native game context envelopes can be passed explicitly to
 No changes are required to an existing host unless it opts into the new API.
 
 For the separate first-recorded novel-context pilot (0.30), see [Novel assessment](NOVEL-ASSESSMENT.md). The 0.29 retention API remains unchanged.
+
+### 0.30.1 evidence hardening
+
+A known target encounter with valid ID, kind and timestamp but malformed grade metadata is now a conservative unconfirmed observation: it resets the route interval, invalidates the target's current clean evidence, and is not counted as a scored practice attempt. Explicit exposure/skip still only breaks the interval. Delayed attempts count interpretable independent correct/incorrect outcomes only; explicitly assisted outcomes still count as practice but not independent delayed attempts. Historical computed contextual summaries may change; ordinary grades, stored history, scheduler and old assessment APIs do not.

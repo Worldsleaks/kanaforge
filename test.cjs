@@ -691,11 +691,11 @@ test('reading practice rejects malformed requests and snapshots cannot bypass a 
 
 test('interop export is deterministic, canonical, scoped and free of learner/answer data',()=>{
  const fixture=require('./test-fixtures/interop-baseline-v1.json'),hash=x=>require('node:crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex');
- assert.equal(k.version,'0.30.0');
+ assert.equal(k.version,'0.30.1');
  for(const stage of ['beginner','expanded'])for(let maxLesson=1;maxLesson<=12;maxLesson++){
   const r=k.interop.exportCurriculum({stage,maxLesson});assert.deepEqual(r,k.interop.exportCurriculum({stage,maxLesson}));
   assert.deepEqual(r.counts,{lessons:maxLesson,concepts:maxLesson*3,anchors:maxLesson*12});
-  assert.equal(r.curriculum,'kanaforge-genki-aligned-g1');assert.equal(r.curriculumVersion,'1.0.0');assert.equal(r.schemaVersion,'1.0.0');assert.equal(r.engineVersion,'0.30.0');assert.equal(r.stage,stage);
+  assert.equal(r.curriculum,'kanaforge-genki-aligned-g1');assert.equal(r.curriculumVersion,'1.0.0');assert.equal(r.schemaVersion,'1.0.0');assert.equal(r.engineVersion,'0.30.1');assert.equal(r.stage,stage);
   assert.deepEqual(r.lessons.map(l=>l.lesson),Array.from({length:maxLesson},(_,i)=>i+1));
   const anchors=r.lessons.flatMap(l=>l.concepts.flatMap(c=>{assert.equal(c.anchors.length,4);assert.deepEqual(c.anchors.map(a=>a.skill),['recognition','recognition','production','production']);return c.anchors.map(a=>{assert.deepEqual(Object.keys(a),['id','skill','stage','format']);return a.id;});}));
   assert.equal(new Set(anchors).size,anchors.length);assert.deepEqual(anchors,k.curriculum.catalogue({stage}).filter(x=>x.lesson<=maxLesson&&!k.content.isRetired(x.id)).map(x=>x.id));
@@ -1150,7 +1150,7 @@ test('0.29 input trust and browser-style runtime',()=>{
  const hostile={};Object.defineProperty(hostile,'due',{enumerable:true,get(){touched++;throw Error('access');}});
  assert.equal(caPlan(h,{reviews:{[t]:hostile}}).unavailableCount,1);assert.equal(touched,0);
  assert.throws(()=>caP(Array(1)));assert.throws(()=>caP(Array(50001).fill(null)));assert.throws(()=>caPlan(h,{limit:{valueOf(){touched++;return 1;}}}));assert.throws(()=>caP(h,{unexpected:1}));assert.equal(touched,0);
- assert.equal(caRow(caP([caE('future',t,69*caD),caE('wrong',t,0,true,{method:'bad'})]),t).state,'unseen');
+ assert.equal(caRow(caP([caE('future',t,69*caD),caE('wrong',t,0,true,{method:'bad'})]),t).state,'unconfirmed');
  const vm=require('node:vm'),ctx=vm.createContext({});vm.runInContext(require('node:fs').readFileSync(require.resolve('./index.cjs'),'utf8'),ctx);
  const b=vm.runInContext('JSON.stringify(KanaForge.contextAssessment.plan('+JSON.stringify(h)+','+JSON.stringify(opts)+'))',ctx);
  assert.deepEqual(JSON.parse(b),k.contextAssessment.plan(h,opts));

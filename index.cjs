@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.30.0';
+  const version = '0.30.1';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -1621,7 +1621,28 @@ const KanaForge = (() => {
   // Normalize all known route events before scoping so duplicate IDs cannot
   // escape detection across lessons. Quarantine every conflicting timestamp
   // instead of allowing an ambiguous copy to contribute an opportunity.
-  function contextTimeline(history,now,known=reinforcementItems,normalize=reinforcementEvent){
+  // 0.30.1: a credible mapped encounter with malformed grade metadata is
+  // not invisible. Preserve its exposure and uncertainty without scoring.
+  // Legacy reinforcement and assessment APIs keep their original normalizer.
+  function retentionEvent(raw,known,now){
+    const normalized=reinforcementEvent(raw,known,now,true);
+    if(normalized){
+      if(normalized.outcome==='incorrect'&&Object.getOwnPropertyDescriptor(raw,'assisted')?.value===true)
+        normalized.outcome='assisted';
+      return normalized;
+    }
+    if(!interopPlain(raw))return null;
+    const fields=Object.create(null);
+    for(const k of ['id','kind','x','time']){
+      const d=Object.getOwnPropertyDescriptor(raw,k);
+      if(!d?.enumerable||!Object.hasOwn(d,'value'))return null;
+      fields[k]=d.value;
+    }
+    const {id,kind,x,time}=fields;
+    if(!known.has(x)||!identifier(id)||!['answer','exposure','skip'].includes(kind)||!Number.isSafeInteger(time)||time<0||time>now)return null;
+    return {id,x,time,outcome:kind==='answer'?'unconfirmed':'exposure'};
+  }
+  function contextTimeline(history,now,known=reinforcementItems,normalize=retentionEvent){
     const events=new Map(),conflicts=new Set(),byItem=new Map();
     function add(e,outcome=e.outcome){
       if(!byItem.has(e.x))byItem.set(e.x,new Map());
@@ -1672,16 +1693,16 @@ const KanaForge = (() => {
           }
           const outcome=outcomes.values().next().value;
           if(outcome==='exposure')continue;
-          if(outcome==='exam-incorrect'){
-            // A failed examination is not a practice attempt, but it does
-            // invalidate the clean prerequisite until practice re-establishes it.
+          if(outcome==='exam-incorrect'||outcome==='unconfirmed'){
+            // Failed exam or uninterpretable grade is not a scored practice
+            // attempt; it invalidates stale clean evidence until reacquired.
             row.state='unconfirmed';
             for(const h of Object.values(row.horizons))h.current=false;
             continue;
           }
           // Independent opportunity requires previous clean practice of
           // this exact item, not just another item in its route.
-          if(row.state==='clean')for(const days of assessmentHorizons)if(interval>=days*DAY_MS){
+          if(row.state==='clean'&&['clean','incorrect'].includes(outcome))for(const days of assessmentHorizons)if(interval>=days*DAY_MS){
             const h=row.horizons[days];h.attempts++;
             if(outcome==='clean'){h.successes++;h.current=true;}
           }
@@ -1824,20 +1845,7 @@ const KanaForge = (() => {
     return gradeExercise(p.exercise,response,{assisted});
   }
   function novelEvent(raw,known,now){
-    let e=reinforcementEvent(raw,known,now,true);
-    if(!e&&interopPlain(raw)){
-      // Even malformed grade metadata must not make a recorded holdout
-      // encounter look fresh or preserve a possibly stale prerequisite. Read only the identity and exposure fields.
-      const fields=Object.create(null);
-      for(const k of ['id','kind','x','time']){
-        const d=Object.getOwnPropertyDescriptor(raw,k);
-        if(!d?.enumerable||!Object.hasOwn(d,'value'))return null;
-        fields[k]=d.value;
-      }
-      const {id,kind,x,time}=fields;
-      if(known.has(x)&&identifier(id)&&['answer','exposure','skip'].includes(kind)&&Number.isSafeInteger(time)&&time>=0&&time<=now)
-        e={id,x,time,outcome:'unconfirmed'};
-    }
+    const e=retentionEvent(raw,known,now);
     if(!e||!novelProbes.has(e.x))return e;
     if(['clean','incorrect'].includes(e.outcome)){
       // For a new holdout result require explicit unassisted reporting,
