@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.40.0 — 2026-12-22
+
+- A separate read-only itinerary preserves longitudinal allocation and fills spare session/new-item capacity with unseen canonical beginner anchors at the earliest lesson with missing coverage. Distinct encounter and observation counts, no readiness claim.
+- Add new separate portable v1 schema(s), strict regression checks and prior-commit parity. No application migration, grading or content-bank change.
+
 ## 0.39.1 — 2026-12-22
 
 - Do not let aging turn an unconfirmed contradictory observation into a recovery candidate. Enforce nested-window consistency in the schema and test a simulated 90-day history. Prior progression and ordinary adaptive APIs remain unchanged.

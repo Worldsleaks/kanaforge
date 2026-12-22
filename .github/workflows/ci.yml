@@ -266,3 +266,38 @@ jobs:
         if: matrix.node-version == 22
       - run: node test-session-parity.cjs .longitudinal-hotfix-baseline
         if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/kanaforge
+          ref: 6ac660f49c1477f11cc04927f2082e091ef65c3c
+          path: .itinerary-baseline
+          persist-credentials: false
+      - run: test "$(git -C .itinerary-baseline rev-parse HEAD)" = 6ac660f49c1477f11cc04927f2082e091ef65c3c
+        if: matrix.node-version == 22
+      - run: node test-itinerary-parity.cjs .itinerary-baseline
+        if: matrix.node-version == 22
+      - run: python scripts/build-itinerary-schema.py --check
+        if: matrix.node-version == 22
+      - run: python scripts/check-itinerary-schema.py
+        if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/KotobaBridge
+          ref: df88f812f3821bea26494dc88202eaa1abb20f40
+          path: .pilot-kotobabridge-v14-baseline
+          persist-credentials: false
+      - run: test "$(git -C .pilot-kotobabridge-v14-baseline rev-parse HEAD)" = df88f812f3821bea26494dc88202eaa1abb20f40
+        if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/KotobaBridge
+          ref: 9486dedee57bedb648158aab7dea027b35b3138a
+          path: .pilot-kotobabridge-v14
+          persist-credentials: false
+      - run: test "$(git -C .pilot-kotobabridge-v14 rev-parse HEAD)" = 9486dedee57bedb648158aab7dea027b35b3138a
+        if: matrix.node-version == 22
+      - run: node examples/stack-pilot-v14/run.cjs .pilot-kotobabridge-v14 .pilot-kotobabridge-v14-baseline
+        if: matrix.node-version == 22

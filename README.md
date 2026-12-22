@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.40.0 — Personalized curriculum itinerary
+
+A separate read-only itinerary preserves longitudinal allocation and fills spare session/new-item capacity with unseen canonical beginner anchors at the earliest lesson with missing coverage. Distinct encounter and observation counts, no readiness claim. [Guide](docs/ITINERARY.md) · [Audit](docs/AUDIT-0.40.0.md).
+
 ## 0.39.1 — Conservative longitudinal recovery
 
 Do not let aging turn an unconfirmed contradictory observation into a recovery candidate. Enforce nested-window consistency in the schema and test a simulated 90-day history. Prior progression and ordinary adaptive APIs remain unchanged. [Audit](docs/AUDIT-0.39.1.md).

@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.39.1';
+  const version = '0.40.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -2613,9 +2613,10 @@ const KanaForge = (() => {
   function cumulativeEvidencePlan(ledger,options={}){return coordinatedPlan(ledger,options,false);}
   function cumulativeProgressionPlan(ledger,options={}){return coordinatedPlan(ledger,options,true);}
   function cumulativeLongitudinalPlan(ledger,options){return coordinatedPlan(ledger,options,true,true);}
-  function coordinatedPlan(ledger,options,progressive,longitudinal=false){
+  function cumulativeItineraryPlan(ledger,options){return coordinatedPlan(ledger,options,true,true,true);}
+  function coordinatedPlan(ledger,options,progressive,longitudinal=false,itinerary=false){
     const common=['stage','lesson','now','limit','assessmentLimit','newLimit','reviews','reserved'];
-    const o=interopOptions(options,longitudinal?[...common,'minimumHorizon','protectWaiting','recoveryLimit']:progressive?[...common,'minimumHorizon','protectWaiting']:[...common,'horizon']);
+    const o=interopOptions(options,itinerary?[...common,'minimumHorizon','protectWaiting','recoveryLimit','introductionLimit']:longitudinal?[...common,'minimumHorizon','protectWaiting','recoveryLimit']:progressive?[...common,'minimumHorizon','protectWaiting']:[...common,'horizon']);
     if(longitudinal&&!stackTime(o.now))throw new TypeError('Explicit longitudinal host clock required');
     const {stage='beginner',lesson=12,now=Date.now(),limit=6,assessmentLimit:givenAssessment,newLimit:givenNew,reviews={},reserved=[]}=o;
     const horizon=progressive?(o.minimumHorizon===undefined?7:o.minimumHorizon):(o.horizon===undefined?7:o.horizon);
@@ -2627,6 +2628,8 @@ const KanaForge = (() => {
     if(!Number.isInteger(assessmentLimit)||assessmentLimit<0||assessmentLimit>Math.min(limit,4)||!Number.isInteger(newLimit)||newLimit<0||newLimit>limit)throw new TypeError('Invalid cumulative plan quotas');
     const recoveryLimit=longitudinal?(o.recoveryLimit===undefined?Math.min(limit,2):o.recoveryLimit):0;
     if(!Number.isInteger(recoveryLimit)||recoveryLimit<0||recoveryLimit>limit)throw new TypeError('Invalid longitudinal recovery quota');
+    const introductionLimit=itinerary?(o.introductionLimit===undefined?Math.min(limit,3,newLimit):o.introductionLimit):0;
+    if(!Number.isInteger(introductionLimit)||introductionLimit<0||introductionLimit>newLimit)throw new TypeError('Invalid itinerary introduction quota');
     const reservations=interopDenseArray(reserved,10000);
     if(reservations.some(id=>!identifier(id)||/[^A-Za-z0-9_@.:-]/u.test(id)))throw new TypeError('Invalid cumulative reservations');
     const blocked=new Set(reservations.filter(id=>strictEvidenceKnown.has(id))),history=historyFromLedger(ledger,{now}),scope={stage,lesson,now};
@@ -2690,7 +2693,7 @@ const KanaForge = (() => {
         if(allocation===tied[0]||candidate.selected.length>plan.selected.length){best=allocation;plan=candidate;}
         if(plan.selected.length===practiceSlots)break;
       }
-    }
+    }else if(itinerary){const state=grammarAdaptiveState(history,scope);adaptiveRows=state.rows;lastOutcomes=state.lastOutcomes;}
     const assessment=best.map(p=>({id:p.id,kind:p.kind,concept:p.concept,routeId:p.routeId,lesson:p.lesson,skill:p.skill,horizon:p.horizon,reason:'first-recorded-independent-probe'}));
     if(longitudinal){
       // Recovery fills only unused ordinary slots. It cannot change the
@@ -2704,6 +2707,14 @@ const KanaForge = (() => {
         return {horizon:h,atOrAbove:prepared.length-below.length,below:below.length,
           nextInMs:below.length?Math.min(...below.map(p=>h*DAY_MS-p.preparedElapsedMs)):null};
       });
+      if(itinerary){
+        const {coverage,nextLesson,introductions}=itineraryAnchors(adaptiveRows,plan.selected,recovery,cues,reviews,scope,Math.min(introductionLimit,newLimit-plan.newCount,practiceSlots-plan.selected.length-recovery.length));
+        return {schemaVersion:'1.0.0',kind:'cumulative-itinerary-plan',stage,lesson,asOf:now,ledgerEvents:history.length,minimumHorizon:horizon,protectWaiting,
+          limit,assessmentLimit,newLimit,recoveryLimit,introductionLimit,assessment,practice:plan.selected,newCount:plan.newCount,waiting,recovery,windows,coverage,nextLesson,introductions,totalNewCount:plan.newCount+introductions.length,
+          limitations:['Read-only scoped beginner curriculum itinerary; anchor encounters and observations are coverage, never mastery, readiness or JLPT certification.',
+            'Assessment, active reinforcement and credible stale recovery preserve their previous allocation. Introductions fill spare session and new-item quota at the earliest lesson with unseen anchors.',
+            'Reservations, explicit due reviews and prepared-probe cue protection apply. Windows are conditional; replan after actual host encounters, review or reservation changes.']};
+      }
       return {schemaVersion:'1.0.0',kind:'cumulative-longitudinal-plan',stage,lesson,asOf:now,ledgerEvents:history.length,
         minimumHorizon:horizon,protectWaiting,limit,assessmentLimit,newLimit,recoveryLimit,assessment,practice:plan.selected,newCount:plan.newCount,waiting,recovery,windows,
         limitations:['Read-only canonical ledger and explicit host clock; windows describe prepared unseen probes, not scheduling availability or forecasts.',
@@ -2740,7 +2751,33 @@ const KanaForge = (() => {
     }
     return result;
   }
-  const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan});
+  function itineraryAnchors(rows,practice,recovery,blocked,reviews,{stage,lesson,now},limit){
+    const anchors=rows.flatMap(row=>row.items.filter(q=>q.kind==='anchor'));
+    const skills=['recognition','production'],coverage=[];
+    for(let n=1;n<=lesson;n++){
+      const bySkill=Object.fromEntries(skills.map(skill=>{
+        const items=anchors.filter(q=>q.lesson===n&&q.skill===skill),encountered=items.filter(q=>q.lastExposureAt!==null).length,observed=items.filter(q=>q.lastObservationAt!==null).length;
+        return [skill,{available:items.length,encountered,observed,unseen:items.length-encountered}];
+      }));
+      coverage.push({lesson:n,...bySkill});
+    }
+    const nextLesson=coverage.find(row=>skills.some(skill=>row[skill].unseen>0))?.lesson??null;
+    const introductions=[];
+    if(!limit||nextLesson===null)return {coverage,nextLesson,introductions};
+    const key=q=>q.concept+'|'+q.skill,occupied=new Set([...practice,...recovery].map(key)),used=new Set([...practice,...recovery].map(q=>q.concept));
+    const currentDifficulty=new Set(rows.filter(r=>['needs-reinforcement','unconfirmed'].includes(r.status)).map(key));
+    const pool=anchors.filter(q=>q.lesson===nextLesson&&q.lastExposureAt===null&&!blocked.has(q.id)&&!occupied.has(key(q))&&!currentDifficulty.has(key(q))&&adaptiveReviewState(q,reviews,now)?.reason==='new');
+    const counts=new Map(),skillCounts=Object.fromEntries(skills.map(skill=>[skill,coverage[nextLesson-1][skill].encountered]));
+    for(const q of anchors)if(q.lesson===nextLesson&&q.lastExposureAt!==null)counts.set(q.concept,(counts.get(q.concept)||0)+1);
+    const cmp=(a,b)=>a<b?-1:a>b?1:0;
+    while(introductions.length<limit){
+      const available=pool.filter(q=>!occupied.has(key(q)));if(!available.length)break;
+      available.sort((a,b)=>Number(used.has(a.concept))-Number(used.has(b.concept))||(counts.get(a.concept)||0)-(counts.get(b.concept)||0)||skillCounts[a.skill]-skillCounts[b.skill]||cmp(a.id,b.id));
+      const q=available[0];introductions.push({id:q.id,concept:q.concept,lesson:q.lesson,skill:q.skill,reason:'unseen-curriculum-anchor'});occupied.add(key(q));used.add(q.concept);counts.set(q.concept,(counts.get(q.concept)||0)+1);skillCounts[q.skill]++;
+    }
+    return {coverage,nextLesson,introductions};
+  }
+  const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan,planItinerary:cumulativeItineraryPlan});
   const stackIntegration=Object.freeze({contractInfo,checkBridgeManifest,planCompatibleHandoff,planEditorialHandoff,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch,historyFromLedger});
   return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency,scenarioAssessment,grammarAdaptive,cumulativeEvidence});
 })();
