@@ -301,3 +301,14 @@ jobs:
         if: matrix.node-version == 22
       - run: node examples/stack-pilot-v14/run.cjs .pilot-kotobabridge-v14 .pilot-kotobabridge-v14-baseline
         if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/kanaforge
+          ref: a8e2597e732ca5f075ba8e834cb47d9aad0bdef8
+          path: .itinerary-regression-baseline
+          persist-credentials: false
+      - run: test "$(git -C .itinerary-regression-baseline rev-parse HEAD)" = a8e2597e732ca5f075ba8e834cb47d9aad0bdef8
+        if: matrix.node-version == 22
+      - run: node test-itinerary-parity.cjs .itinerary-regression-baseline
+        if: matrix.node-version == 22

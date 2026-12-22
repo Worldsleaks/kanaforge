@@ -1,6 +1,6 @@
 'use strict';
 const a=require('node:assert/strict'),path=require('node:path'),k=require('./index.cjs'),old=require(path.resolve(process.argv[2],'index.cjs')),S=k.stackIntegration,D=86400000,T=60*D;
-a.equal(k.version,'0.40.0');a.equal(old.version,'0.38.1');
+a.equal(k.version,'0.40.1');a.equal(old.version,'0.38.1');
 const probes=[...k.novelAssessment.catalogue(),...k.scenarioAssessment.catalogue()],ordinary=k.grammarAdaptive.catalogue(),ids=[...new Set(probes.flatMap(p=>[p.foundation,p.context]))];
 let state=0x539a7c33,recovered=0;const rand=n=>(state=(Math.imul(state,1664525)+1013904223)>>>0)%n;
 const normalize=({kind,limitations,recovery,recoveryLimit,windows,...p})=>p;

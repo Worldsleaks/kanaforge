@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.40.1 — 2026-12-22
+
+- Six deterministic 84-day synthetic profiles cover exposure-only, recognition and production difficulty, assistance, interruptions, and conflicting observations. Verify coverage, quotas, replay, reservations and immutable deterministic planning. No scheduling behavior change; exact itinerary regression against 0.40.0.
+
 ## 0.40.0 — 2026-12-22
 
 - A separate read-only itinerary preserves longitudinal allocation and fills spare session/new-item capacity with unseen canonical beginner anchors at the earliest lesson with missing coverage. Distinct encounter and observation counts, no readiness claim.

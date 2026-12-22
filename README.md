@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.40.1 — Longitudinal itinerary simulation
+
+Six deterministic 84-day synthetic profiles cover exposure-only, recognition and production difficulty, assistance, interruptions, and conflicting observations. Verify coverage, quotas, replay, reservations and immutable deterministic planning. No scheduling behavior change; exact itinerary regression against 0.40.0.
+
 ## 0.40.0 — Personalized curriculum itinerary
 
 A separate read-only itinerary preserves longitudinal allocation and fills spare session/new-item capacity with unseen canonical beginner anchors at the earliest lesson with missing coverage. Distinct encounter and observation counts, no readiness claim. [Guide](docs/ITINERARY.md) · [Audit](docs/AUDIT-0.40.0.md).
