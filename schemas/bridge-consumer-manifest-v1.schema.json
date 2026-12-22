@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KotobaBridge consumer manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "engine",
+    "engineVersion",
+    "curriculumVersion",
+    "mapping",
+    "contracts",
+    "limits"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "kind": {
+      "const": "bridge-consumer-manifest"
+    },
+    "engine": {
+      "const": "kotobabridge"
+    },
+    "engineVersion": {
+      "type": "string",
+      "maxLength": 20,
+      "pattern": "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$",
+      "not": {
+        "pattern": "[^0-9.]"
+      }
+    },
+    "curriculumVersion": {
+      "type": "string",
+      "maxLength": 20,
+      "pattern": "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$",
+      "not": {
+        "pattern": "[^0-9.]"
+      }
+    },
+    "mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mappingVersion",
+        "curriculum",
+        "conceptIds"
+      ],
+      "properties": {
+        "mappingVersion": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$",
+          "not": {
+            "pattern": "[^0-9.]"
+          }
+        },
+        "curriculum": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-z0-9][a-z0-9.-]*$",
+          "not": {
+            "pattern": "[^a-z0-9.-]"
+          }
+        },
+        "conceptIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[a-z0-9][a-z0-9.-]*$",
+            "not": {
+              "pattern": "[^a-z0-9.-]"
+            }
+          }
+        }
+      }
+    },
+    "contracts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "course",
+        "contextRequest",
+        "practiceHandoff",
+        "reader",
+        "gamePack",
+        "grammarV1",
+        "grammarV2",
+        "dialogue"
+      ],
+      "properties": {
+        "course": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$",
+          "not": {
+            "pattern": "[^0-9.]"
+          }
+        },
+        "contextRequest": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$",
+          "not": {
+            "pattern": "[^0-9.]"
+          }
+        },
+        "practiceHandoff": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$",
+          "not": {
+            "pattern": "[^0-9.]"
+          }
+        },
+        "reader": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$",
+          "not": {
+            "pattern": "[^0-9.]"
+          }
+        },
+        "gamePack": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$",
+          "not": {
+            "pattern": "[^0-9.]"
+          }
+        },
+        "grammarV1": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$",
+          "not": {
+            "pattern": "[^0-9.]"
+          }
+        },
+        "grammarV2": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$",
+          "not": {
+            "pattern": "[^0-9.]"
+          }
+        },
+        "dialogue": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$",
+          "not": {
+            "pattern": "[^0-9.]"
+          }
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "handoffBytes"
+      ],
+      "properties": {
+        "handoffBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1048576
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KanaForge cumulative evidence (canonical ledger) v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "stage",
+    "lesson",
+    "asOf",
+    "ledgerEvents",
+    "horizons",
+    "rows",
+    "limitations"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "stage": {
+      "enum": [
+        "beginner",
+        "expanded"
+      ]
+    },
+    "lesson": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12
+    },
+    "asOf": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "ledgerEvents": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 50000
+    },
+    "horizons": {
+      "const": [
+        1,
+        7,
+        30
+      ]
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/row"
+      },
+      "minItems": 6,
+      "maxItems": 72,
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l01.identity"
+            },
+            "lesson": {
+              "const": 1
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l01.identity"
+            },
+            "lesson": {
+              "const": 1
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l01.questions"
+            },
+            "lesson": {
+              "const": 1
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l01.questions"
+            },
+            "lesson": {
+              "const": 1
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l01.possession"
+            },
+            "lesson": {
+              "const": 1
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l01.possession"
+            },
+            "lesson": {
+              "const": 1
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l02.demonstratives"
+            },
+            "lesson": {
+              "const": 2
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l02.demonstratives"
+            },
+            "lesson": {
+              "const": 2
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l02.negation"
+            },
+            "lesson": {
+              "const": 2
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l02.negation"
+            },
+            "lesson": {
+              "const": 2
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l02.location"
+            },
+            "lesson": {
+              "const": 2
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound1"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound1"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound1"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l02.location"
+            },
+            "lesson": {
+              "const": 2
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l03.polite-verbs"
+            },
+            "lesson": {
+              "const": 3
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound1"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound1"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound1"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l03.polite-verbs"
+            },
+            "lesson": {
+              "const": 3
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound1"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound1"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound1"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l03.object-place"
+            },
+            "lesson": {
+              "const": 3
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l03.object-place"
+            },
+            "lesson": {
+              "const": 3
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l03.time-destination"
+            },
+            "lesson": {
+              "const": 3
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l03.time-destination"
+            },
+            "lesson": {
+              "const": 3
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l04.existence"
+            },
+            "lesson": {
+              "const": 4
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l04.existence"
+            },
+            "lesson": {
+              "const": 4
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l04.past-polite"
+            },
+            "lesson": {
+              "const": 4
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 5
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 5
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 5
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 5
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 5
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 5
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 5
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound3"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound1"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound1"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l04.past-polite"
+            },
+            "lesson": {
+              "const": 4
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound1"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound1"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound1"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l04.relative-place"
+            },
+            "lesson": {
+              "const": 4
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l04.relative-place"
+            },
+            "lesson": {
+              "const": 4
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l05.i-adjectives"
+            },
+            "lesson": {
+              "const": 5
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l05.i-adjectives"
+            },
+            "lesson": {
+              "const": 5
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l05.na-adjectives"
+            },
+            "lesson": {
+              "const": 5
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l05.na-adjectives"
+            },
+            "lesson": {
+              "const": 5
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l05.likes"
+            },
+            "lesson": {
+              "const": 5
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l05.likes"
+            },
+            "lesson": {
+              "const": 5
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l06.te-form"
+            },
+            "lesson": {
+              "const": 6
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l06.te-form"
+            },
+            "lesson": {
+              "const": 6
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 5
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 5
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 5
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 5
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 5
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 5
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 5
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound1"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound1"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l06.permission"
+            },
+            "lesson": {
+              "const": 6
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l06.permission"
+            },
+            "lesson": {
+              "const": 6
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l06.sequence-reason"
+            },
+            "lesson": {
+              "const": 6
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l06.sequence-reason"
+            },
+            "lesson": {
+              "const": 6
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l07.progressive"
+            },
+            "lesson": {
+              "const": 7
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 5
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 5
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 5
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 5
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 5
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 5
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 5
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound3"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound1"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l07.progressive"
+            },
+            "lesson": {
+              "const": 7
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound1"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound1"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound1"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l07.adjective-link"
+            },
+            "lesson": {
+              "const": 7
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l07.adjective-link"
+            },
+            "lesson": {
+              "const": 7
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l07.purpose"
+            },
+            "lesson": {
+              "const": 7
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l07.purpose"
+            },
+            "lesson": {
+              "const": 7
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l08.dictionary"
+            },
+            "lesson": {
+              "const": 8
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l08.dictionary"
+            },
+            "lesson": {
+              "const": 8
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l08.short-negative"
+            },
+            "lesson": {
+              "const": 8
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l08.short-negative"
+            },
+            "lesson": {
+              "const": 8
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l08.quotations"
+            },
+            "lesson": {
+              "const": 8
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l08.quotations"
+            },
+            "lesson": {
+              "const": 8
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l09.short-past"
+            },
+            "lesson": {
+              "const": 9
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l09.short-past"
+            },
+            "lesson": {
+              "const": 9
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l09.modification"
+            },
+            "lesson": {
+              "const": 9
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l09.modification"
+            },
+            "lesson": {
+              "const": 9
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l09.not-yet"
+            },
+            "lesson": {
+              "const": 9
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l09.not-yet"
+            },
+            "lesson": {
+              "const": 9
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l10.comparison"
+            },
+            "lesson": {
+              "const": 10
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l10.comparison"
+            },
+            "lesson": {
+              "const": 10
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l10.superlative-change"
+            },
+            "lesson": {
+              "const": 10
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l10.superlative-change"
+            },
+            "lesson": {
+              "const": 10
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l10.intention"
+            },
+            "lesson": {
+              "const": 10
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l10.intention"
+            },
+            "lesson": {
+              "const": 10
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l11.desire"
+            },
+            "lesson": {
+              "const": 11
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l11.desire"
+            },
+            "lesson": {
+              "const": 11
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l11.examples"
+            },
+            "lesson": {
+              "const": 11
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l11.examples"
+            },
+            "lesson": {
+              "const": 11
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l11.experience"
+            },
+            "lesson": {
+              "const": 11
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l11.experience"
+            },
+            "lesson": {
+              "const": 11
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l12.explanation"
+            },
+            "lesson": {
+              "const": 12
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l12.explanation"
+            },
+            "lesson": {
+              "const": 12
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l12.advice"
+            },
+            "lesson": {
+              "const": 12
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l12.advice"
+            },
+            "lesson": {
+              "const": 12
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l12.obligation"
+            },
+            "lesson": {
+              "const": 12
+            },
+            "skill": {
+              "const": "recognition"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/row",
+          "properties": {
+            "concept": {
+              "const": "g1.l12.obligation"
+            },
+            "lesson": {
+              "const": 12
+            },
+            "skill": {
+              "const": "production"
+            },
+            "adaptive": {
+              "properties": {
+                "counts": {
+                  "properties": {
+                    "incorrect": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "assisted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "clean": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unconfirmed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "stale": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "unseen": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "exposure-only": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              }
+            },
+            "foundation": {
+              "$ref": "#/$defs/retentionBound2"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionBound0"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutBound0"
+            },
+            "scenario": {
+              "$ref": "#/$defs/holdoutBound0"
+            }
+          }
+        }
+      ]
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 4,
+      "maxItems": 4
+    }
+  },
+  "$defs": {
+    "retentionSummary": {
+      "type": "object",
+      "properties": {
+        "available": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "observed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "practiced": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "clean": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "weak": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unconfirmed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "horizons": {
+          "type": "object",
+          "properties": {
+            "1": {
+              "type": "object",
+              "properties": {
+                "observed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "confirmed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "attempts": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "successes": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "observed",
+                "confirmed",
+                "eligible",
+                "attempts",
+                "successes"
+              ],
+              "additionalProperties": false
+            },
+            "7": {
+              "type": "object",
+              "properties": {
+                "observed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "confirmed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "attempts": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "successes": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "observed",
+                "confirmed",
+                "eligible",
+                "attempts",
+                "successes"
+              ],
+              "additionalProperties": false
+            },
+            "30": {
+              "type": "object",
+              "properties": {
+                "observed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "confirmed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "attempts": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "successes": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "observed",
+                "confirmed",
+                "eligible",
+                "attempts",
+                "successes"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "1",
+            "7",
+            "30"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "available",
+        "observed",
+        "practiced",
+        "clean",
+        "weak",
+        "unconfirmed",
+        "horizons"
+      ],
+      "additionalProperties": false
+    },
+    "holdoutSummary": {
+      "type": "object",
+      "properties": {
+        "available": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "seen": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "horizons": {
+          "type": "object",
+          "properties": {
+            "1": {
+              "type": "object",
+              "properties": {
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "attempted": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "passed": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "eligible",
+                "attempted",
+                "passed"
+              ],
+              "additionalProperties": false
+            },
+            "7": {
+              "type": "object",
+              "properties": {
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "attempted": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "passed": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "eligible",
+                "attempted",
+                "passed"
+              ],
+              "additionalProperties": false
+            },
+            "30": {
+              "type": "object",
+              "properties": {
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "attempted": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "passed": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "eligible",
+                "attempted",
+                "passed"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "1",
+            "7",
+            "30"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "available",
+        "seen",
+        "horizons"
+      ],
+      "additionalProperties": false
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "concept",
+        "lesson",
+        "skill",
+        "adaptive",
+        "foundation",
+        "context",
+        "holdout",
+        "scenario"
+      ],
+      "properties": {
+        "concept": {
+          "enum": [
+            "g1.l01.identity",
+            "g1.l01.questions",
+            "g1.l01.possession",
+            "g1.l02.demonstratives",
+            "g1.l02.negation",
+            "g1.l02.location",
+            "g1.l03.polite-verbs",
+            "g1.l03.object-place",
+            "g1.l03.time-destination",
+            "g1.l04.existence",
+            "g1.l04.past-polite",
+            "g1.l04.relative-place",
+            "g1.l05.i-adjectives",
+            "g1.l05.na-adjectives",
+            "g1.l05.likes",
+            "g1.l06.te-form",
+            "g1.l06.permission",
+            "g1.l06.sequence-reason",
+            "g1.l07.progressive",
+            "g1.l07.adjective-link",
+            "g1.l07.purpose",
+            "g1.l08.dictionary",
+            "g1.l08.short-negative",
+            "g1.l08.quotations",
+            "g1.l09.short-past",
+            "g1.l09.modification",
+            "g1.l09.not-yet",
+            "g1.l10.comparison",
+            "g1.l10.superlative-change",
+            "g1.l10.intention",
+            "g1.l11.desire",
+            "g1.l11.examples",
+            "g1.l11.experience",
+            "g1.l12.explanation",
+            "g1.l12.advice",
+            "g1.l12.obligation"
+          ]
+        },
+        "lesson": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "skill": {
+          "enum": [
+            "recognition",
+            "production"
+          ]
+        },
+        "adaptive": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "counts"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "needs-reinforcement",
+                "unconfirmed",
+                "no-current-difficulty",
+                "insufficient-evidence"
+              ]
+            },
+            "counts": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "incorrect",
+                "assisted",
+                "clean",
+                "unconfirmed",
+                "stale",
+                "unseen",
+                "exposure-only"
+              ],
+              "properties": {
+                "incorrect": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 162
+                },
+                "assisted": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 162
+                },
+                "clean": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 162
+                },
+                "unconfirmed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 162
+                },
+                "stale": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 162
+                },
+                "unseen": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 162
+                },
+                "exposure-only": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 162
+                }
+              }
+            }
+          }
+        },
+        "foundation": {
+          "$ref": "#/$defs/retentionSummary"
+        },
+        "context": {
+          "$ref": "#/$defs/retentionSummary"
+        },
+        "holdout": {
+          "$ref": "#/$defs/holdoutSummary"
+        },
+        "scenario": {
+          "$ref": "#/$defs/holdoutSummary"
+        }
+      }
+    },
+    "retentionBound2": {
+      "properties": {
+        "available": {
+          "const": 2
+        },
+        "observed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "practiced": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "clean": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "weak": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "unconfirmed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "horizons": {
+          "properties": {
+            "1": {
+              "properties": {
+                "observed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "confirmed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                }
+              }
+            },
+            "7": {
+              "properties": {
+                "observed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "confirmed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                }
+              }
+            },
+            "30": {
+              "properties": {
+                "observed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "confirmed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "retentionBound0": {
+      "properties": {
+        "available": {
+          "const": 0
+        },
+        "observed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 0
+        },
+        "practiced": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 0
+        },
+        "clean": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 0
+        },
+        "weak": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 0
+        },
+        "unconfirmed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 0
+        },
+        "horizons": {
+          "properties": {
+            "1": {
+              "properties": {
+                "observed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 0
+                },
+                "confirmed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 0
+                },
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 0
+                }
+              }
+            },
+            "7": {
+              "properties": {
+                "observed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 0
+                },
+                "confirmed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 0
+                },
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 0
+                }
+              }
+            },
+            "30": {
+              "properties": {
+                "observed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 0
+                },
+                "confirmed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 0
+                },
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "holdoutBound0": {
+      "properties": {
+        "available": {
+          "const": 0
+        },
+        "seen": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 0
+        },
+        "horizons": {
+          "properties": {
+            "1": {
+              "properties": {
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 0
+                },
+                "attempted": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 0
+                },
+                "passed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 0
+                }
+              }
+            },
+            "7": {
+              "properties": {
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 0
+                },
+                "attempted": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 0
+                },
+                "passed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 0
+                }
+              }
+            },
+            "30": {
+              "properties": {
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 0
+                },
+                "attempted": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 0
+                },
+                "passed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "retentionBound1": {
+      "properties": {
+        "available": {
+          "const": 1
+        },
+        "observed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "practiced": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "clean": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "weak": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "unconfirmed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "horizons": {
+          "properties": {
+            "1": {
+              "properties": {
+                "observed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "confirmed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "7": {
+              "properties": {
+                "observed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "confirmed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "30": {
+              "properties": {
+                "observed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "confirmed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "holdoutBound1": {
+      "properties": {
+        "available": {
+          "const": 1
+        },
+        "seen": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "horizons": {
+          "properties": {
+            "1": {
+              "properties": {
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "attempted": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "passed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "7": {
+              "properties": {
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "attempted": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "passed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "30": {
+              "properties": {
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "attempted": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "passed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "retentionBound3": {
+      "properties": {
+        "available": {
+          "const": 3
+        },
+        "observed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "practiced": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "clean": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "weak": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "unconfirmed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "horizons": {
+          "properties": {
+            "1": {
+              "properties": {
+                "observed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3
+                },
+                "confirmed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3
+                },
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3
+                }
+              }
+            },
+            "7": {
+              "properties": {
+                "observed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3
+                },
+                "confirmed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3
+                },
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3
+                }
+              }
+            },
+            "30": {
+              "properties": {
+                "observed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3
+                },
+                "confirmed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3
+                },
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "minItems": 6,
+            "maxItems": 6
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 2
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "minItems": 12,
+            "maxItems": 12
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 3
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "minItems": 18,
+            "maxItems": 18
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 4
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "minItems": 24,
+            "maxItems": 24
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 5
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "minItems": 30,
+            "maxItems": 30
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 6
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "minItems": 36,
+            "maxItems": 36
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 7
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "minItems": 42,
+            "maxItems": 42
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 8
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "minItems": 48,
+            "maxItems": 48
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 9
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "minItems": 54,
+            "maxItems": 54
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 10
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "minItems": 60,
+            "maxItems": 60
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 11
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "minItems": 66,
+            "maxItems": 66
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 12
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rows": {
+            "minItems": 72,
+            "maxItems": 72
+          }
+        }
+      }
+    }
+  ]
+}

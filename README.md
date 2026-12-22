@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.36.0 — Consumer compatibility and cumulative evidence
+
+Explicit bridge manifest checks for pinned reader/game consumers, and a canonical-ledger-only cumulative profile with separate adaptive, foundation, contextual, held-out and everyday scenario evidence. Strict recorded cue intervals and same-time conflicts; no aggregate proficiency score or expansion of the exercise bank. [Cumulative evidence](docs/LEDGER-CUMULATIVE-EVIDENCE.md) · [Audit](docs/AUDIT-0.36.0.md).
+
 ## 0.35.1 — Adaptive evidence and contract consolidation
 
 Avoid recycling simultaneous clean alternatives; preserve scarce new-item quota when an equivalent due item can help another difficulty. Strict profile/plan shape checks and a sixth pinned offline pilot validate recovery, expiration, and replay. No curriculum or exercise-bank expansion. [Audit](docs/AUDIT-0.35.1.md).

@@ -40,6 +40,10 @@ jobs:
         if: matrix.node-version == 22
       - run: python scripts/check-adaptive-schema.py
         if: matrix.node-version == 22
+      - run: python scripts/build-cumulative-schema.py --check
+        if: matrix.node-version == 22
+      - run: python scripts/check-cumulative-schema.py
+        if: matrix.node-version == 22
       - run: node cli.cjs export-curriculum 12 expanded
       - run: node cli.cjs check ぎょ gyo
       - run: node cli.cjs coverage
@@ -110,4 +114,16 @@ jobs:
       - run: test "$(git -C .pilot-kotobabridge-v6 rev-parse HEAD)" = 4f51863e664cc77c612fd832b1702a219b4f2d94
         if: matrix.node-version == 22
       - run: node examples/stack-pilot-v6/run.cjs .pilot-kotobabridge-v5 .pilot-kotobabridge-v6
+        if: matrix.node-version == 22
+
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/KotobaBridge
+          ref: 231bbc8e25402ad7989586145306970ca382b96e
+          path: .pilot-kotobabridge-v7
+          persist-credentials: false
+      - run: test "$(git -C .pilot-kotobabridge-v7 rev-parse HEAD)" = 231bbc8e25402ad7989586145306970ca382b96e
+        if: matrix.node-version == 22
+      - run: node examples/stack-pilot-v7/run.cjs .pilot-kotobabridge-v6 .pilot-kotobabridge-v7
         if: matrix.node-version == 22

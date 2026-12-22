@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.36.0 — 2026-12-22
+
+- Add `stackIntegration.checkBridgeManifest` for explicit engine pin, mapping and reader/game compatibility; no authentication or automatic integration.
+- Add `cumulativeEvidence.profile` from canonical cumulative ledger, with separate adaptive, foundation, context, p300 and p340 evidence for each scoped concept/skill. Strict cue and same-time rules only in new report.
+- Versioned generated report/compatibility schemas and seventh offline pilot pinned to KotobaBridge 0.12.0; preserve old APIs and content. [Audit](docs/AUDIT-0.36.0.md).
+
 ## 0.35.1 — 2026-12-22
 
 - Exclude simultaneous clean alternatives from immediate same-skill remediation; preserve scarce new quota by using equivalent due practice when another weakness lacks a due alternative.

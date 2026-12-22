@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.35.1';
+  const version = '0.36.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -1665,8 +1665,8 @@ const KanaForge = (() => {
     return {byItem,conflictingEvents:conflicts.size};
   }
   const contextHorizonRows=()=>Object.fromEntries(assessmentHorizons.map(d=>[d,{attempts:0,successes:0,current:false,eligible:false}]));
-  function contextAssessmentState(history,{stage,lesson,now}){
-    const routes=contextScope(stage,lesson,now),timeline=contextTimeline(history,now);
+  function contextAssessmentState(history,{stage,lesson,now},strictSameTime=false){
+    const routes=contextScope(stage,lesson,now),timeline=contextTimeline(history,now,strictSameTime?strictEvidenceKnown:reinforcementItems,retentionEvent,strictSameTime);
     const rows=[],routeRows=[],routeExposure=new Map();let ambiguousBuckets=0;
     for(const route of routes){
       const ids=[...route.foundations,...route.contexts],states=new Map(),routeTimes=new Map();
@@ -1678,13 +1678,18 @@ const KanaForge = (() => {
           routeTimes.get(time).set(id,outcomes);
         }
       }
+      // A mapped concept cue interrupts elapsed time without becoming a
+      // scored route target. Historical standalone evaluation is unchanged.
+      if(strictSameTime)for(const id of strictCueIds.get(competencyRouteConcept[route.id])||[])for(const [time,outcomes] of timeline.byItem.get(id)||[]){
+        if(!routeTimes.has(time))routeTimes.set(time,new Map());routeTimes.get(time).set(id,outcomes);
+      }
       let lastExposure=null;
       for(const [time,group] of [...routeTimes].sort((a,b)=>a[0]-b[0])){
         // When related items share a timestamp there is no trustworthy
         // chronological separation; either answer may follow another cue.
         const interval=lastExposure===null||group.size>1?0:time-lastExposure;
         for(const [id,outcomes] of group){
-          const row=states.get(id);row.observations++;
+          const row=states.get(id);if(!row)continue;row.observations++;
           if(row.state==='unseen')row.state='exposed';
           const ambiguous=outcomes.size!==1||outcomes.has('conflict');
           if(ambiguous){
@@ -1894,13 +1899,14 @@ const KanaForge = (() => {
     return e;
   }
   const novelHorizons=(interval)=>assessmentHorizons.filter(d=>interval>=d*DAY_MS);
-  function novelState(history,{stage,lesson,now}){
+  function novelState(history,{stage,lesson,now},strictConceptCues=false){
     contextScope(stage,lesson,now);
-    const timeline=contextTimeline(history,now,novelKnown,novelEvent,true),rows=[];
+    const timeline=contextTimeline(history,now,strictConceptCues?strictEvidenceKnown:novelKnown,novelEvent,true),rows=[];
     for(const probe of novelProbes.values()){
       if(probe.lesson>lesson)continue;
       const familyRoutes=reinforcementRows.filter(r=>novelFamily(r.id)===probe.family),times=new Map(),states=new Map();
       const familyIds=[...familyRoutes.flatMap(r=>[...r.foundations,...r.contexts]),...[...novelProbes.values(),...scenarioProbes.values()].filter(p=>p.family===probe.family).map(p=>p.id)];
+      if(strictConceptCues)for(const id of strictCueIds.get(competencyRouteConcept[probe.routeId])||[])if(!familyIds.includes(id))familyIds.push(id);
       for(const id of familyIds){
         for(const [time,outcomes] of timeline.byItem.get(id)||[]){
           if(!times.has(time))times.set(time,new Map());
@@ -2144,6 +2150,31 @@ const KanaForge = (() => {
     return {schemaVersion:'1.0.0',curriculum:interopCurriculum,curriculumVersion:'1.0.0',mapping:interopContextMapping(),
       handoffVersion:'1.0.0',outcomeVersion:'1.0.0',currentExamBank:currentBank,limits:{...portableLimits,outcomeLedger:OUTCOME_LEDGER_LIMIT}};
   }
+  // Compatibility is explicit and descriptive; it never authenticates the
+  // running binary, authorizes a host, or changes the existing v1 handoff.
+  const bridgeContractKeys=['course','contextRequest','practiceHandoff','reader','gamePack','grammarV1','grammarV2','dialogue'];
+  const bridgeVersion=x=>typeof x==='string'&&x.length<=20&&!/[^0-9.]/u.test(x)&&/^[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}$/u.test(x);
+  const bridgeIdentifier=x=>typeof x==='string'&&x.length>=1&&x.length<=80&&!/[^a-z0-9.-]/u.test(x)&&/^[a-z0-9]/u.test(x);
+  function checkBridgeManifest(raw,options){
+    const {engineVersion,transport}=stackExact(options,['engineVersion','transport']);
+    if(!bridgeVersion(engineVersion)||!['reader','game'].includes(transport))throw new TypeError('Explicit bridge engine pin and transport required');
+    const m=stackExact(raw,['schemaVersion','kind','engine','engineVersion','curriculumVersion','mapping','contracts','limits']);
+    if(m.schemaVersion!=='1.0.0'||m.kind!=='bridge-consumer-manifest'||m.engine!=='kotobabridge'||!bridgeVersion(m.engineVersion)||!bridgeVersion(m.curriculumVersion))throw new TypeError('Unsupported bridge manifest');
+    const map=stackExact(m.mapping,['mappingVersion','curriculum','conceptIds']),contracts=stackExact(m.contracts,bridgeContractKeys),limits=stackExact(m.limits,['handoffBytes']);
+    const ids=interopDenseArray(map.conceptIds,64);
+    if(!bridgeVersion(map.mappingVersion)||!bridgeIdentifier(map.curriculum)||!ids.length||new Set(ids).size!==ids.length||!ids.every(bridgeIdentifier)||!bridgeContractKeys.every(key=>bridgeVersion(contracts[key]))||!Number.isSafeInteger(limits.handoffBytes)||limits.handoffBytes<1||limits.handoffBytes>1048576)throw new TypeError('Invalid bridge manifest metadata');
+    const issues=[];
+    if(m.engineVersion!==engineVersion)issues.push('engine-version');
+    if(m.curriculumVersion!=='1.0.0'||map.curriculum!==interopCurriculum)issues.push('curriculum');
+    if(map.mappingVersion!=='1.0.0')issues.push('mapping-version');
+    if(ids.length!==interopMapping.length||ids.some(id=>!interopMappingIds.has(id)))issues.push('mapping-membership');
+    if(contracts.contextRequest!=='1.0.0')issues.push('context-request');
+    if(contracts.practiceHandoff!=='1.0.0')issues.push('practice-handoff');
+    if(transport==='reader'&&(contracts.course!=='1.0.0'||contracts.reader!=='1.0.0'))issues.push('reader');
+    if(transport==='game'&&contracts.gamePack!=='1.0.0')issues.push('game-pack');
+    if(limits.handoffBytes!==4096)issues.push('handoff-limit');
+    return {schemaVersion:'1.0.0',transport,expectedEngineVersion:engineVersion,actualEngineVersion:m.engineVersion,compatible:issues.length===0,issues};
+  }
   // Unified, read-only competence evidence. Stable curriculum anchors,
   // curated routes and held-out probes are disjoint denominators, not one score.
   const competencyRouteConcept=Object.freeze({
@@ -2177,12 +2208,13 @@ const KanaForge = (() => {
        Object.getOwnPropertyDescriptor(raw,'assisted')?.value!==false)e.outcome='unconfirmed';
     return e;
   }
-  function competencyAnchorState(c,timeline,now){
+  function competencyAnchorState(c,timeline,now,strictConceptCues=false){
     const rows=c.anchors.map(a=>({id:a.id,skill:a.skill,state:'unseen',attempts:0,observations:0,horizons:contextHorizonRows()}));
     const states=new Map(rows.map(r=>[r.id,r]));
     const relevant=new Set([...states.keys(),...c.routeIds.flatMap(id=>{
       const r=reinforcementRows.find(x=>x.id===id);return [...r.foundations,...r.contexts];
     }),...c.holdouts.map(h=>h.id),...[...scenarioProbes.values()].filter(p=>c.routeIds.includes(p.routeId)).map(p=>p.id)]);
+    if(strictConceptCues)for(const id of strictCueIds.get(c.id)||[])relevant.add(id);
     const times=new Map();let last=null,ambiguous=0;
     for(const id of relevant)for(const [time,outcomes] of timeline.byItem.get(id)||[]){
       if(!times.has(time))times.set(time,new Map());times.get(time).set(id,outcomes);
@@ -2213,7 +2245,10 @@ const KanaForge = (() => {
     return {rows,ambiguous};
   }
   function competencyProfile(history,options={}){
-    const {stage='beginner',lesson=12,now=Date.now()}=interopOptions(options,['stage','lesson','now']);
+    const scope=interopOptions(options,['stage','lesson','now']);
+    return competencyEvidence(history,scope);
+  }
+  function competencyEvidence(history,{stage='beginner',lesson=12,now=Date.now()},strictSameTime=false){
     if(!stackTime(now))throw new TypeError('Invalid host clock');
     const catalogue=competencyCatalogue({stage,lesson});
     // A single data-only snapshot ensures identical source data for every
@@ -2229,8 +2264,8 @@ const KanaForge = (() => {
         return {...e,ok:undefined};
       return e;
     });
-    const timeline=contextTimeline(snapshot,now,competencyKnown,competencyEvent);
-    const contextual=contextAssessmentProfile(snapshot,{stage,lesson,now}),novel=novelProfile(snapshot,{stage,lesson,now});
+    const timeline=contextTimeline(snapshot,now,strictSameTime?strictEvidenceKnown:competencyKnown,competencyEvent,strictSameTime);
+    const contextual=contextAssessmentState(snapshot,{stage,lesson,now},strictSameTime),novel=novelState(snapshot,{stage,lesson,now},strictSameTime);
     const contextRows=contextual.rows.filter(r=>r.kind==='context');
     const aggregate=(a,c,h)=>Object.fromEntries(['recognition','production'].map(skill=>[skill,{
       foundation:summarizeContextAssessment(a.filter(r=>r.skill===skill)),
@@ -2239,7 +2274,7 @@ const KanaForge = (() => {
     }]));
     let ambiguousBuckets=0;const anchorRows=[];
     const concepts=catalogue.map(c=>{
-      const {rows,ambiguous}=competencyAnchorState(c,timeline,now);ambiguousBuckets+=ambiguous;anchorRows.push(...rows);
+      const {rows,ambiguous}=competencyAnchorState(c,timeline,now,strictSameTime);ambiguousBuckets+=ambiguous;anchorRows.push(...rows);
       const context=contextRows.filter(r=>c.routeIds.includes(r.routeId)),holdout=novel.rows.filter(r=>c.routeIds.includes(r.routeId));
       return {id:c.id,lesson:c.lesson,label:c.label,routeIds:c.routeIds,skills:aggregate(rows,context,holdout)};
     });
@@ -2285,14 +2320,14 @@ const KanaForge = (() => {
   }
   const scenarioFamilyIds=new Map([...scenarioProbes.values()].map(p=>[p.family,holdoutFamilyIds.get(p.family)]));
   const scenarioRelated=new Set([...scenarioFamilyIds.values()].flatMap(ids=>[...ids]));
-  function scenarioState(history,{stage,lesson,now}){
+  function scenarioState(history,{stage,lesson,now},strictConceptCues=false){
     contextScope(stage,lesson,now);
     // Reject conflicting IDs across the whole host snapshot, including
     // unrelated known/unknown targets. Do not silently drop corrupt mapped
     // encounters, or turn a previously observed probe into a novel one.
     const snapshot=handoffHistory(history,now,false),byItem=new Map();
     for(const raw of snapshot){
-      if(!scenarioRelated.has(raw.x))continue;
+      if(!(strictConceptCues?strictScenarioRelated:scenarioRelated).has(raw.x))continue;
       if(!identifier(raw.id)||!stackTime(raw.time)||raw.time>now||!['answer','exposure','skip'].includes(raw.kind))throw new TypeError('Unreconciled scenario history');
       const e=retentionEvent(raw,scenarioKnown,now);
       if(!e)throw new TypeError('Unreconciled scenario encounter');
@@ -2304,7 +2339,7 @@ const KanaForge = (() => {
     for(const probe of scenarioProbes.values()){
       if(probe.lesson>lesson)continue;
       const times=new Map(),states=new Map();
-      for(const id of scenarioFamilyIds.get(probe.family))for(const e of byItem.get(id)||[]){
+      for(const id of (strictConceptCues?strictScenarioFamilies:scenarioFamilyIds).get(probe.family))for(const e of byItem.get(id)||[]){
         if(!times.has(e.time))times.set(e.time,[]);
         times.get(e.time).push(e);
       }
@@ -2500,7 +2535,47 @@ const KanaForge = (() => {
   }
   const grammarAdaptive=Object.freeze({catalogue:grammarAdaptiveCatalogue,profile:grammarAdaptiveProfile,plan:grammarAdaptivePlan});
 
-  const stackIntegration=Object.freeze({contractInfo,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch,historyFromLedger});
-  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency,scenarioAssessment,grammarAdaptive});
+  // Catalogue-only cue association used exclusively by the opt-in report.
+  // Stable concept mappings include diagnostic targets whose ordinary
+  // exercise's internal label differs from the curriculum ID.
+  const strictEvidenceKnown=new Map([...portableOrdinary].map(([id,exercise])=>[id,{exercise}]));
+  for(const [id,value] of novelKnown)strictEvidenceKnown.set(id,value);
+  const strictCueIds=new Map(curriculumIndex.map(c=>[c.id,new Set(grammarAdaptiveConcepts.get(c.id).items.keys())]));
+  for(const [id,q] of portableOrdinary)strictCueIds.get(q.concept)?.add(id);
+  for(const route of reinforcementRows)for(const id of [...route.foundations,...route.contexts])strictCueIds.get(competencyRouteConcept[route.id]).add(id);
+  for(const p of [...novelProbes.values(),...scenarioProbes.values()])strictCueIds.get(competencyRouteConcept[p.routeId]).add(p.id);
+  const strictScenarioFamilies=new Map();
+  for(const p of scenarioProbes.values()){
+    const ids=strictScenarioFamilies.get(p.family)??new Set(scenarioFamilyIds.get(p.family));
+    for(const id of strictCueIds.get(competencyRouteConcept[p.routeId]))ids.add(id);
+    strictScenarioFamilies.set(p.family,ids);
+  }
+  const strictScenarioRelated=new Set([...strictScenarioFamilies.values()].flatMap(ids=>[...ids]));
+  // A report from one validated cumulative portable ledger, not a replay
+  // delta or arbitrary host events. Keep overlapping signals and independent
+  // evidence dimensions disjoint; no total score or implicit credit.
+  function cumulativeEvidenceProfile(ledger,options={}){
+    const {stage='beginner',lesson=12,now=Date.now()}=interopOptions(options,['stage','lesson','now']);
+    contextScope(stage,lesson,now);
+    const history=historyFromLedger(ledger,{now}),scope={stage,lesson,now};
+    const competence=competencyEvidence(history,scope,true),adaptive=grammarAdaptiveProfile(history,scope),scenarios=scenarioState(history,scope,true);
+    const adaptiveRows=new Map(adaptive.rows.map(r=>[r.concept+'|'+r.skill,r]));
+    const rows=competence.concepts.flatMap(c=>['recognition','production'].map(skill=>{
+      const a=adaptiveRows.get(c.id+'|'+skill),d=c.skills[skill];
+      if(!a)throw Error('Missing adaptive evidence row');
+      return {concept:c.id,lesson:c.lesson,skill,
+        adaptive:{status:a.status,counts:{...a.counts}},
+        foundation:d.foundation,context:d.context,holdout:d.holdout,
+        scenario:novelSummary(scenarios.filter(r=>r.concept===c.id&&r.skill===skill))};
+    }));
+    return {schemaVersion:'1.0.0',stage,lesson,asOf:now,ledgerEvents:history.length,horizons:[...assessmentHorizons],rows,
+      limitations:['Canonical cumulative ledger only; host is responsible for trust, consent, real grading and unlogged exposures.',
+        'Recognition and production and each evidence dimension remain separate; adaptive counts overlap ordinary targets, and horizons are nested, not additive.',
+        'Zero available means not assessed; no overall proficiency score, learning credit, reservation or scheduling is written.',
+        'Same-time distinct identities are unconfirmed for independent evidence; known same-concept cues reset elapsed intervals.']};
+  }
+  const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile});
+  const stackIntegration=Object.freeze({contractInfo,checkBridgeManifest,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch,historyFromLedger});
+  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency,scenarioAssessment,grammarAdaptive,cumulativeEvidence});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;

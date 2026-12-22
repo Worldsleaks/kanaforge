@@ -1,14 +1,14 @@
 # Proposed Japanese learning stack integration roadmap
 
-Status: Gate A engine contracts implemented in KotobaBridge 0.11.1 and KanaForge 0.35.1. Host integration still requires separate approval.
+Status: Gate A engine contracts implemented in KotobaBridge 0.12.0 and KanaForge 0.36.0. Host integration still requires separate approval.
 No application deployment or migration is authorized by this document.
 
 ## Current baseline
 
 | Component | State |
 | --- | --- |
-| KotobaBridge | 0.11.1, local linguistic/dialogue analysis, separate grammar v1/v2 frames, indexed Godot pack and strict portable v1 handoff |
-| KanaForge | 0.35.1, adaptive grammar and standalone pedagogy/assessment engine and isolated everyday scenarios, versioned contracts, host replay ledger and separate unified competence evidence |
+| KotobaBridge | 0.12.0, local linguistic/dialogue analysis, separate grammar v1/v2 frames, indexed Godot pack and strict portable v1 handoff |
+| KanaForge | 0.36.0, adaptive grammar and standalone pedagogy/assessment engine and isolated everyday scenarios, versioned contracts, host replay ledger and separate unified competence evidence |
 | Hikari | 4.0.0 frozen pending user validation; embeds KotobaBridge 0.4.0 and KanaForge 0.23.0 |
 | Nihongo Life | Standalone Godot development; native pack infrastructure exists in KotobaBridge but actual game integration is not validated |
 | Supabase | Hikari authentication and optional canonical history synchronization |
@@ -118,3 +118,7 @@ The fifth pinned pilot verifies that dialogue frames and explicit adjacent excha
 ## Consolidation gate — 0.11.1 / 0.35.1
 
 Sixth pinned offline pilot reproduces a suppressed ambiguous dialogue reply while holding explicit handoff wire parity, then validates actual synthetic wrong / assisted / clean grades, replay, and inclusive 30-day expiration. Closed contracts and ordinary content are retained. Before 0.12.0 / 0.36.0, prioritize consumer contract verification and tests in real study sessions; no application integration or deployment is approved by these checks.
+
+## Consumer compatibility and cumulative evidence — 0.12.0 / 0.36.0
+
+Seventh pinned offline pilot verifies the shared manifest schema, explicit compatibility decisions for both transports, fail-closed practice offers and unchanged handoff wire format. A canonical ledger supports strict delayed scenario evidence and rejects contaminated intervals without inflating the other holdout dimension. The new cumulative report preserves five independent evidence views and historical APIs. Gates B/C/D remain subject to app testing and explicit approval; next consolidate 0.12.1 / 0.36.1 before adoption.

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bridge compatibility decision v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "transport",
+    "expectedEngineVersion",
+    "actualEngineVersion",
+    "compatible",
+    "issues"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "transport": {
+      "enum": [
+        "reader",
+        "game"
+      ]
+    },
+    "expectedEngineVersion": {
+      "type": "string",
+      "maxLength": 20,
+      "pattern": "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$",
+      "not": {
+        "pattern": "[^0-9.]"
+      }
+    },
+    "actualEngineVersion": {
+      "type": "string",
+      "maxLength": 20,
+      "pattern": "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$",
+      "not": {
+        "pattern": "[^0-9.]"
+      }
+    },
+    "compatible": {
+      "type": "boolean"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "engine-version",
+          "curriculum",
+          "mapping-version",
+          "mapping-membership",
+          "context-request",
+          "practice-handoff",
+          "reader",
+          "game-pack",
+          "handoff-limit"
+        ]
+      },
+      "uniqueItems": true,
+      "maxItems": 9
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "compatible": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "issues": {
+            "maxItems": 0
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "issues": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}
