@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KanaForge scenario assessment plan v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "stage": {
+      "enum": [
+        "beginner",
+        "expanded"
+      ]
+    },
+    "lesson": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12
+    },
+    "horizon": {
+      "enum": [
+        1,
+        7,
+        30
+      ]
+    },
+    "eligible": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "available": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "reservedCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "selected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "enum": [
+              "@kf:probe.p340.distance",
+              "@kf:probe.p340.routine-nonpast",
+              "@kf:probe.p340.routine-negative",
+              "@kf:probe.p340.past-affirmative",
+              "@kf:probe.p340.past-negative",
+              "@kf:probe.p340.ongoing-production"
+            ]
+          },
+          "routeId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "family": {
+            "enum": [
+              "distance",
+              "polite-nonpast",
+              "polite-past",
+              "ongoing"
+            ]
+          },
+          "lesson": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "skill": {
+            "enum": [
+              "recognition",
+              "production"
+            ]
+          },
+          "horizon": {
+            "enum": [
+              1,
+              7,
+              30
+            ]
+          },
+          "reason": {
+            "const": "first-recorded-scenario-probe"
+          },
+          "scene": {
+            "enum": [
+              "market-stall",
+              "evening-reading",
+              "cafe-drink",
+              "ticket-counter",
+              "bookshop-yesterday",
+              "reading-room"
+            ]
+          },
+          "concept": {
+            "enum": [
+              "g1.l02.location",
+              "g1.l03.polite-verbs",
+              "g1.l04.past-polite",
+              "g1.l07.progressive"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "routeId",
+          "family",
+          "lesson",
+          "skill",
+          "horizon",
+          "reason",
+          "scene",
+          "concept"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 6
+    },
+    "skills": {
+      "type": "object",
+      "properties": {
+        "recognition": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "production": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "recognition",
+        "production"
+      ],
+      "additionalProperties": false
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "stage",
+    "lesson",
+    "horizon",
+    "eligible",
+    "available",
+    "reservedCount",
+    "selected",
+    "skills",
+    "limitations"
+  ],
+  "additionalProperties": false
+}

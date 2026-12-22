@@ -1,14 +1,14 @@
 # Proposed Japanese learning stack integration roadmap
 
-Status: Gate A engine contracts implemented in KotobaBridge 0.9.2 and KanaForge 0.33.0. Host integration still requires separate approval.
+Status: Gate A engine contracts implemented in KotobaBridge 0.10.0 and KanaForge 0.34.0. Host integration still requires separate approval.
 No application deployment or migration is authorized by this document.
 
 ## Current baseline
 
 | Component | State |
 | --- | --- |
-| KotobaBridge | 0.9.2, local linguistic analysis, opt-in grammar frames, indexed Godot pack and strict portable v1 handoff |
-| KanaForge | 0.33.0, standalone pedagogy/assessment engine, versioned contracts, host replay ledger and separate unified competence evidence |
+| KotobaBridge | 0.10.0, local linguistic analysis, separate grammar v1/v2 frames, indexed Godot pack and strict portable v1 handoff |
+| KanaForge | 0.34.0, standalone pedagogy/assessment engine and isolated everyday scenarios, versioned contracts, host replay ledger and separate unified competence evidence |
 | Hikari | 4.0.0 frozen pending user validation; embeds KotobaBridge 0.4.0 and KanaForge 0.23.0 |
 | Nihongo Life | Standalone Godot development; native pack infrastructure exists in KotobaBridge but actual game integration is not validated |
 | Supabase | Hikari authentication and optional canonical history synchronization |
@@ -102,3 +102,7 @@ reader/native acceptance circuit to ten original everyday scenarios and
 exercises three separate process interruptions and retry boundaries in a
 temporary single-writer fixture. No app, real learner, concurrency or
 production migration approval follows from these checks.
+
+## Isolated scenario assessment — implemented
+
+[Scenario model](SCENARIO-ASSESSMENT.md): six additional held-out scenarios and a pinned synthetic bridge 0.10.0 Node pilot. Keep grammar v2 observations separate from explicit handoff mapping. Existing app gates remain unchanged; validate actual learner encounters and native app behavior before adoption.

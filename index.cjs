@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.33.0';
+  const version = '0.34.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -1826,6 +1826,42 @@ const KanaForge = (() => {
     const item=cfFreeze({id,routeId,family:novelFamily(routeId),lesson:route.lesson,skill,foundation,context,exercise});
     novelProbes.set(id,item);novelKnown.set(id,{exercise,kind:'probe'});
   }
+  // 0.34: independently authored second-situation probes. The original
+  // eight probes and all ordinary banks remain byte-for-byte unchanged.
+  const scenarioDefinitions=[
+    ['distance','market-stall','En el mercado preguntan: りんごは どこですか。 El vendedor contesta: りんごは あそこです。 ¿Qué indica?',
+      ['Las manzanas están aquí, cerca del vendedor','Las manzanas están allí, lejos de ambos','Las manzanas están ahí, cerca del comprador'],1,
+      'あそこ señala un lugar lejos de ambos interlocutores.'],
+    ['routine-nonpast','evening-reading','Dos vecinos hablan de su rutina. A: まいばん なんじに ほんを よみますか。 B: くじに よみます。 ¿Qué cuenta B?',
+      ['Lee a las nueve cada noche','Ayer leyó a las nueve','No lee por la noche'],0,
+      'まいばん establece una rutina, くじ es las nueve y よみます es no pasado cortés.'],
+    ['routine-negative','cafe-drink','En una cafetería decides no tomar té hoy. Completa solo el verbo cortés negativo no pasado de のむ: きょうは おちゃを ___。',
+      ['のみません'],null,'のむ es godan; su base cortés es のみ y el negativo no pasado termina en ません.'],
+    ['past-affirmative','ticket-counter','Dos amigos hablan del viaje de ayer. A: きのう えきで なにを かいましたか。 B: きっぷを かいました。 ¿Qué hizo B?',
+      ['No compró un billete','Comprará un billete mañana','Compró un billete'],2,
+      'きっぷ es billete y かいました expresa el pasado cortés afirmativo de かう.'],
+    ['past-negative','bookshop-yesterday','Ayer fuiste a una librería, pero no compraste un libro. Completa solo el verbo かう en pasado cortés negativo: きのうは ほんを ___。',
+      ['かいませんでした'],null,'かう usa かい como base cortés y ませんでした para el pasado negativo.'],
+    ['ongoing-production','reading-room','Te llaman mientras lees una revista. Completa solo la forma cortés て + います de よむ: いま ざっしを ___。',
+      ['よんでいます'],null,'よむ es godan; よんで + います expresa aquí la actividad en curso con いま.']
+  ];
+  const scenarioProbes=new Map();
+  for(const [routeId,scene,prompt,answers,correct,explanation] of scenarioDefinitions){
+    const base=novelProbes.get('@kf:probe.p300.'+routeId);
+    if(!base)throw Error('Missing scenario prerequisites: '+routeId);
+    const id='@kf:probe.p340.'+routeId,skill=correct===null?'production':'recognition',
+      choices=answers.map((label,i)=>({id:'opt-'+i,label}));
+    if(base.skill!==skill||exam.item(id)||novelProbes.has(id)||scenarioProbes.has(id))throw Error('Invalid isolated scenario probe: '+id);
+    const exercise=defineExercise({id,concept:base.exercise.concept,lesson:base.lesson,stage:'beginner',skill,
+      type:skill==='recognition'?'reading':'conjugation',domain:skill==='recognition'?'reading':'conjugation',difficulty:2,prompt,
+      format:skill==='recognition'?'choice':'text',...(correct===null?{normalizer:'ja',answers}:{options:choices,answers:[choices[correct].id]}),
+      hint:'Solo después de la primera respuesta: revisa la situación y la forma verbal o demostrativa.',explanation});
+    const item=cfFreeze({id,routeId,family:base.family,scene,lesson:base.lesson,skill,foundation:base.foundation,context:base.context,exercise});
+    scenarioProbes.set(id,item);
+    // New observed scenarios are cues for old family intervals, never new
+    // old-probe denominators. Histories without new IDs behave identically.
+    novelKnown.set(id,{exercise,kind:'probe'});
+  }
   const novelLimitations=Object.freeze([
     'Eight held-out editorial probes, not a standardized transfer test or JLPT score.',
     'A qualifying first recorded independent answer needs clean same-skill prerequisites and a recorded family-wide exposure gap; unlogged exposure is unknown.',
@@ -1863,7 +1899,7 @@ const KanaForge = (() => {
     for(const probe of novelProbes.values()){
       if(probe.lesson>lesson)continue;
       const familyRoutes=reinforcementRows.filter(r=>novelFamily(r.id)===probe.family),times=new Map(),states=new Map();
-      const familyIds=[...familyRoutes.flatMap(r=>[...r.foundations,...r.contexts]),...[...novelProbes.values()].filter(p=>p.family===probe.family).map(p=>p.id)];
+      const familyIds=[...familyRoutes.flatMap(r=>[...r.foundations,...r.contexts]),...[...novelProbes.values(),...scenarioProbes.values()].filter(p=>p.family===probe.family).map(p=>p.id)];
       for(const id of familyIds){
         for(const [time,outcomes] of timeline.byItem.get(id)||[]){
           if(!times.has(time))times.set(time,new Map());
@@ -1915,7 +1951,8 @@ const KanaForge = (() => {
     const ids=interopDenseArray(reserved,10000);
     if(ids.some(id=>!identifier(id)))throw new TypeError('Invalid reservations');
     const blocked=new Set(ids),{rows}=novelState(history,{stage,lesson,now});
-    const eligible=rows.filter(r=>r.eligibleHorizons.includes(horizon)),pool=eligible.filter(r=>!blocked.has(r.id));
+    const reservedScenarioFamilies=new Set(ids.map(id=>scenarioProbes.get(id)?.family).filter(Boolean));
+    const eligible=rows.filter(r=>r.eligibleHorizons.includes(horizon)),pool=eligible.filter(r=>!blocked.has(r.id)&&!reservedScenarioFamilies.has(r.family));
     const selected=[],lessons=new Map(),families=new Set(),skills={recognition:0,production:0},available=pool.length;
     const cmp=(a,b)=>a<b?-1:a>b?1:0;
     while(pool.length&&selected.length<limit){
@@ -2028,7 +2065,7 @@ const KanaForge = (() => {
     const event=interopOptions(e.event,['id','kind','x','time','ok','rate','assisted']);
     if(!stackId(event.id)||!['answer','exposure','skip'].includes(event.kind)||typeof event.x!=='string'||!stackTime(event.time)||event.time>now)
       throw new TypeError('Invalid outcome identity or clock');
-    const probe=novelProbes.get(event.x),q=probe?.exercise??portableOrdinary.get(event.x);
+    const probe=novelProbes.get(event.x)??scenarioProbes.get(event.x),q=probe?.exercise??portableOrdinary.get(event.x);
     if(!q||Boolean(probe)!==(e.purpose==='holdout')||(e.purpose==='exam'&&!currentExamIds.has(q.id))||
       (q.lesson??1)>e.lesson||e.stage==='beginner'&&q.stage!=='beginner')throw new TypeError('Outcome target outside declared scope or purpose');
     const base={id:event.id,kind:event.kind,x:event.x,time:event.time===0?0:event.time};
@@ -2143,7 +2180,7 @@ const KanaForge = (() => {
     const states=new Map(rows.map(r=>[r.id,r]));
     const relevant=new Set([...states.keys(),...c.routeIds.flatMap(id=>{
       const r=reinforcementRows.find(x=>x.id===id);return [...r.foundations,...r.contexts];
-    }),...c.holdouts.map(h=>h.id)]);
+    }),...c.holdouts.map(h=>h.id),...[...scenarioProbes.values()].filter(p=>c.routeIds.includes(p.routeId)).map(p=>p.id)]);
     const times=new Map();let last=null,ambiguous=0;
     for(const id of relevant)for(const [time,outcomes] of timeline.byItem.get(id)||[]){
       if(!times.has(time))times.set(time,new Map());times.get(time).set(id,outcomes);
@@ -2212,7 +2249,113 @@ const KanaForge = (() => {
         'Read-only data from trusted host history; no grades, schedules, persistence or automatic credit are written.']};
   }
   const competency=Object.freeze({catalogue:competencyCatalogue,profile:competencyProfile});
+  const scenarioLimitations=Object.freeze([
+    'Six isolated everyday probes, not a standardized proficiency or JLPT score.',
+    'A first qualified outcome needs explicit unaided clean same-skill prerequisites and a recorded family/concept-wide exposure gap; unlogged exposure is unknown.',
+    'Any prior recorded encounter consumes novelty; duplicate identity conflicts reject the whole view and simultaneous related events cannot qualify.',
+    'Read-only suggestions and outcome evidence; no automatic credit, reservation, scheduling or persistence.'
+  ]);
+  const scenarioCatalogue=()=>[...scenarioProbes.values()].map(({exercise,...row})=>({...row,concept:competencyRouteConcept[row.routeId]}));
+  function scenarioQuestion(id){
+    const p=scenarioProbes.get(id);if(!p)return null;
+    const {exercise:e}=p;
+    return {id:e.id,lesson:e.lesson,skill:e.skill,format:e.format,prompt:e.prompt,...(e.options?{options:e.options.map(o=>({...o}))}:{})};
+  }
+  function scenarioGrade(id,response,options={}){
+    const p=scenarioProbes.get(id),{assisted}=interopOptions(options,['assisted']);
+    if(!p||typeof assisted!=='boolean')throw new TypeError('Known scenario probe and explicit assistance flag required');
+    return gradeExercise(p.exercise,response,{assisted});
+  }
+  // Existing mapped anchors, current ordinary targets with the canonical
+  // concept, curated route targets, and both generations of holdouts are
+  // recorded cues. Preserve source evidence and never read raw responses.
+  const scenarioKnown=new Map([...portableOrdinary].map(([id,exercise])=>[id,{exercise}]));
+  for(const [id,value] of novelKnown)scenarioKnown.set(id,value);
+  const scenarioFamilyIds=new Map();
+  for(const probe of scenarioProbes.values()){
+    const concept=competencyRouteConcept[probe.routeId],ids=new Set();
+    for(const [id,q] of portableOrdinary)if(q.concept===concept)ids.add(id);
+    for(const route of reinforcementRows)if(novelFamily(route.id)===probe.family)for(const id of [...route.foundations,...route.contexts])ids.add(id);
+    for(const p of [...novelProbes.values(),...scenarioProbes.values()])if(p.family===probe.family)ids.add(p.id);
+    scenarioFamilyIds.set(probe.family,ids);
+  }
+  const scenarioRelated=new Set([...scenarioFamilyIds.values()].flatMap(ids=>[...ids]));
+  function scenarioState(history,{stage,lesson,now}){
+    contextScope(stage,lesson,now);
+    // Reject conflicting IDs across the whole host snapshot, including
+    // unrelated known/unknown targets. Do not silently drop corrupt mapped
+    // encounters, or turn a previously observed probe into a novel one.
+    const snapshot=handoffHistory(history,now,false),byItem=new Map();
+    for(const raw of snapshot){
+      if(!scenarioRelated.has(raw.x))continue;
+      if(!identifier(raw.id)||!stackTime(raw.time)||raw.time>now||!['answer','exposure','skip'].includes(raw.kind))throw new TypeError('Unreconciled scenario history');
+      const e=retentionEvent(raw,scenarioKnown,now);
+      if(!e)throw new TypeError('Unreconciled scenario encounter');
+      if(['clean','incorrect'].includes(e.outcome)&&(raw.assisted!==false||!(e.outcome==='clean'?['good','easy'].includes(raw.rate):raw.rate==='again')))e.outcome='unconfirmed';
+      if(!byItem.has(e.x))byItem.set(e.x,[]);
+      byItem.get(e.x).push(e);
+    }
+    const rows=[];
+    for(const probe of scenarioProbes.values()){
+      if(probe.lesson>lesson)continue;
+      const times=new Map(),states=new Map();
+      for(const id of scenarioFamilyIds.get(probe.family))for(const e of byItem.get(id)||[]){
+        if(!times.has(e.time))times.set(e.time,[]);
+        times.get(e.time).push(e);
+      }
+      let last=null,firstOutcome='unseen',qualifiedHorizons=[],observations=0;
+      const ready=()=>states.get(probe.foundation)==='clean'&&states.get(probe.context)==='clean';
+      for(const [time,events] of [...times].sort((a,b)=>a[0]-b[0])){
+        const target=events.filter(e=>e.x===probe.id);
+        const interval=last===null||events.length!==1?0:time-last;
+        if(target.length){
+          if(observations===0){
+            firstOutcome=target.length!==1?'unconfirmed':target[0].outcome;
+            if(firstOutcome==='exam-incorrect')firstOutcome='exposure';
+            if(ready()&&['clean','incorrect'].includes(firstOutcome))qualifiedHorizons=novelHorizons(interval);
+          }
+          observations+=target.length;
+        }
+        // Same-time prerequisite updates never precede evaluation of a probe.
+        for(const id of [probe.foundation,probe.context]){
+          const matching=events.filter(e=>e.x===id);
+          if(!matching.length)continue;
+          if(matching.length!==1){states.set(id,'unconfirmed');continue;}
+          const outcome=matching[0].outcome;
+          if(outcome!=='exposure')states.set(id,outcome==='exam-incorrect'?'unconfirmed':outcome);
+        }
+        last=time;
+      }
+      rows.push({id:probe.id,routeId:probe.routeId,family:probe.family,scene:probe.scene,concept:competencyRouteConcept[probe.routeId],lesson:probe.lesson,skill:probe.skill,
+        observations,firstOutcome,qualifiedHorizons,eligibleHorizons:observations===0&&ready()&&last!==null?novelHorizons(now-last):[]});
+    }
+    return rows;
+  }
+  function scenarioProfile(history,options={}){
+    const {stage='beginner',lesson=12,now=Date.now()}=interopOptions(options,['stage','lesson','now']);
+    const rows=scenarioState(history,{stage,lesson,now});
+    return {schemaVersion:'1.0.0',stage,lesson,horizons:[...assessmentHorizons],totals:novelSummary(rows),
+      skills:Object.fromEntries(['recognition','production'].map(skill=>[skill,novelSummary(rows.filter(r=>r.skill===skill))])),rows,limitations:[...scenarioLimitations]};
+  }
+  function scenarioPlan(history,options={}){
+    const {stage='beginner',lesson=12,now=Date.now(),horizon=7,limit=4,reserved=[]}=interopOptions(options,['stage','lesson','now','horizon','limit','reserved']);
+    if(!assessmentHorizons.includes(horizon)||!Number.isInteger(limit)||limit<1||limit>6)throw new TypeError('Invalid scenario assessment bounds');
+    const ids=interopDenseArray(reserved,10000);
+    if(ids.some(id=>!identifier(id)))throw new TypeError('Invalid scenario reservations');
+    const blocked=new Set(ids),rows=scenarioState(history,{stage,lesson,now}),eligible=rows.filter(r=>r.eligibleHorizons.includes(horizon));
+    const pool=eligible.filter(r=>![...scenarioFamilyIds.get(r.family)].some(id=>blocked.has(id))),available=pool.length;
+    const selected=[],families=new Set(),skills={recognition:0,production:0};
+    while(pool.length&&selected.length<limit){
+      pool.sort((a,b)=>skills[a.skill]-skills[b.skill]||a.lesson-b.lesson||(a.id<b.id?-1:a.id>b.id?1:0));
+      const q=pool.shift();if(families.has(q.family))continue;families.add(q.family);
+      selected.push({id:q.id,routeId:q.routeId,family:q.family,scene:q.scene,concept:q.concept,lesson:q.lesson,skill:q.skill,horizon,reason:'first-recorded-scenario-probe'});
+      skills[q.skill]++;
+    }
+    return {schemaVersion:'1.0.0',stage,lesson,horizon,eligible:eligible.length,available,reservedCount:eligible.length-available,selected,skills,limitations:[...scenarioLimitations]};
+  }
+  const scenarioAssessment=Object.freeze({catalogue:scenarioCatalogue,question:scenarioQuestion,grade:scenarioGrade,profile:scenarioProfile,plan:scenarioPlan});
+
   const stackIntegration=Object.freeze({contractInfo,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch,historyFromLedger});
-  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency});
+  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency,scenarioAssessment});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;

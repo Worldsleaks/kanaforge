@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.34.0 — 2026-12-22
+
+- Add opt-in `scenarioAssessment` with six everyday first-recorded probes, explicit same-skill prerequisites, recognition/production split, concept/family-wide cue intervals and isolated v1 profile/plan schemas.
+- Canonical holdout outcome validation supports new IDs; previous holdout and competency denominators are unchanged, but new observations are conservative cue events. Reject conflicting identities and ambiguous simultaneous intervals; keep ordinary banks and scheduling untouched.
+- Add third offline acceptance pilot pinned to KotobaBridge 0.10.0 grammar v2; preserve explicit v1 handoffs and no automatic credit. [Audit](docs/AUDIT-0.34.0.md).
+
 ## 0.33.0 — 2026-12-22
 
 - Add isolated offline acceptance pilot II pinned to KotobaBridge 0.9.2: ten independently authored scenarios, seven linked and three intentionally empty; actual Godot fixtures and reader proposal parity.

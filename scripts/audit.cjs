@@ -63,9 +63,24 @@ function runAudit(engine=k){
  for(const err of probeAudit.errors)issue(err.code,err.id,err.detail);
  const novel=engine.novelAssessment.profile([],{now:0});
  if(probes.length!==8||novel.totals.available!==probes.length||novel.totals.seen!==0||engine.novelAssessment.plan([],{now:0}).selected.length)issue('invalid-novel-denominator','novel','Held-out probe scope is invalid.');
+ const scenarios=engine.scenarioAssessment.catalogue(),scenarioIds=new Set(),scenarioPrompts=new Set([...ordinaryPrompts,...probeRows.map(e=>key(e.prompt))]);
+ let scenarioAnswerChecks=0,scenarioNegativeChecks=0;
+ for(const p of scenarios){
+  const q=engine.scenarioAssessment.question(p.id),route=routes.find(r=>r.id===p.routeId);
+  if(!q||!route||scenarioIds.has(p.id)||byId.has(p.id)||examIds.has(p.id)||engine.novelAssessment.item(p.id)||scenarioPrompts.has(key(q.prompt))||advanced(q.prompt)||q.skill!==p.skill||q.lesson!==p.lesson||!route.foundations.includes(p.foundation)||!route.contexts.includes(p.context)||[p.foundation,p.context].some(id=>byId.get(id)?.skill!==p.skill))issue('invalid-scenario-probe',p.id,'Scenario duplicates content or has invalid scope, script or prerequisites.');
+  scenarioIds.add(p.id);scenarioPrompts.add(key(q.prompt));
+  const grade=engine.scenarioAssessment.grade(p.id,'∅',{assisted:false});scenarioNegativeChecks++;
+  if(grade.correct||['answers','hint','explanation','correct'].some(k=>Object.hasOwn(q,k)))issue('scenario-leakage',p.id,'Invalid response or pre-answer feedback.');
+  const valid=q.format==='choice'?q.options.filter(o=>grade.expected.includes(o.label)).map(o=>o.id):grade.expected;
+  if(valid.length!==1||q.format==='text'&&[...grade.expected].some(a=>advanced(a)||[p.foundation,p.context].some(id=>byId.get(id)?.answers.includes(a))))issue('scenario-answer',p.id,'Expected one beginner-script response distinct from prerequisites.');
+  for(const a of valid){scenarioAnswerChecks++;if(!engine.scenarioAssessment.grade(p.id,a,{assisted:false}).unassisted||engine.scenarioAssessment.grade(p.id,a,{assisted:true}).unassisted)issue('scenario-grading',p.id,'Independent grading or assistance failed.');}
+  for(const o of q.options||[])if(!valid.includes(o.id)){scenarioNegativeChecks++;if(engine.scenarioAssessment.grade(p.id,o.id,{assisted:false}).correct)issue('scenario-distractor',p.id,'Distractor accepted.');}
+ }
+ const scenario=engine.scenarioAssessment.profile([],{now:0});
+ if(scenarios.length!==6||scenario.totals.available!==6||scenario.totals.seen!==0||engine.scenarioAssessment.plan([],{now:0}).selected.length)issue('scenario-denominator','scenario','Invalid empty assessment scope.');
  const scope=stage=>{const rows=full(stage),current=rows.filter(e=>!retired(e.id));return {active:current.length,historical:rows.length-current.length,exam:engine.exam.catalogue({stage}).length,recognition:current.filter(e=>e.skill==='recognition').length,production:current.filter(e=>e.skill==='production').length};};
  const lessons=Array.from({length:12},(_,i)=>{const lesson=i+1,rows=active.filter(e=>e.lesson===lesson);return {lesson,active:rows.length,recognition:rows.filter(e=>e.skill==='recognition').length,production:rows.filter(e=>e.skill==='production').length,domains:Object.fromEntries(engine.exam.domains().map(d=>[d,rows.filter(e=>e.domain===d).length]))};});
- return {version:engine.version,kind:'structural-not-linguistic-certification',reinforcementRoutes:routes.length,reinforcementTargets:routeTargets.size,contextAssessmentFoundations:contextual.foundations.available,contextAssessmentContexts:contextual.contexts.available,novelProbes:probes.length,novelProbeAnswerChecks:probeAudit.answerChecks,novelProbeNegativeChecks:probeAudit.negativeChecks,ok:audit.errors.length===0,scopes:{beginner:scope('beginner'),expanded:scope('expanded')},answerChecks:audit.answerChecks,negativeChecks:audit.negativeChecks,sharedPrompts:audit.sharedPrompts,lessons,errors:audit.errors};
+ return {version:engine.version,kind:'structural-not-linguistic-certification',reinforcementRoutes:routes.length,reinforcementTargets:routeTargets.size,contextAssessmentFoundations:contextual.foundations.available,contextAssessmentContexts:contextual.contexts.available,novelProbes:probes.length,novelProbeAnswerChecks:probeAudit.answerChecks,novelProbeNegativeChecks:probeAudit.negativeChecks,scenarioProbes:scenarios.length,scenarioAnswerChecks,scenarioNegativeChecks,ok:audit.errors.length===0,scopes:{beginner:scope('beginner'),expanded:scope('expanded')},answerChecks:audit.answerChecks,negativeChecks:audit.negativeChecks,sharedPrompts:audit.sharedPrompts,lessons,errors:audit.errors};
 }
 module.exports={auditRows,runAudit};
 if(require.main===module){const report=runAudit();console.log(JSON.stringify(report,null,2));if(!report.ok)process.exitCode=1;}

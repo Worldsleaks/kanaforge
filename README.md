@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.34.0 — Independent everyday scenario assessment
+
+Six original held-out scenarios split recognition and production with explicit same-skill prerequisites, concept-wide exposure intervals and first-recorded evidence at 1/7/30 days. `scenarioAssessment` is opt-in and separate from ordinary practice, exams and the eight previous holdouts. Portable v1 outcomes remain compatible; a third offline acceptance pilot checks KotobaBridge 0.10.0 grammar v2 without automatic mappings or credit. [Model](docs/SCENARIO-ASSESSMENT.md) · [Audit](docs/AUDIT-0.34.0.md).
+
 ## 0.33.0 — Offline integration acceptance pilot II
 
 Ten reviewed everyday scenarios pinned to KotobaBridge 0.9.2 compare actual native Godot handoffs with reader handoffs and correlated proposals. A synthetic single-writer fixture tests process interruption before writing, before rename and after commit; replays, conflicts, corruption and missing snapshots fail safely. Existing grading, content, scheduler, public contracts and competence evidence are unchanged. [Pilot](docs/STACK-PILOT-V2.md) · [Audit](docs/AUDIT-0.33.0.md).
