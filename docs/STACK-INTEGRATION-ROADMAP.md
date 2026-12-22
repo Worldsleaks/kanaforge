@@ -1,14 +1,14 @@
 # Proposed Japanese learning stack integration roadmap
 
-Status: Gate A engine contracts consolidated in KotobaBridge 0.14.0 and KanaForge 0.38.0. Host integration still requires separate approval.
+Status: Gate A engine contracts consolidated in KotobaBridge 0.14.1 and KanaForge 0.38.1. Host integration still requires separate approval.
 No application deployment or migration is authorized by this document.
 
 ## Current baseline
 
 | Component | State |
 | --- | --- |
-| KotobaBridge | 0.14.0, local linguistic/dialogue analysis, separate grammar v1/v2 frames, indexed Godot pack and strict portable v1 handoff |
-| KanaForge | 0.38.0, adaptive grammar and standalone pedagogy/assessment engine and isolated everyday scenarios, versioned contracts, host replay ledger and separate unified competence evidence |
+| KotobaBridge | 0.14.1, local linguistic/dialogue analysis, separate grammar v1/v2 frames, indexed Godot pack and strict portable v1 handoff |
+| KanaForge | 0.38.1, adaptive grammar and standalone pedagogy/assessment engine and isolated everyday scenarios, versioned contracts, host replay ledger and separate unified competence evidence |
 | Hikari | 4.0.0 frozen pending user validation; embeds KotobaBridge 0.4.0 and KanaForge 0.23.0 |
 | Nihongo Life | Standalone Godot development; native pack infrastructure exists in KotobaBridge but actual game integration is not validated |
 | Supabase | Hikari authentication and optional canonical history synchronization |
@@ -138,3 +138,12 @@ Local reader cancellation and reuse of the exact snapshot; equal-quality assessm
 ## Offline editorial preview and progression — 0.14.0 / 0.38.0
 
 Separate explicit source/digest-bound editorial v1 handoff and no-history proposal preview; progressive per-probe horizon selection protects prepared waiting cues without writing reservations. Studio 0.4.0 remains pinned to its existing 0.13.0 contract; a future Studio adoption must validate and explicitly approve the new contract. No app, real student or storage migration.
+
+
+## Editorial and progression hotfix — 0.14.1 / 0.38.1
+
+Confirm from one verified editorial snapshot, refuse ambiguous integer wire
+tokens in the editorial CLI and future-dated editorial preview requests,
+protect already mature independent probes awaiting quota. Fixed-horizon
+planning and explicit remediation opt-out are preserved. Pilot XII pins
+KotobaBridge bc690fc18c03094be09906e507d09ff6244577b4; no Studio migration or learner-data access.

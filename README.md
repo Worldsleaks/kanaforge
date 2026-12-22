@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.38.1 — Protect mature assessment opportunities
+
+Progressive planning protects prepared first probes waiting for an assessment slot as well as those below the minimum time horizon. Editorial preview refuses requests dated after the explicit host clock. Fixed-horizon plans and explicit opt-out remain compatible. [Audit](docs/AUDIT-0.38.1.md).
+
 ## 0.38.0 — Evidence-aware progressive sessions and editorial preview
 
 `cumulativeEvidence.planProgression` retains first-probe integrity at explicit minimum 1/7/30-day horizons, protects prepared waiting opportunities and coordinates unrelated ordinary practice. `stackIntegration.planEditorialHandoff` previews ordinary proposals without reading learner state. [Progression guide](docs/CUMULATIVE-PROGRESSION.md) · [Audit](docs/AUDIT-0.38.0.md).

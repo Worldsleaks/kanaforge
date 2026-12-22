@@ -203,3 +203,27 @@ jobs:
         if: matrix.node-version == 22
       - run: node examples/stack-pilot-v11/run.cjs .pilot-kotobabridge-v11 .pilot-kotobabridge-v10
         if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/kanaforge
+          ref: e88e850684a212ed900c2538bc5b9bab10c114a3
+          path: .progression-hotfix-baseline
+          persist-credentials: false
+      - run: test "$(git -C .progression-hotfix-baseline rev-parse HEAD)" = e88e850684a212ed900c2538bc5b9bab10c114a3
+        if: matrix.node-version == 22
+      - run: node test-session-parity.cjs .progression-hotfix-baseline
+        if: matrix.node-version == 22
+      - run: node test-progression-parity.cjs .progression-hotfix-baseline
+        if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/KotobaBridge
+          ref: bc690fc18c03094be09906e507d09ff6244577b4
+          path: .pilot-kotobabridge-v12
+          persist-credentials: false
+      - run: test "$(git -C .pilot-kotobabridge-v12 rev-parse HEAD)" = bc690fc18c03094be09906e507d09ff6244577b4
+        if: matrix.node-version == 22
+      - run: node examples/stack-pilot-v12/run.cjs .pilot-kotobabridge-v12 .pilot-kotobabridge-v11
+        if: matrix.node-version == 22

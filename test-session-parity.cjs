@@ -1,6 +1,6 @@
 'use strict';
 const a=require('node:assert/strict'),path=require('node:path'),k=require('./index.cjs'),old=require(path.resolve(process.argv[2],'index.cjs'));
-a.equal(k.version,'0.38.0');a.ok(['0.37.0','0.37.1'].includes(old.version));
+a.equal(k.version,'0.38.1');a.ok(['0.37.0','0.37.1','0.38.0'].includes(old.version));
 const S=k.stackIntegration,D=86400000,T=40*D,concepts=k.grammarAdaptive.catalogue(),probes=[...k.novelAssessment.catalogue(),...k.scenarioAssessment.catalogue()];
 const rank=p=>[p.assessment.length,Math.abs(2*p.assessment.filter(q=>q.skill==='recognition').length-p.assessment.length),Math.abs(2*p.assessment.filter(q=>q.kind==='holdout').length-p.assessment.length)];
 let rng=0x5ca1ab1e,improved=0;const rand=n=>(rng=(Math.imul(rng,1664525)+1013904223)>>>0)%n;
@@ -13,7 +13,7 @@ for(let i=0;i<288;i++){
  const ledger=S.reconcileOutcomeBatch(S.emptyOutcomeLedger(),events,{now:T}).ledger,h=S.historyFromLedger(ledger,{now:T});
  const scope={now:T,lesson:rand(12)+1},limit=rand(8)+1,newLimit=rand(limit+1),assessmentLimit=rand(Math.min(4,limit)+1),opts={...scope,limit,newLimit,assessmentLimit,reviews,reserved,horizon:[1,7,30][rand(3)]};
  const before=old.cumulativeEvidence.plan(ledger,opts),after=k.cumulativeEvidence.plan(ledger,opts);
- if(old.version==='0.37.1')a.deepEqual(after,before);
+ if(old.version!=='0.37.0')a.deepEqual(after,before);
  a.deepEqual(rank(after),rank(before));a.ok(after.practice.length>=before.practice.length);if(after.practice.length>before.practice.length)improved++;
  a.deepEqual(k.cumulativeEvidence.profile(ledger,scope),old.cumulativeEvidence.profile(ledger,scope));
  a.deepEqual(k.grammarAdaptive.plan(h,{...scope,limit,newLimit,reviews,reserved}),old.grammarAdaptive.plan(h,{...scope,limit,newLimit,reviews,reserved}));

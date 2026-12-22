@@ -1,4 +1,4 @@
-# Progressive cumulative sessions v1 (0.38.0)
+# Progressive cumulative sessions v1 (0.38.1)
 
 The separate read-only `cumulativeEvidence.planProgression(ledger, options)`
 plans from one canonical ledger of actual recorded student encounters.
@@ -25,7 +25,11 @@ const plan = kanaforge.cumulativeEvidence.planProgression(ledger, {
 - `waiting` lists already prepared, unseen probes below the minimum horizon
   with milliseconds remaining if no further recorded cue occurs. By default
   `protectWaiting:true` prevents planned ordinary practice **and** competing
-  probes with related concept/family cues. The remaining time resets on actual
+  probes with related concept/family cues. Since 0.38.1, ordinary practice
+  also protects mature prepared probes awaiting an assessment slot, even if
+  quota or balance defers them. This can deliberately reduce practice count;
+  mature probes do not appear in the below-floor waiting list.
+  The remaining time resets on actual
   relevant exposure; it is not a deadline or guarantee. Set false deliberately
   to favor remediation; existing external reservations still apply. If the
   learner declines assessment (`assessmentLimit:0`), no waiting policy is
@@ -50,11 +54,13 @@ planner with **empty** history and a capped ordinary new-item quota.
 No history, reviews or reservations input is accepted; no stored learner
 state accessed. A valid empty or out-of-scope request returns an empty proposal.
 Malformed/unsupported manifest or handoff and source mismatch use the existing
-refusal-first compatibility contract. No claim is made that the handoff is
+refusal-first compatibility contract. A reader handoff dated after the explicit
+preview clock is refused as invalid-handoff; this is a clock consistency check,
+not authentication or a freshness guarantee. No claim is made that the handoff is
 authentic, authored by Studio or a grading event. A real learner must opt in
 and supply actual outcomes through the existing independent ledger flow.
 
-This boundary permits offline proposal previews from KotobaBridge 0.14.0
+This boundary permits offline proposal previews from KotobaBridge 0.14.1
 editorial confirmations, not actual Studio integration. Review and licensing
 remain human responsibilities. Existing v1 proposal and compatibility schemas
 are unchanged.

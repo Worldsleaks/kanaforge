@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.38.0';
+  const version = '0.38.1';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -2178,6 +2178,9 @@ const KanaForge = (() => {
   // Explicit negotiation before consuming a handoff or reading learner state.
   // This is a compatibility check, not authentication or a grant of credit.
   function planCompatibleHandoff(history,rawHandoff,manifest,options){
+    return planCheckedHandoff(history,rawHandoff,manifest,options);
+  }
+  function planCheckedHandoff(history,rawHandoff,manifest,options,maximumCreatedAt){
     const {engineVersion,transport,practice}=stackExact(options,['engineVersion','transport','practice']);
     if(!bridgeVersion(engineVersion)||!['reader','game'].includes(transport)||!interopPlain(practice))throw new TypeError('Explicit bridge engine pin, transport and practice options required');
     const unavailable=(reason,compatibility=null)=>({schemaVersion:'1.0.0',status:'unavailable',reason,compatibility,proposal:null});
@@ -2189,6 +2192,7 @@ const KanaForge = (() => {
     try{handoff=validateHandoff(rawHandoff);}
     catch(e){if(!(e instanceof TypeError||e instanceof RangeError))throw e;return unavailable('invalid-handoff',compatibility);}
     if(handoff.source!==transport)return unavailable('transport-mismatch',compatibility);
+    if(maximumCreatedAt!==undefined&&handoff.createdAt>maximumCreatedAt)return unavailable('invalid-handoff',compatibility);
     return {schemaVersion:'1.0.0',status:'ready',reason:null,compatibility,proposal:planHandoff(history,handoff,practice)};
   }
   // Editorial preview intentionally has no learner history/schedule/reservation
@@ -2197,7 +2201,7 @@ const KanaForge = (() => {
     const {engineVersion,stage='beginner',lesson=12,now,limit=4}=interopOptions(options,['engineVersion','stage','lesson','now','limit']);
     contextScope(stage,lesson,now);
     if(!bridgeVersion(engineVersion)||!Number.isInteger(limit)||limit<1||limit>6)throw new TypeError('Invalid editorial preview bounds');
-    return planCompatibleHandoff([],rawHandoff,manifest,{engineVersion,transport:'reader',practice:{stage,lesson,now,limit,newLimit:limit}});
+    return planCheckedHandoff([],rawHandoff,manifest,{engineVersion,transport:'reader',practice:{stage,lesson,now,limit,newLimit:limit}},now);
   }
   // Unified, read-only competence evidence. Stable curriculum anchors,
   // curated routes and held-out probes are disjoint denominators, not one score.
@@ -2639,6 +2643,11 @@ const KanaForge = (() => {
     const pool=probes.filter(p=>p.eligibleHorizons.includes(horizon))
       .map(p=>({...p,concept:competencyRouteConcept[p.routeId],risk:risk(p),horizon:progressive?Math.max(...p.eligibleHorizons):horizon}))
       .filter(p=>![...p.risk].some(id=>blocked.has(id))).sort(compare);
+    // Protect prepared mature opportunities even if quota or balance defers
+    // them. This is a practice-only exclusion, not an assessment exclusion.
+    const practiceProtected=new Set(blocked);
+    if(progressive&&protectWaiting)for(const p of probes)
+      if(p.eligibleHorizons.includes(horizon))for(const id of risk(p))practiceProtected.add(id);
     // Four slots at most from fourteen fixed probes; exact bounded subset
     // selection, first maximize breadth, then skill and probe-kind balance.
     let best=[],bestSkill=Infinity,bestKind=Infinity,bestDelay=-1,tied=[];
@@ -2671,7 +2680,7 @@ const KanaForge = (() => {
     if(practiceSlots){
       const {rows}=grammarAdaptiveState(history,scope),memo=new Map();
       for(const allocation of tied){
-        const cues=new Set(blocked);for(const p of allocation)for(const id of p.risk)cues.add(id);
+        const cues=new Set(practiceProtected);for(const p of allocation)for(const id of p.risk)cues.add(id);
         const key=JSON.stringify([...cues].sort());let candidate=memo.get(key);
         if(!candidate){candidate=grammarAdaptivePlanFromRows(rows,{...scope,reviews,blocked:cues,limit:practiceSlots,newLimit:Math.min(newLimit,practiceSlots)});memo.set(key,candidate);}
         if(allocation===tied[0]||candidate.selected.length>plan.selected.length){best=allocation;plan=candidate;}
@@ -2681,7 +2690,7 @@ const KanaForge = (() => {
     const assessment=best.map(p=>({id:p.id,kind:p.kind,concept:p.concept,routeId:p.routeId,lesson:p.lesson,skill:p.skill,horizon:p.horizon,reason:'first-recorded-independent-probe'}));
     if(progressive)return {schemaVersion:'1.0.0',kind:'cumulative-progression-plan',stage,lesson,asOf:now,ledgerEvents:history.length,minimumHorizon:horizon,protectWaiting,limit,assessmentLimit,newLimit,assessment,practice:plan.selected,newCount:plan.newCount,waiting,
       limitations:['Canonical ledger only; each first probe is a single opportunity, and longer horizons also satisfy shorter horizons, not additional credits.',
-        'Prepared waiting probes are protected only when the policy is enabled and assessment quota is positive; unlogged exposures remain unknown.',
+        'Prepared probes below the time floor or awaiting a slot are protected from planned practice when the policy is enabled and assessment quota is positive; unlogged exposures remain unknown.',
         'No real reservations, grades or scheduling writes; recompute after each actual encounter or reservation change.']};
     return {schemaVersion:'1.0.0',stage,lesson,asOf:now,ledgerEvents:history.length,horizon,limit,assessmentLimit,newLimit,
       assessment,practice:plan.selected,newCount:plan.newCount,

@@ -55,6 +55,11 @@ t('0.38 editorial planner has no learner input and reuses v1 compatibility refus
  a.deepEqual(p,S.planCompatibleHandoff([],h,manifest,{engineVersion:opts.engineVersion,transport:'reader',practice:{now:T,lesson:2,limit:4,newLimit:4}}));
  a.equal(S.planEditorialHandoff({...h,source:'game'},manifest,opts).reason,'transport-mismatch');
  a.equal(S.planEditorialHandoff(h,{...manifest,engineVersion:'0.13.1'},opts).reason,'incompatible-manifest');
+ a.equal(S.planEditorialHandoff({...h,createdAt:T+1},manifest,opts).reason,'invalid-handoff');
+ a.equal(S.planEditorialHandoff({...h,createdAt:T+1},{...manifest,engineVersion:'0.13.1'},opts).reason,'incompatible-manifest');
+ a.equal(S.planEditorialHandoff({...h,createdAt:0},manifest,{...opts,now:0}).status,'ready');
+ a.equal(S.planEditorialHandoff({...h,createdAt:1},manifest,{...opts,now:0}).reason,'invalid-handoff');
+ a.equal(S.planCompatibleHandoff([],{...h,createdAt:T+1},manifest,{engineVersion:opts.engineVersion,transport:'reader',practice:{now:T,lesson:2,limit:4,newLimit:4}}).status,'ready');
  a.deepEqual(S.planEditorialHandoff({...h,context:{...h.context,selectionCount:0,conceptIds:[]}},manifest,opts).proposal.proposal.selected,[]);
  for(const o of [{...opts,history:[]},{...opts,review:{}},{...opts,now:undefined},{...opts,limit:7}])a.throws(()=>S.planEditorialHandoff(h,manifest,o),TypeError);
 });
@@ -62,4 +67,18 @@ t('0.38 capacity ledger of 50,000 logged exposures cannot manufacture grades or 
  const x=adaptive[0].items[0].id,ledger={...S.emptyOutcomeLedger(),outcomes:Array.from({length:50000},(_,i)=>show(x,i,i))};
  const r=E.planProgression(ledger,{now:T,minimumHorizon:30});
  a.deepEqual([r.ledgerEvents,r.assessment.length,r.practice.length,r.waiting.length,r.newCount],[50000,0,0,0,0]);
+});
+t('0.38.1 mature opportunities deferred by quota are protected from related practice',()=>{
+ const [distance,routine]=['distance','routine-nonpast'].map(route=>probes.find(p=>p.kind==='holdout'&&p.routeId===route));
+ const weak=adaptive.find(c=>c.concept===distance.concept).items.find(q=>q.id==='@kf:g1.l02.location.1');
+ a.ok(weak);const other=adaptive.find(c=>c.concept!==distance.concept&&c.concept!==routine.concept).items[0];
+ const events=[...prep(distance,T-30*D),...prep(routine,T-30*D,3),event(weak.id,5,T-30*D,false)];
+ const opts={minimumHorizon:30,limit:2,assessmentLimit:1,newLimit:0,reviews:{[weak.id]:{due:T}}};
+ const p=plan(events,opts);a.equal(p.assessment.length,1);a.equal(p.assessment[0].horizon,30);a.deepEqual(p.waiting,[]);a.deepEqual(p.practice,[]);
+ const unprotected=plan(events,{...opts,protectWaiting:false});a.equal(unprotected.assessment[0].concept,routine.concept);a.deepEqual(unprotected.practice.map(q=>q.id),[weak.id]);
+ const withOther=[...events,event(other.id,6,T-1,false)],more={...opts,reviews:{...opts.reviews,[other.id]:{due:T}}};
+ const r=plan(withOther,more);a.deepEqual(r.practice.map(q=>q.id),[other.id]);const picked=r.assessment[0],next=plan([...withOther,show(picked.id,7,T,picked.kind==='scenario'?'scenario':'holdout'),show(other.id,8,T)],more);
+ a.equal(next.assessment.length,1);a.notEqual(next.assessment[0].concept,picked.concept);a.equal(next.assessment[0].horizon,30);
+ const disabled=plan(events,{...opts,assessmentLimit:0});a.ok(disabled.practice.some(q=>q.id===weak.id));
+ a.deepEqual(plan(events,{...opts,now:T-1}).assessment,[]);a.ok(plan(events,{...opts,now:T-1}).waiting.every(q=>q.remainingMs===1));
 });

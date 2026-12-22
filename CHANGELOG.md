@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.38.1 — 2026-12-22
+
+- Progressive planning protects prepared first probes waiting for an assessment slot as well as those below the minimum time horizon. Editorial preview refuses requests dated after the explicit host clock. Fixed-horizon plans and explicit opt-out remain compatible.
+- Added targeted regression and baseline parity coverage.
+
 ## 0.38.0 — 2026-12-22
 
 - Add opt-in cumulative progression plan: explicit minimum horizon, highest eligible horizon for each first probe, prepared waiting time and conservative cue protection, joint quota allocation.
