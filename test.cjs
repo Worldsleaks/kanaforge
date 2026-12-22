@@ -485,7 +485,7 @@ test('context variant compiler rejects invalid source, lesson, chain, script, du
 
 test('structural audit checks the complete active and historical catalogue without overstating linguistic validation',()=>{
  const {runAudit,auditRows}=require('./scripts/audit.cjs'),report=runAudit();
- assert.equal(report.ok,true);assert.equal(report.kind,'structural-not-linguistic-certification');assert.deepEqual(report.errors,[]);
+ assert.equal(report.ok,true);assert.equal(report.kind,'structural-not-linguistic-certification');assert.equal(report.reinforcementRoutes,8);assert.equal(report.reinforcementTargets,k.reinforcement.catalogue().flatMap(r=>[...r.foundations,...r.contexts]).length);assert.deepEqual(report.errors,[]);
  assert.equal(report.scopes.beginner.active,2191);assert.equal(report.scopes.beginner.historical,34);assert.equal(report.scopes.expanded.active,2561);assert.equal(report.scopes.expanded.historical,36);
  assert.equal(report.answerChecks,2615);assert.equal(report.negativeChecks,5819);assert.equal(report.lessons.length,12);
  assert.deepEqual(report.sharedPrompts.map(r=>r.reason).sort(),['distinct-audio','distinct-skill']);
@@ -691,11 +691,11 @@ test('reading practice rejects malformed requests and snapshots cannot bypass a 
 
 test('interop export is deterministic, canonical, scoped and free of learner/answer data',()=>{
  const fixture=require('./test-fixtures/interop-baseline-v1.json'),hash=x=>require('node:crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex');
- assert.equal(k.version,'0.27.0');
+ assert.equal(k.version,'0.28.0');
  for(const stage of ['beginner','expanded'])for(let maxLesson=1;maxLesson<=12;maxLesson++){
   const r=k.interop.exportCurriculum({stage,maxLesson});assert.deepEqual(r,k.interop.exportCurriculum({stage,maxLesson}));
   assert.deepEqual(r.counts,{lessons:maxLesson,concepts:maxLesson*3,anchors:maxLesson*12});
-  assert.equal(r.curriculum,'kanaforge-genki-aligned-g1');assert.equal(r.curriculumVersion,'1.0.0');assert.equal(r.schemaVersion,'1.0.0');assert.equal(r.engineVersion,'0.27.0');assert.equal(r.stage,stage);
+  assert.equal(r.curriculum,'kanaforge-genki-aligned-g1');assert.equal(r.curriculumVersion,'1.0.0');assert.equal(r.schemaVersion,'1.0.0');assert.equal(r.engineVersion,'0.28.0');assert.equal(r.stage,stage);
   assert.deepEqual(r.lessons.map(l=>l.lesson),Array.from({length:maxLesson},(_,i)=>i+1));
   const anchors=r.lessons.flatMap(l=>l.concepts.flatMap(c=>{assert.equal(c.anchors.length,4);assert.deepEqual(c.anchors.map(a=>a.skill),['recognition','recognition','production','production']);return c.anchors.map(a=>{assert.deepEqual(Object.keys(a),['id','skill','stage','format']);return a.id;});}));
   assert.equal(new Set(anchors).size,anchors.length);assert.deepEqual(anchors,k.curriculum.catalogue({stage}).filter(x=>x.lesson<=maxLesson&&!k.content.isRetired(x.id)).map(x=>x.id));
@@ -946,4 +946,131 @@ test('0.27 KotobaBridge 0.6.0 subtitle context envelopes interoperate without le
   assert.ok(plan.selected.length);assert.ok(plan.selected.every(e=>request.conceptIds.includes(e.concept)));
  }
  assert.equal(JSON.stringify(history),before);assert.equal(k.curriculum.diagnose(history,{now:1000}).ready,0);
+});
+
+test('0.28 preserves entire 0.27 catalogue and exam bank; adaptive routing is opt-in only',()=>{
+ const old=require('./test-fixtures/quality-baseline-v4.json'),hash=x=>require('node:crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex');
+ for(const stage of ['beginner','expanded']){
+  const rows=[...k.exercises.starter(stage),...k.curriculum.catalogue({stage}),...k.advanced.catalogue({stage})];
+  assert.equal(hash(rows),old.exerciseCatalogues[stage]);
+  const bank=k.exam.catalogue({stage,bank:'cf-270'});assert.equal(hash(bank),old.examCatalogues[stage]);assert.deepEqual(k.exam.catalogue({stage}),bank);
+ }
+ assert.equal(k.exam.create([],{now:1000}).bank,'cf-270');
+ assert.equal(k.content.variants().length,24);assert.equal(k.interop.exportCurriculum().counts.anchors,144);
+});
+const reinforceDay=86400000,reinforceNow=40*reinforceDay;
+const reinforceEvent=(id,x,time,ok,extra={})=>({id,kind:'answer',x,time,ok,rate:ok?'good':'again',...extra});
+const rr=()=>k.reinforcement.catalogue();
+const rplan=(history,options={})=>k.reinforcement.plan(history,{now:reinforceNow,...options});
+test('0.28 eight explicit contextual routes cover both directions with exact in-scope distinct active targets',()=>{
+ const routes=rr();assert.equal(routes.length,8);assert.equal(new Set(routes.map(r=>r.id)).size,8);const ids=routes.flatMap(r=>[...r.foundations,...r.contexts]);
+ assert.equal(new Set(ids).size,ids.length);
+ for(const r of routes){
+  for(const [from,to,kind] of [[r.foundations,r.contexts,'context'],[r.contexts,r.foundations,'foundation']]){
+   for(const source of from){
+    const e=k.exam.item(source);assert.ok(e&&!k.content.isRetired(source));assert.equal(e.lesson,r.lesson);
+    const history=[reinforceEvent('source',source,reinforceNow-1,false,{method:'kf-'+e.skill})];
+    const plan=rplan(history,{lesson:r.lesson});
+    assert.equal(plan.openRoutes,1);assert.equal(plan.selected.length,1);assert.equal(plan.selected[0].targetKind,kind);
+    const target=plan.selected[0].id;assert.ok(to.includes(target)&&target!==source);assert.equal(k.exam.item(target).lesson,r.lesson);
+    assert.deepEqual(rplan(history,{lesson:r.lesson-1}).selected,[]);
+   }
+  }
+ }
+ routes[0].contexts.length=0;assert.ok(rr()[0].contexts.length);
+});
+test('0.28 only recent explicit practice difficulty triggers; no exam, skipped, wrong-method, stale or contradictory evidence',()=>{
+ const r=rr()[0],source=r.foundations[0],now=reinforceNow;
+ for(const e of [
+  reinforceEvent('old',source,now-30*reinforceDay-1,false),
+  reinforceEvent('exam',source,now-1,false,{exam:true}),
+  reinforceEvent('method',source,now-1,false,{method:'kf-production'}),
+  reinforceEvent('future',source,now+1,false),
+  reinforceEvent('negative',source,-1,false),
+  reinforceEvent('contradiction',source,now-1,false,{rate:'good'}),
+  reinforceEvent('contradictory-help',source,now-1,true,{rate:'again',assisted:true}),
+  reinforceEvent('correct',source,now-1,true),
+  reinforceEvent('legacy',source,now-1,true,{rate:undefined}),
+  {id:'exposure',kind:'exposure',x:source,time:now-1},
+  {id:'skip',kind:'skip',x:source,time:now-1},
+  reinforceEvent('unknown','not-a-route',now-1,false)
+ ])assert.deepEqual(rplan([e]).selected,[],e.id);
+ assert.equal(rplan([reinforceEvent('boundary',source,now-30*reinforceDay,false)]).selected.length,1);
+ assert.equal(rplan([reinforceEvent('help',source,now-1,true,{rate:'hard'})]).selected[0].outcome,'assisted');
+ const error=reinforceEvent('wrong',source,now-2,false);
+ assert.equal(rplan([error,reinforceEvent('recovered',source,now-1,true)]).selected.length,0);
+ assert.equal(rplan([error,reinforceEvent('exam',source,now-1,true,{exam:true})]).selected.length,1);
+});
+test('0.28 respects due, reserved, scope, seen-without-schedule, new caps and a later clean target',()=>{
+ const r=rr()[0],source=r.foundations[0],target=r.contexts[0],history=[reinforceEvent('wrong',source,reinforceNow-2,false)];
+ assert.equal(rplan(history,{newLimit:0}).selected.length,0);
+ assert.equal(rplan(history,{reviews:{[target]:{due:reinforceNow+1}}}).waitingCount,1);
+ assert.equal(rplan(history,{reviews:{[target]:{due:reinforceNow}},newLimit:0}).selected[0].reason,'due');
+ assert.equal(rplan(history,{reviews:new Map([[target,{due:reinforceNow}]]),newLimit:0}).selected[0].reason,'due');
+ assert.equal(rplan(history,{reserved:[target]}).reservedCount,1);
+ for(const review of [undefined,null,{},{due:NaN},{due:-1},{due:'0'}])assert.equal(rplan(history,{reviews:{[target]:review}}).unavailableCount,1);
+ assert.equal(rplan([...history,{id:'seen',kind:'exposure',x:target,time:reinforceNow-1}]).unavailableCount,1);
+ const recovered=[...history,reinforceEvent('recovered',target,reinforceNow-1,true)];
+ assert.equal(rplan(recovered,{reviews:{[target]:{due:reinforceNow}}}).recoveredCount,1);
+ const all=rr().map((r,i)=>reinforceEvent('e'+i,r.foundations[0],reinforceNow-i,false));
+ const plan=rplan(all,{limit:8,newLimit:3});
+ assert.equal(plan.selected.length,3);assert.equal(plan.newCount,3);assert.equal(plan.openRoutes,8);
+ assert.equal(new Set(plan.selected.map(x=>x.routeId)).size,plan.selected.length);
+ assert.deepEqual(rplan(all,{limit:8,newLimit:3}),rplan([...all].reverse(),{limit:8,newLimit:3}));
+});
+test('deep scan: conflicting sync records cannot resurrect old difficulty or make a seen target appear new',()=>{
+ const r=rr()[0],source=r.foundations[0],target=r.contexts[0],t=reinforceNow-3;
+ const wrong=reinforceEvent('earlier',source,t,false),a=reinforceEvent('sync',source,t+1,false),b=reinforceEvent('sync',source,t+1,true);
+ let p=rplan([wrong,a,b]);assert.equal(p.conflictingEvents,1);assert.equal(p.openRoutes,0);assert.deepEqual(p,rplan([b,wrong,a]));
+ assert.equal(rplan([wrong,a,b,reinforceEvent('independent-later',source,t+2,false)]).selected.length,1);
+ const c=reinforceEvent('target-sync',target,t+1,false),d=reinforceEvent('target-sync',target,t+1,true);
+ p=rplan([wrong,c,d]);assert.equal(p.conflictingEvents,1);assert.equal(p.unavailableCount,1);assert.equal(p.selected.length,0);
+ const explicitDue=rplan([wrong,c,d],{reviews:{[target]:{due:reinforceNow}}});assert.equal(explicitDue.selected[0].reason,'due');
+ assert.equal(rplan([a,a]).conflictingEvents,0);assert.equal(rplan([a,a]).selected.length,1);
+ // Simultaneous distinct contradictory observations are unconfirmed, regardless of order.
+ const tie=[a,{...b,id:'independent-same-time'}];assert.equal(rplan(tie).selected.length,0);assert.deepEqual(rplan(tie),rplan([...tie].reverse()));
+ const other=rr().find(r=>r.lesson===7).foundations[0],crossScope=[a,{...b,x:other}];
+ assert.equal(rplan(crossScope,{lesson:2}).conflictingEvents,1);assert.equal(rplan(crossScope,{lesson:2}).selected.length,0);
+});
+test('deep scan: bounded plain inputs avoid accessors, preserve learner state and return no private responses or event IDs',()=>{
+ const r=rr()[0],source=r.foundations[0],target=r.contexts[0];let accessed=0;
+ const e=reinforceEvent('PRIVATE-event-123',source,reinforceNow-1,false);
+ Object.defineProperty(e,'response',{enumerable:true,get(){accessed++;return 'PRIVATE-response';}});
+ const history=[e],before=k.curriculum.diagnose([],{now:reinforceNow});
+ const a=rplan(history);
+ assert.equal(accessed,0);assert.equal(a.selected.length,1);assert.ok(!JSON.stringify(a).includes('PRIVATE-'));
+ assert.equal(e.ok,false);assert.deepEqual(k.curriculum.diagnose([],{now:reinforceNow}),before);
+ const reviewed={};Object.defineProperty(reviewed,target,{enumerable:true,get(){accessed++;return {due:0};}});
+ assert.equal(rplan(history,{reviews:reviewed}).unavailableCount,1);
+ const malformed={...reinforceEvent('bad',source,reinforceNow-1,false)};Object.defineProperty(malformed,'ok',{get(){accessed++;return false;}});
+ assert.equal(rplan([malformed]).selected.length,0);
+ for(const opts of [{lesson:0},{limit:9},{newLimit:7},{now:NaN},{stage:'all'},{reviews:[]},{reserved:Array(1)},{reserved:['not valid id']},{extra:true}])assert.throws(()=>rplan(history,opts),TypeError);
+ assert.throws(()=>k.reinforcement.plan(history,{now:reinforceNow,get limit(){accessed++;return 1;}}),TypeError);
+ assert.throws(()=>k.reinforcement.plan(history,{now:reinforceNow,limit:{valueOf(){accessed++;return 1;}}}),TypeError);
+ for(const invalid of [null,Array(1),new Array(50001),Object.assign([e],{extra:true})])assert.throws(()=>rplan(invalid),TypeError);
+ assert.equal(accessed,0);
+});
+test('0.28 contextual proposal preserves all legacy scheduler outputs and works in browser-style VM',()=>{
+ const r=rr()[0],history=[reinforceEvent('wrong',r.foundations[0],reinforceNow-1,false)],opts={now:reinforceNow,lesson:2};
+ const before={curriculum:k.curriculum.diagnose(history,opts),personalized:k.personalized.plan(history,opts),memory:k.memory.plan(history,opts),exam:k.exam.create(history,opts),assessment:k.assessment.profile(history,opts),transfer:k.transfer.profile(history,opts)};
+ const serialized=JSON.stringify(history),proposal=rplan(history,opts);assert.equal(JSON.stringify(history),serialized);
+ assert.deepEqual({curriculum:k.curriculum.diagnose(history,opts),personalized:k.personalized.plan(history,opts),memory:k.memory.plan(history,opts),exam:k.exam.create(history,opts),assessment:k.assessment.profile(history,opts),transfer:k.transfer.profile(history,opts)},before);
+ const fs=require('node:fs'),vm=require('node:vm');const ctx=vm.createContext({});vm.runInContext(fs.readFileSync(require.resolve('./index.cjs'),'utf8'),ctx);
+ const browser=vm.runInContext('JSON.stringify(KanaForge.reinforcement.plan('+JSON.stringify(history)+','+JSON.stringify(opts)+'))',ctx);
+ assert.deepEqual(JSON.parse(browser),proposal);
+});
+
+test('0.28 real KotobaBridge 0.6.1 common subtitle requests remain compatible, formula yields no unsolicited practice',()=>{
+ const fixture=require('./test-fixtures/kotobabridge-common-subtitles-v1.json');
+ assert.equal(fixture.engineVersion,'0.6.1');assert.equal(fixture.requests.length,3);
+ const history=[],before=JSON.stringify(history),options={now:reinforceNow,lesson:2};
+ for(const [i,{request}] of fixture.requests.entries()){
+  assert.deepEqual(k.interop.validateContextRequest(request),request);
+  assert.deepEqual(request.conceptIds,i===2?[]:['g1.l02.location']);
+  const plan=k.interop.planContext(history,request,options);
+  assert.deepEqual(plan,k.readingBridge.plan(history,{...options,concepts:request.conceptIds}));
+  assert.equal(plan.selected.length>0,i!==2);
+  assert.deepEqual(k.reinforcement.plan(history,options).selected,[]);
+ }
+ assert.equal(JSON.stringify(history),before);
 });

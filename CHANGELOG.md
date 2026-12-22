@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.28.0 — 2026-12-22
+
+- Add opt-in contextual reinforcement planner: eight curated routes connecting 25 existing targets, two directions, recent outcome-only evidence, schedule and reservation gates, one suggestion per route, bounded new/total selection.
+- Hotfix: quarantine conflicting sync IDs across mapped route exercises, including out-of-scope routes. Conflicts cannot revive earlier weaknesses or convert observed targets into fresh ones. Simultaneous contradictory outcomes remain unconfirmed.
+- No new rows, no new exam bank, no scheduler/mastery/grade changes. Complete 0.27 catalogue and cf-270 bank frozen by hashes.
+- Verify actual KotobaBridge 0.6.1 common-mode context requests and empty formula envelope, without automatic practice or credit. Add portable proposal schema and CI schema smoke. [Audit](docs/AUDIT-0.28.0.md).
+
 ## 0.27.0 — 2026-12-22
 
 - Original beginner contextual reinforcement: five everyday dialogues, ten comprehension questions and eight contextual grammar targets (four recognition, four production).

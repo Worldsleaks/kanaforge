@@ -1,0 +1,49 @@
+{
+  "engineVersion": "0.6.1",
+  "sourceCommit": "57092b6f3d6ac76918e5f95fdf832d7061bae249",
+  "requests": [
+    {
+      "name": "common-srt-cue-0",
+      "request": {
+        "schemaVersion": "1.0.0",
+        "mappingVersion": "1.0.0",
+        "selectionCount": 1,
+        "conceptIds": [
+          "g1.l02.location"
+        ],
+        "limitations": [
+          "Explicit candidate associations only, not a diagnosis of a difficulty.",
+          "No text, candidate identity, spans, learner history or practice credit is included."
+        ]
+      }
+    },
+    {
+      "name": "common-srt-cue-1",
+      "request": {
+        "schemaVersion": "1.0.0",
+        "mappingVersion": "1.0.0",
+        "selectionCount": 1,
+        "conceptIds": [
+          "g1.l02.location"
+        ],
+        "limitations": [
+          "Explicit candidate associations only, not a diagnosis of a difficulty.",
+          "No text, candidate identity, spans, learner history or practice credit is included."
+        ]
+      }
+    },
+    {
+      "name": "common-srt-cue-2",
+      "request": {
+        "schemaVersion": "1.0.0",
+        "mappingVersion": "1.0.0",
+        "selectionCount": 0,
+        "conceptIds": [],
+        "limitations": [
+          "Explicit candidate associations only, not a diagnosis of a difficulty.",
+          "No text, candidate identity, spans, learner history or practice credit is included."
+        ]
+      }
+    }
+  ]
+}

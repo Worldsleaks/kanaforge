@@ -2,6 +2,25 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — emblem of an anvil, notebook and vermilion brushstroke" width="220"></p>
 
+## 0.28.0 — Adaptive contextual reinforcement
+
+Eight manually curated, bidirectional routes connect 25 existing
+foundation/context exercises to an explicit recent difficulty: location,
+polite nonpast and negative, affirmative and negative past, te-form of
+verbs in む, and recognition/production of ongoing actions.
+
+`reinforcement.plan(history, options)` is an opt-in, read-only proposal.
+It respects lesson scope, current due dates, reservations, new-item caps,
+recovery practice, conflicting sync records and meaningful exercise links.
+It does not infer a misconception from a response, award mastery, modify
+scheduling, or automatically generate exercises.
+
+The current bank remains `cf-270`: **2,191 beginner / 2,561 expanded**,
+144 core anchors and 24 transfer variants unchanged. No new exercise rows
+or changes to historical answers. Works offline in Node and browser-style
+JavaScript. [API and limits](docs/CONTEXTUAL-REINFORCEMENT.md) ·
+[Deep scan](docs/AUDIT-0.28.0.md)
+
 ## 0.27.0 — Everyday Japanese in context
 
 Five new original beginner dialogues (station, school, library, tea order

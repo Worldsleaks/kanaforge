@@ -1,7 +1,7 @@
-/* KanaForge 0.27.0 — dependency-free kana catalogue, checking and practice planning. */
+/* KanaForge 0.28.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.27.0';
+  const version = '0.28.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -1468,6 +1468,140 @@ const KanaForge = (() => {
     return readingBridgePlan(history,{...opts,concepts:validated.conceptIds});
   }
   const interop=Object.freeze({exportCurriculum:interopExport,contextMapping:interopContextMapping,validateContextRequest:interopValidateContext,planContext:interopPlanContext});
-  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop});
+  // 0.28: opt-in, manually reviewed bidirectional context reinforcement.
+  // Route membership expresses a practice association, NOT equivalence of
+  // skills, automatic diagnosis, transfer evidence or learner mastery.
+  const reinforcementRows=[
+    ['distance',2,'Demostrativos de lugar: あそこ',['@kf:g1.l02.location.2'],['@kf:cf.p270.dialogue.station-directions.q2']],
+    ['routine-nonpast',3,'Acciones en no pasado cortés',['@kf:g1.l03.polite-verbs.2'],['@kf:cf.p270.grammar.school-routine.r1']],
+    ['routine-negative',3,'Negativo cortés de verbos',['@kf:g1.l03.polite-verbs.1','@kf:g1.l03.polite-verbs.3','@kf:verb.taberu.polite-negative'],['@kf:cf.p270.grammar.school-routine.p1']],
+    ['past-affirmative',4,'Acciones pasadas afirmativas',['@kf:g1.l04.past-polite.1','@kf:g1.l04.past-polite.3'],['@kf:cf.p270.dialogue.yesterday-library.q1']],
+    ['past-negative',4,'Pasado negativo cortés',['@kf:g1.l04.past-polite.4','@kf:verb.nomu.polite-past-negative'],['@kf:cf.p270.grammar.library-past.r1','@kf:cf.p270.grammar.library-past.p1','@kf:cf.p270.dialogue.yesterday-library.q2']],
+    ['te-mu',6,'Forma て de verbos en む',['@kf:g1.l06.te-form.2','@kf:verb.nomu.te'],['@kf:cf.p270.grammar.cafe-request.p1']],
+    ['ongoing-recognition',7,'Reconocer acciones en curso',['@kf:g1.l07.progressive.1'],['@kf:cf.p270.grammar.home-progressive.r1','@kf:cf.p270.dialogue.home-phone.q1','@kf:cf.p270.dialogue.home-phone.q2']],
+    ['ongoing-production',7,'Producir una acción en curso cortés',['@kf:g1.l07.progressive.3'],['@kf:cf.p270.grammar.home-progressive.p1']]
+  ].map(([id,lesson,focus,foundations,contexts])=>cfFreeze({id,lesson,focus,foundations,contexts}));
+  const reinforcementItems=new Map();
+  for(const route of reinforcementRows)for(const [kind,ids] of [['foundation',route.foundations],['context',route.contexts]])for(const id of ids){
+    const exercise=exam.item(id);
+    if(!exercise||content.isRetired(id)||exercise.lesson!==route.lesson||exercise.stage!=='beginner'||reinforcementItems.has(id)||(kind==='context')!==id.startsWith('@kf:cf.p270.'))throw Error('Invalid contextual reinforcement route: '+route.id+' / '+id);
+    reinforcementItems.set(id,{exercise,kind});
+  }
+  const reinforcementCatalogue=()=>reinforcementRows.map(r=>({...r,foundations:[...r.foundations],contexts:[...r.contexts]}));
+  const reinforceLimitations=Object.freeze([
+    'Explicit editorial associations between related, distinct exercises; not a diagnosis of a misconception or proof of transfer.',
+    'Only recent practice outcomes guide this proposal. Exams and exposures do not create or clear practice weakness.',
+    'No response text, learner credit, reservation or scheduling is written. Recompute with current host state before practice.'
+  ]);
+  // Only read the relevant own data fields. Other history fields, including
+  // free-text responses, are never accessed or copied into the proposal.
+  function reinforcementEvent(raw,known,now){
+    if(!interopPlain(raw))return null;
+    const event=Object.create(null);
+    for(const key of ['id','kind','x','time','ok','rate','assisted','method','exam']){
+      const d=Object.getOwnPropertyDescriptor(raw,key);
+      if(d){if(!d.enumerable||!Object.hasOwn(d,'value'))return null;event[key]=d.value;}
+    }
+    const {id,kind,x,time,ok,rate,assisted,method,exam:examination}=event,item=known.get(x);
+    if(!identifier(id)||!item||!Number.isSafeInteger(time)||time<0||time>now||!['answer','exposure'].includes(kind))return null;
+    if(kind==='exposure')return {id,x,time,outcome:'exposure'};
+    if(typeof ok!=='boolean'||(method!==undefined&&method!=='kf-'+item.exercise.skill)||
+       (assisted!==undefined&&typeof assisted!=='boolean')||(examination!==undefined&&typeof examination!=='boolean')||
+       (rate!==undefined&&!['again','hard','good','easy'].includes(rate)))return null;
+    if(examination===true)return {id,x,time,outcome:'exposure'};
+    // Contradictory/legacy success is deliberately not clean evidence.
+    const outcome=!ok?(rate===undefined||rate==='again'?'incorrect':'unconfirmed'):rate==='again'?'unconfirmed':assisted===true||rate==='hard'?'assisted':
+      ['good','easy'].includes(rate)||rate===undefined&&assisted===false?'clean':'unconfirmed';
+    return {id,x,time,outcome};
+  }
+  function reinforcementObservation(history,known,now){
+    const byId=new Map(),conflicts=new Set(),conflictAt=new Map(),seen=new Set();
+    function quarantine(e){seen.add(e.x);conflictAt.set(e.x,Math.max(conflictAt.get(e.x)??-1,e.time));}
+    for(const raw of interopDenseArray(history,50000)){
+      const e=reinforcementEvent(raw,known,now);if(!e)continue;
+      if(conflicts.has(e.id)){quarantine(e);continue;}
+      const previous=byId.get(e.id);
+      if(previous&&(previous.x!==e.x||previous.time!==e.time||previous.outcome!==e.outcome)){
+        // Conflicting sync IDs must not resurrect an earlier failure or make
+        // a previously exposed target appear fresh. Retain uncertainty until
+        // an independent later valid practice observation supersedes it.
+        quarantine(previous);quarantine(e);byId.delete(e.id);conflicts.add(e.id);continue;
+      }
+      if(!previous)byId.set(e.id,e);
+    }
+    const latest=new Map();
+    for(const e of byId.values()){
+      seen.add(e.x);if(e.outcome==='exposure')continue;
+      const last=latest.get(e.x);
+      if(!last||e.time>last.time)latest.set(e.x,{time:e.time,outcome:e.outcome});
+      else if(e.time===last.time&&e.outcome!==last.outcome)latest.set(e.x,{time:e.time,outcome:'unconfirmed'});
+    }
+    for(const [x,time] of conflictAt)if(!latest.has(x)||latest.get(x).time<=time)latest.set(x,{time,outcome:'unconfirmed'});
+    return {latest,seen,conflicts:conflicts.size};
+  }
+  function reinforcementPlan(history,options={}){
+    const o=interopOptions(options,['stage','lesson','now','reviews','reserved','limit','newLimit']);
+    const {stage='beginner',lesson=12,now=Date.now(),reviews={},reserved=[],limit=6,newLimit:requestedNewLimit}=o;
+    // Validate before deriving a default: Math.min on an untrusted object
+    // would otherwise execute its valueOf coercion hook.
+    if(!['beginner','expanded'].includes(stage)||!cfLesson(lesson)||!Number.isSafeInteger(now)||now<0||
+       !Number.isInteger(limit)||limit<1||limit>8||!(interopPlain(reviews)||reviews instanceof Map))throw new TypeError('Invalid contextual reinforcement bounds');
+    const newLimit=requestedNewLimit===undefined?Math.min(3,limit):requestedNewLimit;
+    if(!Number.isInteger(newLimit)||newLimit<0||newLimit>limit)throw new TypeError('Invalid contextual reinforcement bounds');
+    const reservedIds=interopDenseArray(reserved,10000);
+    if(reservedIds.some(id=>!identifier(id)))throw new TypeError('Invalid contextual reinforcement reservations');
+    const blocked=new Set(reservedIds),routes=reinforcementRows.filter(r=>r.lesson<=lesson);
+    const known=new Map(routes.flatMap(r=>[...r.foundations,...r.contexts].map(id=>[id,reinforcementItems.get(id)])));
+    // Deduplicate across every known route, not only the requested lesson.
+    const evidence=reinforcementObservation(history,reinforcementItems,now),{latest,seen}=evidence;
+    const activeRoutes=new Set(),pool=[],eligible=new Set(),states={reserved:new Set(),waiting:new Set(),unavailable:new Set(),recovered:new Set()};
+    function reviewState(id){
+      let has,review;
+      if(reviews instanceof Map){has=Map.prototype.has.call(reviews,id);if(has)review=Map.prototype.get.call(reviews,id);}
+      else{const d=Object.getOwnPropertyDescriptor(reviews,id);has=!!d;if(has&&d.enumerable&&Object.hasOwn(d,'value'))review=d.value;}
+      if(!has)return seen.has(id)?{reason:'unavailable'}:{reason:'new',due:now};
+      const d=interopPlain(review)?Object.getOwnPropertyDescriptor(review,'due'):null;
+      if(!d?.enumerable||!Object.hasOwn(d,'value')||!Number.isSafeInteger(d.value)||d.value<0)return {reason:'unavailable'};
+      return d.value>now?{reason:'waiting'}:{reason:'due',due:d.value};
+    }
+    const weak=last=>last&&last.time>=now-30*DAY_MS&&['incorrect','assisted'].includes(last.outcome);
+    for(const route of routes){
+      for(const [sources,targets,targetKind] of [[route.foundations,route.contexts,'context'],[route.contexts,route.foundations,'foundation']]){
+        for(const sourceId of sources){
+          const source=latest.get(sourceId);if(!weak(source))continue;
+          activeRoutes.add(route.id);
+          for(const id of targets){
+            if(blocked.has(id)){states.reserved.add(id);continue;}
+            const last=latest.get(id);
+            if(last?.outcome==='clean'&&last.time>=source.time){states.recovered.add(id);continue;}
+            const state=reviewState(id);if(!['new','due'].includes(state.reason)){states[state.reason].add(id);continue;}
+            const e=known.get(id).exercise;eligible.add(id);
+            pool.push({routeId:route.id,sourceId,id,targetKind,lesson:route.lesson,skill:e.skill,
+              outcome:source.outcome,reason:state.reason,time:source.time,due:state.due});
+          }
+        }
+      }
+    }
+    // Recent unassisted failures first, then assisted; respect due/new and
+    // choose at most one target per route to avoid a narrowly repetitive plan.
+    const cmp=(a,b)=>a<b?-1:a>b?1:0;
+    pool.sort((a,b)=>Number(b.outcome==='incorrect')-Number(a.outcome==='incorrect')||b.time-a.time||
+      Number(b.reason==='due')-Number(a.reason==='due')||a.due-b.due||a.lesson-b.lesson||
+      cmp(a.routeId,b.routeId)||cmp(a.id,b.id)||cmp(a.sourceId,b.sourceId));
+    const selected=[],usedRoutes=new Set(),usedIds=new Set();let newCount=0;
+    for(const row of pool){
+      if(selected.length>=limit)break;
+      if(usedRoutes.has(row.routeId)||usedIds.has(row.id)||row.reason==='new'&&newCount>=newLimit)continue;
+      usedRoutes.add(row.routeId);usedIds.add(row.id);newCount+=Number(row.reason==='new');
+      const {time,due,...proposal}=row;selected.push(proposal);
+    }
+    // Counts describe unique target IDs. An eligible target is not also
+    // counted as blocked if another weak source has a newer observation.
+    const counted=new Set(eligible),counts=Object.fromEntries(Object.entries(states).map(([name,ids])=>{let count=0;for(const id of ids)if(!counted.has(id)){counted.add(id);count++;}return [name+'Count',count];}));
+    return {schemaVersion:'1.0.0',stage,lesson,openRoutes:activeRoutes.size,available:eligible.size,newCount,
+      ...counts,conflictingEvents:evidence.conflicts,selected,limitations:[...reinforceLimitations]};
+  }
+  const reinforcement=Object.freeze({catalogue:reinforcementCatalogue,plan:reinforcementPlan});
+  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;

@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KanaForge contextual reinforcement proposal v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "stage",
+    "lesson",
+    "openRoutes",
+    "available",
+    "newCount",
+    "reservedCount",
+    "waitingCount",
+    "unavailableCount",
+    "recoveredCount",
+    "conflictingEvents",
+    "selected",
+    "limitations"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "stage": {
+      "enum": [
+        "beginner",
+        "expanded"
+      ]
+    },
+    "lesson": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12
+    },
+    "openRoutes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 8
+    },
+    "available": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "newCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 8
+    },
+    "reservedCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "waitingCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unavailableCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "recoveredCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "conflictingEvents": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 50000
+    },
+    "selected": {
+      "type": "array",
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "routeId",
+          "sourceId",
+          "id",
+          "targetKind",
+          "lesson",
+          "skill",
+          "outcome",
+          "reason"
+        ],
+        "properties": {
+          "routeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[A-Za-z0-9_@.:-]+$"
+          },
+          "sourceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[A-Za-z0-9_@.:-]+$"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[A-Za-z0-9_@.:-]+$"
+          },
+          "targetKind": {
+            "enum": [
+              "context",
+              "foundation"
+            ]
+          },
+          "lesson": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "skill": {
+            "enum": [
+              "recognition",
+              "production"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "incorrect",
+              "assisted"
+            ]
+          },
+          "reason": {
+            "enum": [
+              "new",
+              "due"
+            ]
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

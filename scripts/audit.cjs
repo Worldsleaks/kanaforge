@@ -39,9 +39,19 @@ function runAudit(engine=k){
  for(const v of engine.content.variants({stage:'expanded'})){
   const a=byId.get(v.of),b=byId.get(v.id);if(!a||!b||retired(v.of)||retired(v.id)||a.concept!==b.concept||a.stage!==b.stage||a.lesson!==b.lesson||a.skill!==b.skill||a.format!==b.format)issue('invalid-variant',v.id,'Variant no longer matches its frozen source.');
  }
+ const routes=engine.reinforcement.catalogue(),routeIds=new Set(),routeTargets=new Set();
+ for(const r of routes){
+  if(routeIds.has(r.id)||!r.foundations.length||!r.contexts.length)issue('invalid-reinforcement-route',r.id,'Duplicate or empty contextual association.');
+  routeIds.add(r.id);
+  for(const [kind,ids] of [['foundation',r.foundations],['context',r.contexts]])for(const id of ids){
+   const e=byId.get(id);
+   if(routeTargets.has(id)||!e||retired(id)||!examIds.has(id)||e.lesson!==r.lesson||e.stage!=='beginner'||(kind==='context')!==id.startsWith('@kf:cf.p270.'))issue('invalid-reinforcement-target',id,'Context route has duplicate, missing, retired, out-of-scope or misplaced target.');
+   routeTargets.add(id);
+  }
+ }
  const scope=stage=>{const rows=full(stage),current=rows.filter(e=>!retired(e.id));return {active:current.length,historical:rows.length-current.length,exam:engine.exam.catalogue({stage}).length,recognition:current.filter(e=>e.skill==='recognition').length,production:current.filter(e=>e.skill==='production').length};};
  const lessons=Array.from({length:12},(_,i)=>{const lesson=i+1,rows=active.filter(e=>e.lesson===lesson);return {lesson,active:rows.length,recognition:rows.filter(e=>e.skill==='recognition').length,production:rows.filter(e=>e.skill==='production').length,domains:Object.fromEntries(engine.exam.domains().map(d=>[d,rows.filter(e=>e.domain===d).length]))};});
- return {version:engine.version,kind:'structural-not-linguistic-certification',ok:audit.errors.length===0,scopes:{beginner:scope('beginner'),expanded:scope('expanded')},answerChecks:audit.answerChecks,negativeChecks:audit.negativeChecks,sharedPrompts:audit.sharedPrompts,lessons,errors:audit.errors};
+ return {version:engine.version,kind:'structural-not-linguistic-certification',reinforcementRoutes:routes.length,reinforcementTargets:routeTargets.size,ok:audit.errors.length===0,scopes:{beginner:scope('beginner'),expanded:scope('expanded')},answerChecks:audit.answerChecks,negativeChecks:audit.negativeChecks,sharedPrompts:audit.sharedPrompts,lessons,errors:audit.errors};
 }
 module.exports={auditRows,runAudit};
 if(require.main===module){const report=runAudit();console.log(JSON.stringify(report,null,2));if(!report.ok)process.exitCode=1;}
