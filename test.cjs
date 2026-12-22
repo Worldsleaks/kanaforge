@@ -691,11 +691,11 @@ test('reading practice rejects malformed requests and snapshots cannot bypass a 
 
 test('interop export is deterministic, canonical, scoped and free of learner/answer data',()=>{
  const fixture=require('./test-fixtures/interop-baseline-v1.json'),hash=x=>require('node:crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex');
- assert.equal(k.version,'0.28.0');
+ assert.equal(k.version,'0.29.0');
  for(const stage of ['beginner','expanded'])for(let maxLesson=1;maxLesson<=12;maxLesson++){
   const r=k.interop.exportCurriculum({stage,maxLesson});assert.deepEqual(r,k.interop.exportCurriculum({stage,maxLesson}));
   assert.deepEqual(r.counts,{lessons:maxLesson,concepts:maxLesson*3,anchors:maxLesson*12});
-  assert.equal(r.curriculum,'kanaforge-genki-aligned-g1');assert.equal(r.curriculumVersion,'1.0.0');assert.equal(r.schemaVersion,'1.0.0');assert.equal(r.engineVersion,'0.28.0');assert.equal(r.stage,stage);
+  assert.equal(r.curriculum,'kanaforge-genki-aligned-g1');assert.equal(r.curriculumVersion,'1.0.0');assert.equal(r.schemaVersion,'1.0.0');assert.equal(r.engineVersion,'0.29.0');assert.equal(r.stage,stage);
   assert.deepEqual(r.lessons.map(l=>l.lesson),Array.from({length:maxLesson},(_,i)=>i+1));
   const anchors=r.lessons.flatMap(l=>l.concepts.flatMap(c=>{assert.equal(c.anchors.length,4);assert.deepEqual(c.anchors.map(a=>a.skill),['recognition','recognition','production','production']);return c.anchors.map(a=>{assert.deepEqual(Object.keys(a),['id','skill','stage','format']);return a.id;});}));
   assert.equal(new Set(anchors).size,anchors.length);assert.deepEqual(anchors,k.curriculum.catalogue({stage}).filter(x=>x.lesson<=maxLesson&&!k.content.isRetired(x.id)).map(x=>x.id));
@@ -1073,4 +1073,100 @@ test('0.28 real KotobaBridge 0.6.1 common subtitle requests remain compatible, f
   assert.deepEqual(k.reinforcement.plan(history,options).selected,[]);
  }
  assert.equal(JSON.stringify(history),before);
+});
+
+const caD=86400000, caRoutes=()=>k.reinforcement.catalogue();
+const caE=(id,x,time,ok=true,extra={})=>({id,kind:'answer',x,time,ok,rate:ok?'good':'again',...extra});
+const caP=(h,opts={})=>k.contextAssessment.profile(h,{now:68*caD,...opts});
+const caPlan=(h,opts={})=>k.contextAssessment.plan(h,{now:68*caD,...opts});
+const caRow=(p,x)=>p.rows.find(r=>r.id===x);
+test('0.29 frozen catalogue and separate contextual denominators, empty and scoped',()=>{
+ const old=require('./test-fixtures/quality-baseline-v5.json'),hash=x=>require('node:crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex');
+ for(const stage of ['beginner','expanded']){
+  assert.equal(hash([...k.exercises.starter(stage),...k.curriculum.catalogue({stage}),...k.advanced.catalogue({stage})]),old.exerciseCatalogues[stage]);
+  assert.equal(hash(k.exam.catalogue({stage,bank:'cf-270'})),old.examCatalogues[stage]);
+ }
+ assert.equal(hash(caRoutes()),old.routes);
+ const p=caP([]);assert.equal(p.rows.length,25);assert.equal(p.foundations.available,13);assert.equal(p.contexts.available,12);
+ assert.equal(p.pairedCleanRoutes,0);assert.deepEqual(p.horizons,[1,7,30]);assert.equal(p.contextSkills.recognition.available+p.contextSkills.production.available,12);
+ for(const d of p.horizons)assert.deepEqual(p.contexts.horizons[d],{observed:0,confirmed:0,eligible:0,attempts:0,successes:0});
+ assert.equal(caP([],{lesson:1}).rows.length,0);assert.equal(caP([],{lesson:2}).rows.length,2);
+ assert.deepEqual(caPlan([]).selected,[]);
+});
+test('0.29 recall thresholds require clean practice of exact target; foundations never imply contextual retention',()=>{
+ const r=caRoutes()[0],t=r.contexts[0],f=r.foundations[0],h=[caE('a',t,0),caE('b',t,caD),caE('c',t,8*caD),caE('d',t,38*caD)];
+ const p=caP(h),row=caRow(p,t);
+ for(const [d,n] of [[1,3],[7,2],[30,1]])assert.deepEqual(row.horizons[d],{attempts:n,successes:n,current:true,eligible:true});
+ assert.equal(p.foundations.practiced,0);assert.equal(p.contexts.practiced,1);assert.equal(p.contexts.horizons[7].confirmed,1);
+ const paired=caP([caE('a',f,0),caE('b',t,7*caD)]);
+ assert.equal(paired.pairedCleanRoutes,1);assert.equal(paired.contexts.horizons[7].observed,0);
+ assert.equal(caRow(caP([caE('a',t,0),caE('b',t,caD-1)]),t).horizons[1].attempts,0);
+});
+test('0.29 exposure, skips, exams and simultaneous related items interrupt recall intervals',()=>{
+ const r=caRoutes()[0],t=r.contexts[0],f=r.foundations[0],a=caE('a',t,0),b=caE('b',t,7*caD);
+ for(const cue of [{id:'cue',x:f,time:6*caD,kind:'exposure'},{id:'cue',x:f,time:6*caD,kind:'skip'},caE('cue',f,6*caD,true,{exam:true})]){
+  const row=caRow(caP([a,cue,b]),t);assert.equal(row.horizons[1].successes,1);assert.equal(row.horizons[7].attempts,0);
+ }
+ const simultaneous=[a,b,caE('cue',f,7*caD)];
+ assert.equal(caRow(caP(simultaneous),t).horizons[7].attempts,0);
+ assert.deepEqual(caP(simultaneous),caP(simultaneous.slice().reverse()));
+ const skipped=caRow(caP([a,b,{id:'skip',x:f,time:8*caD,kind:'skip'}],{now:9*caD}),t);
+ assert.equal(skipped.horizons[1].eligible,true);assert.equal(skipped.horizons[7].eligible,false);
+});
+test('0.29 failed exam invalidates clean prerequisite until fresh unassisted practice; weak outcomes invalidate current evidence',()=>{
+ const t=caRoutes()[0].contexts[0],base=[caE('a',t,0),caE('b',t,7*caD)];
+ for(const e of [caE('c',t,14*caD,false,{exam:true}),caE('c',t,14*caD,false),caE('c',t,14*caD,true,{assisted:true})]){
+  const h=[...base,e],weak=caRow(caP(h),t);
+  assert.equal(weak.horizons[7].current,false);assert.equal(weak.horizons[7].eligible,false);assert.equal(weak.horizons[7].successes,1);
+  if(e.exam){assert.equal(weak.state,'unconfirmed');assert.equal(weak.attempts,2);}
+  const recovered=caRow(caP([...h,caE('d',t,35*caD)]),t);assert.equal(recovered.horizons[7].successes,1);assert.equal(recovered.horizons[7].eligible,true);
+  assert.equal(caRow(caP([...h,caE('d',t,35*caD),caE('e',t,42*caD)]),t).horizons[7].successes,2);
+ }
+});
+test('0.29 coalesces duplicate buckets, quarantines ID conflicts across scope and rejects contradictory simultaneous evidence',()=>{
+ const r=caRoutes(),t=r[0].contexts[0],other=r.at(-1).contexts[0],a=caE('a',t,0),b=caE('b',t,7*caD);
+ const d=caRow(caP([a,a,b,{...b,id:'copy'}]),t);assert.equal(d.attempts,2);assert.equal(d.horizons[7].successes,1);
+ const conflict=[a,b,caE('a',other,2*caD)];
+ const p=caP(conflict,{lesson:2});assert.equal(p.conflictingEvents,1);assert.equal(p.ambiguousBuckets,1);assert.equal(caRow(p,t).horizons[7].attempts,0);
+ assert.deepEqual(p,caP(conflict.slice().reverse(),{lesson:2}));
+ const contradictory=caP([a,b,caE('c',t,7*caD,false)]);assert.equal(contradictory.ambiguousBuckets,1);assert.equal(caRow(contradictory,t).state,'unconfirmed');
+ assert.equal(caRow(contradictory,t).horizons[7].attempts,0);
+});
+test('0.29 plans only previously clean due contextual items with reservations, breadth and no side effects',()=>{
+ const routes=caRoutes(),ids=routes.flatMap(r=>r.contexts),h=ids.map((x,i)=>caE('private-event-'+i,x,0,true,{response:'PRIVATE ANSWER'}));
+ const reviews=Object.fromEntries(ids.map(x=>[x,{due:0}]));const frozen=JSON.stringify({h,reviews});
+ const p=caPlan(h,{reviews,horizon:30,limit:8});assert.equal(p.eligible,12);assert.equal(p.available,12);assert.equal(p.selected.length,8);
+ assert.equal(new Set(p.selected.map(s=>s.id)).size,8);assert.equal(p.coveredRoutes.length,8);
+ assert.ok(p.skills.recognition>0&&p.skills.production>0);assert.ok(p.selected.every(s=>ids.includes(s.id)));
+ const partial={...reviews,[ids[1]]:{due:69*caD}};delete partial[ids[2]];partial[ids[3]]={due:NaN};
+ const q=caPlan(h,{reviews:new Map(Object.entries(partial)),reserved:[ids[0]],horizon:30});
+ assert.equal(q.reservedCount,1);assert.equal(q.waitingCount,1);assert.equal(q.unavailableCount,2);assert.equal(q.available,8);
+ assert.equal(JSON.stringify({h,reviews}),frozen);assert.ok(!JSON.stringify(caP(h)).includes('PRIVATE ANSWER'));assert.ok(!JSON.stringify(p).includes('private-event'));
+ assert.equal(caPlan(h,{reviews:{}}).available,0);
+});
+test('0.29 input trust and browser-style runtime',()=>{
+ const t=caRoutes()[0].contexts[0],h=[caE('a',t,0)],opts={now:68*caD,reviews:{[t]:{due:0}}};
+ let touched=0;Object.defineProperty(h[0],'response',{get(){touched++;throw Error('private');}});
+ const hostile={};Object.defineProperty(hostile,'due',{enumerable:true,get(){touched++;throw Error('access');}});
+ assert.equal(caPlan(h,{reviews:{[t]:hostile}}).unavailableCount,1);assert.equal(touched,0);
+ assert.throws(()=>caP(Array(1)));assert.throws(()=>caP(Array(50001).fill(null)));assert.throws(()=>caPlan(h,{limit:{valueOf(){touched++;return 1;}}}));assert.throws(()=>caP(h,{unexpected:1}));assert.equal(touched,0);
+ assert.equal(caRow(caP([caE('future',t,69*caD),caE('wrong',t,0,true,{method:'bad'})]),t).state,'unseen');
+ const vm=require('node:vm'),ctx=vm.createContext({});vm.runInContext(require('node:fs').readFileSync(require.resolve('./index.cjs'),'utf8'),ctx);
+ const b=vm.runInContext('JSON.stringify(KanaForge.contextAssessment.plan('+JSON.stringify(h)+','+JSON.stringify(opts)+'))',ctx);
+ assert.deepEqual(JSON.parse(b),k.contextAssessment.plan(h,opts));
+});
+test('0.29 actual native KotobaBridge 0.7.0 envelopes are interoperable without awarding contextual evidence',()=>{
+ const fixture=require('./test-fixtures/kotobabridge-native-game-v1.json');
+ assert.equal(fixture.engineVersion,'0.7.0');assert.equal(fixture.requests.length,3);
+ const history=[],options={now:68*caD,lesson:3};
+ for(const [i,{request}] of fixture.requests.entries()){
+  assert.deepEqual(k.interop.validateContextRequest(request),request);
+  assert.deepEqual(request.conceptIds,[['g1.l02.location'],['g1.l03.polite-verbs'],[]][i]);
+  const plan=k.interop.planContext(history,request,options);
+  assert.deepEqual(plan,k.readingBridge.plan(history,{...options,concepts:request.conceptIds}));
+  assert.equal(plan.selected.length>0,i!==2);
+  assert.equal(k.contextAssessment.profile(history,options).contexts.observed,0);
+  assert.deepEqual(k.contextAssessment.plan(history,options).selected,[]);
+ }
+ assert.deepEqual(history,[]);
 });

@@ -1,7 +1,7 @@
-/* KanaForge 0.28.0 — dependency-free kana catalogue, checking and practice planning. */
+/* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.28.0';
+  const version = '0.29.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -1495,7 +1495,7 @@ const KanaForge = (() => {
   ]);
   // Only read the relevant own data fields. Other history fields, including
   // free-text responses, are never accessed or copied into the proposal.
-  function reinforcementEvent(raw,known,now){
+  function reinforcementEvent(raw,known,now,retention=false){
     if(!interopPlain(raw))return null;
     const event=Object.create(null);
     for(const key of ['id','kind','x','time','ok','rate','assisted','method','exam']){
@@ -1503,12 +1503,12 @@ const KanaForge = (() => {
       if(d){if(!d.enumerable||!Object.hasOwn(d,'value'))return null;event[key]=d.value;}
     }
     const {id,kind,x,time,ok,rate,assisted,method,exam:examination}=event,item=known.get(x);
-    if(!identifier(id)||!item||!Number.isSafeInteger(time)||time<0||time>now||!['answer','exposure'].includes(kind))return null;
-    if(kind==='exposure')return {id,x,time,outcome:'exposure'};
+    if(!identifier(id)||!item||!Number.isSafeInteger(time)||time<0||time>now||!(['answer','exposure'].includes(kind)||retention&&kind==='skip'))return null;
+    if(kind==='exposure'||kind==='skip')return {id,x,time,outcome:'exposure'};
     if(typeof ok!=='boolean'||(method!==undefined&&method!=='kf-'+item.exercise.skill)||
        (assisted!==undefined&&typeof assisted!=='boolean')||(examination!==undefined&&typeof examination!=='boolean')||
        (rate!==undefined&&!['again','hard','good','easy'].includes(rate)))return null;
-    if(examination===true)return {id,x,time,outcome:'exposure'};
+    if(examination===true)return {id,x,time,outcome:retention&&!ok?'exam-incorrect':'exposure'};
     // Contradictory/legacy success is deliberately not clean evidence.
     const outcome=!ok?(rate===undefined||rate==='again'?'incorrect':'unconfirmed'):rate==='again'?'unconfirmed':assisted===true||rate==='hard'?'assisted':
       ['good','easy'].includes(rate)||rate===undefined&&assisted===false?'clean':'unconfirmed';
@@ -1602,6 +1602,160 @@ const KanaForge = (() => {
       ...counts,conflictingEvents:evidence.conflicts,selected,limitations:[...reinforceLimitations]};
   }
   const reinforcement=Object.freeze({catalogue:reinforcementCatalogue,plan:reinforcementPlan});
-  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement});
+  // 0.29: a separate read-only contextual assessment on the 25 existing
+  // curated route targets. No modification of the immutable 144 anchors.
+  const contextualLimitations=Object.freeze([
+    'Distinct foundation and context targets in eight editorial routes, not formal examination, proficiency or proof of transfer.',
+    'Delayed evidence requires prior clean practice on that exact target and an elapsed interval without recorded exposure anywhere in its route.',
+    'Exams, exposures, ambiguous simultaneous records and sync conflicts cannot award clean delayed evidence. Unlogged exposure remains unknown.',
+    'No raw responses, event identifiers, review timestamps, learner credit or scheduling changes are returned.'
+  ]);
+  const contextPlanLimitations=Object.freeze([
+    'Previously clean contextual targets only; a due schedule and elapsed route interval are required.',
+    'Suggestions are not assessment results, reservations or grades. Recompute with current host state before practice.'
+  ]);
+  function contextScope(stage,lesson,now){
+    if(!['beginner','expanded'].includes(stage)||!cfLesson(lesson)||!Number.isSafeInteger(now)||now<0)throw new TypeError('Invalid contextual assessment scope');
+    return reinforcementRows.filter(r=>r.lesson<=lesson);
+  }
+  // Normalize all known route events before scoping so duplicate IDs cannot
+  // escape detection across lessons. Quarantine every conflicting timestamp
+  // instead of allowing an ambiguous copy to contribute an opportunity.
+  function contextTimeline(history,now){
+    const events=new Map(),conflicts=new Set(),byItem=new Map();
+    function add(e,outcome=e.outcome){
+      if(!byItem.has(e.x))byItem.set(e.x,new Map());
+      const times=byItem.get(e.x);
+      if(!times.has(e.time))times.set(e.time,new Set());
+      times.get(e.time).add(outcome);
+    }
+    for(const raw of interopDenseArray(history,50000)){
+      const e=reinforcementEvent(raw,reinforcementItems,now,true);
+      if(!e)continue;
+      if(conflicts.has(e.id)){add(e,'conflict');continue;}
+      const prior=events.get(e.id);
+      if(prior&&(prior.x!==e.x||prior.time!==e.time||prior.outcome!==e.outcome)){
+        events.delete(e.id);conflicts.add(e.id);add(prior,'conflict');add(e,'conflict');continue;
+      }
+      if(!prior)events.set(e.id,e);
+    }
+    for(const e of events.values())add(e);
+    return {byItem,conflictingEvents:conflicts.size};
+  }
+  const contextHorizonRows=()=>Object.fromEntries(assessmentHorizons.map(d=>[d,{attempts:0,successes:0,current:false,eligible:false}]));
+  function contextAssessmentState(history,{stage,lesson,now}){
+    const routes=contextScope(stage,lesson,now),timeline=contextTimeline(history,now);
+    const rows=[],routeRows=[],routeExposure=new Map();let ambiguousBuckets=0;
+    for(const route of routes){
+      const ids=[...route.foundations,...route.contexts],states=new Map(),routeTimes=new Map();
+      for(const id of ids){
+        const {exercise,kind}=reinforcementItems.get(id);
+        states.set(id,{id,routeId:route.id,lesson:route.lesson,kind,skill:exercise.skill,state:'unseen',attempts:0,observations:0,horizons:contextHorizonRows()});
+        for(const [time,outcomes] of timeline.byItem.get(id)||[]){
+          if(!routeTimes.has(time))routeTimes.set(time,new Map());
+          routeTimes.get(time).set(id,outcomes);
+        }
+      }
+      let lastExposure=null;
+      for(const [time,group] of [...routeTimes].sort((a,b)=>a[0]-b[0])){
+        // When related items share a timestamp there is no trustworthy
+        // chronological separation; either answer may follow another cue.
+        const interval=lastExposure===null||group.size>1?0:time-lastExposure;
+        for(const [id,outcomes] of group){
+          const row=states.get(id);row.observations++;
+          if(row.state==='unseen')row.state='exposed';
+          const ambiguous=outcomes.size!==1||outcomes.has('conflict');
+          if(ambiguous){
+            ambiguousBuckets++;row.state='unconfirmed';
+            for(const h of Object.values(row.horizons))h.current=false;
+            continue;
+          }
+          const outcome=outcomes.values().next().value;
+          if(outcome==='exposure')continue;
+          if(outcome==='exam-incorrect'){
+            // A failed examination is not a practice attempt, but it does
+            // invalidate the clean prerequisite until practice re-establishes it.
+            row.state='unconfirmed';
+            for(const h of Object.values(row.horizons))h.current=false;
+            continue;
+          }
+          // Independent opportunity requires previous clean practice of
+          // this exact item, not just another item in its route.
+          if(row.state==='clean')for(const days of assessmentHorizons)if(interval>=days*DAY_MS){
+            const h=row.horizons[days];h.attempts++;
+            if(outcome==='clean'){h.successes++;h.current=true;}
+          }
+          row.attempts++;row.state=outcome;
+          if(outcome!=='clean')for(const h of Object.values(row.horizons))h.current=false;
+        }
+        lastExposure=time;
+      }
+      routeExposure.set(route.id,lastExposure);
+      for(const row of states.values()){
+        for(const days of assessmentHorizons)row.horizons[days].eligible=row.state==='clean'&&lastExposure!==null&&now-lastExposure>=days*DAY_MS;
+        rows.push(row);
+      }
+      const foundations=route.foundations.map(id=>states.get(id)),contexts=route.contexts.map(id=>states.get(id));
+      routeRows.push({id:route.id,lesson:route.lesson,pairedClean:foundations.some(r=>r.state==='clean')&&contexts.some(r=>r.state==='clean'),
+        foundations:summarizeContextAssessment(foundations),contexts:summarizeContextAssessment(contexts)});
+    }
+    return {rows,routeRows,routeExposure,conflictingEvents:timeline.conflictingEvents,ambiguousBuckets};
+  }
+  function summarizeContextAssessment(rows){
+    return {available:rows.length,observed:rows.filter(r=>r.observations>0).length,practiced:rows.filter(r=>r.attempts>0).length,
+      clean:rows.filter(r=>r.state==='clean').length,weak:rows.filter(r=>['incorrect','assisted'].includes(r.state)).length,
+      unconfirmed:rows.filter(r=>r.state==='unconfirmed').length,
+      horizons:Object.fromEntries(assessmentHorizons.map(d=>[d,{observed:rows.filter(r=>r.horizons[d].attempts>0).length,
+        confirmed:rows.filter(r=>r.horizons[d].current).length,eligible:rows.filter(r=>r.horizons[d].eligible).length,
+        attempts:rows.reduce((n,r)=>n+r.horizons[d].attempts,0),successes:rows.reduce((n,r)=>n+r.horizons[d].successes,0)}]))};
+  }
+  function contextAssessmentProfile(history,options={}){
+    const {stage='beginner',lesson=12,now=Date.now()}=interopOptions(options,['stage','lesson','now']);
+    const {rows,routeRows,conflictingEvents,ambiguousBuckets}=contextAssessmentState(history,{stage,lesson,now});
+    const foundations=rows.filter(r=>r.kind==='foundation'),contexts=rows.filter(r=>r.kind==='context');
+    return {schemaVersion:'1.0.0',stage,lesson,horizons:assessmentHorizons.slice(),pairedCleanRoutes:routeRows.filter(r=>r.pairedClean).length,
+      foundations:summarizeContextAssessment(foundations),contexts:summarizeContextAssessment(contexts),
+      contextSkills:Object.fromEntries(['recognition','production'].map(skill=>[skill,summarizeContextAssessment(contexts.filter(r=>r.skill===skill))])),
+      conflictingEvents,ambiguousBuckets,routes:routeRows,rows,limitations:[...contextualLimitations]};
+  }
+  function contextAssessmentPlan(history,options={}){
+    const {stage='beginner',lesson=12,now=Date.now(),horizon=7,limit=8,reviews={},reserved=[]}=interopOptions(options,['stage','lesson','now','horizon','limit','reviews','reserved']);
+    if(!assessmentHorizons.includes(horizon)||!Number.isInteger(limit)||limit<1||limit>12||
+       !(interopPlain(reviews)||reviews instanceof Map))throw new TypeError('Invalid contextual assessment plan bounds');
+    const reservedIds=interopDenseArray(reserved,10000);
+    if(reservedIds.some(id=>!identifier(id)))throw new TypeError('Invalid contextual assessment reservations');
+    const {rows,routeExposure}=contextAssessmentState(history,{stage,lesson,now});
+    const eligible=rows.filter(r=>r.kind==='context'&&r.horizons[horizon].eligible);
+    const blocked=new Set(reservedIds),pool=[];
+    let reservedCount=0,waitingCount=0,unavailableCount=0;
+    for(const row of eligible){
+      if(blocked.has(row.id)){reservedCount++;continue;}
+      let review;
+      if(reviews instanceof Map)review=Map.prototype.get.call(reviews,row.id);
+      else{
+        const d=Object.getOwnPropertyDescriptor(reviews,row.id);
+        if(d?.enumerable&&Object.hasOwn(d,'value'))review=d.value;
+      }
+      const due=interopPlain(review)?Object.getOwnPropertyDescriptor(review,'due'):null;
+      // These are previously practiced targets. No schedule means unknown,
+      // not automatically due. Never invoke caller accessors or coercion.
+      if(!due?.enumerable||!Object.hasOwn(due,'value')||!Number.isSafeInteger(due.value)||due.value<0){unavailableCount++;continue;}
+      if(due.value>now){waitingCount++;continue;}
+      pool.push({...row,due:due.value,exposure:routeExposure.get(row.routeId)});
+    }
+    const available=pool.length,selected=[],routeCounts=new Map(),lessonCounts=new Map(),skills={recognition:0,production:0};
+    const count=(m,key)=>m.get(key)||0,cmp=(a,b)=>a<b?-1:a>b?1:0;
+    while(pool.length&&selected.length<limit){
+      pool.sort((a,b)=>count(lessonCounts,a.lesson)-count(lessonCounts,b.lesson)||
+        count(routeCounts,a.routeId)-count(routeCounts,b.routeId)||skills[a.skill]-skills[b.skill]||
+        a.exposure-b.exposure||a.due-b.due||a.lesson-b.lesson||cmp(a.id,b.id));
+      const q=pool.shift();selected.push({id:q.id,routeId:q.routeId,lesson:q.lesson,skill:q.skill,horizon,reason:'delayed-contextual-recall'});
+      routeCounts.set(q.routeId,count(routeCounts,q.routeId)+1);lessonCounts.set(q.lesson,count(lessonCounts,q.lesson)+1);skills[q.skill]++;
+    }
+    return {schemaVersion:'1.0.0',stage,lesson,horizon,eligible:eligible.length,available,reservedCount,waitingCount,unavailableCount,
+      selected,coveredRoutes:[...routeCounts.keys()].sort(),skills,limitations:[...contextPlanLimitations]};
+  }
+  const contextAssessment=Object.freeze({horizons:()=>assessmentHorizons.slice(),profile:contextAssessmentProfile,plan:contextAssessmentPlan});
+  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;

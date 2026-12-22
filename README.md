@@ -2,6 +2,23 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — emblem of an anvil, notebook and vermilion brushstroke" width="220"></p>
 
+## 0.29.0 — Contextual retention
+
+An opt-in assessment separates **13 foundation targets and 12 contextual
+targets** in the eight existing editorial routes. Report delayed recall at
+1, 7 and 30 days, separately for recognition and production in context.
+Recorded exposure to a related target resets the route interval; a clean
+foundation result never grants a contextual result.
+
+`contextAssessment.profile(history, options)` reports evidence and
+eligibility; `contextAssessment.plan(history, options)` suggests only
+previously clean, due contextual targets with a sufficient interval.
+No scheduling changes, automatic credit, new exercises, or new exam bank.
+The 0.28 catalogues and cf-270 bank are frozen byte-for-byte.
+
+[API and interpretation](docs/CONTEXTUAL-ASSESSMENT.md) ·
+[Deep scan](docs/AUDIT-0.29.0.md)
+
 ## 0.28.0 — Adaptive contextual reinforcement
 
 Eight manually curated, bidirectional routes connect 25 existing

@@ -1,0 +1,49 @@
+{
+  "engineVersion": "0.7.0",
+  "sourceCommit": "b91a33a08ed75cbdf4ee60e26b038376417b8ef9",
+  "requests": [
+    {
+      "name": "station.question",
+      "request": {
+        "conceptIds": [
+          "g1.l02.location"
+        ],
+        "limitations": [
+          "Explicit candidate associations only, not a diagnosis of a difficulty.",
+          "No text, candidate identity, spans, learner history or practice credit is included."
+        ],
+        "mappingVersion": "1.0.0",
+        "schemaVersion": "1.0.0",
+        "selectionCount": 1
+      }
+    },
+    {
+      "name": "school.routine",
+      "request": {
+        "conceptIds": [
+          "g1.l03.polite-verbs"
+        ],
+        "limitations": [
+          "Explicit candidate associations only, not a diagnosis of a difficulty.",
+          "No text, candidate identity, spans, learner history or practice credit is included."
+        ],
+        "mappingVersion": "1.0.0",
+        "schemaVersion": "1.0.0",
+        "selectionCount": 1
+      }
+    },
+    {
+      "name": "station.thanks",
+      "request": {
+        "conceptIds": [],
+        "limitations": [
+          "Explicit candidate associations only, not a diagnosis of a difficulty.",
+          "No text, candidate identity, spans, learner history or practice credit is included."
+        ],
+        "mappingVersion": "1.0.0",
+        "schemaVersion": "1.0.0",
+        "selectionCount": 0
+      }
+    }
+  ]
+}

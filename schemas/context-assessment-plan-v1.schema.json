@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KanaForge contextual assessment plan v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "stage": {
+      "enum": [
+        "beginner",
+        "expanded"
+      ]
+    },
+    "lesson": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12
+    },
+    "horizon": {
+      "enum": [
+        1,
+        7,
+        30
+      ]
+    },
+    "eligible": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "available": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "reservedCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "waitingCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unavailableCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "selected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^@kf:"
+          },
+          "routeId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lesson": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "skill": {
+            "enum": [
+              "recognition",
+              "production"
+            ]
+          },
+          "horizon": {
+            "enum": [
+              1,
+              7,
+              30
+            ]
+          },
+          "reason": {
+            "const": "delayed-contextual-recall"
+          }
+        },
+        "required": [
+          "id",
+          "routeId",
+          "lesson",
+          "skill",
+          "horizon",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 12
+    },
+    "coveredRoutes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "maxItems": 8,
+      "uniqueItems": true
+    },
+    "skills": {
+      "type": "object",
+      "properties": {
+        "recognition": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "production": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "recognition",
+        "production"
+      ],
+      "additionalProperties": false
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "stage",
+    "lesson",
+    "horizon",
+    "eligible",
+    "available",
+    "reservedCount",
+    "waitingCount",
+    "unavailableCount",
+    "selected",
+    "coveredRoutes",
+    "skills",
+    "limitations"
+  ],
+  "additionalProperties": false
+}

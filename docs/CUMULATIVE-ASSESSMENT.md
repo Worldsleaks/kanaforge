@@ -37,3 +37,5 @@ offer practice through existing workshop controls with transparent feedback.
 
 No raw responses are read, persisted or returned. No existing item, grade,
 bank, routes, scheduler or mastery anchors have been changed.
+
+For the separate opt-in contextual subset and route-exposure retention rules in 0.29, see [Contextual assessment](CONTEXTUAL-ASSESSMENT.md). The existing cumulative assessment is unchanged.
