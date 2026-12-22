@@ -52,9 +52,20 @@ function runAudit(engine=k){
  const contextual=engine.contextAssessment.profile([],{now:0});
  const contextIds=new Set(contextual.rows.map(r=>r.id));
  if(contextIds.size!==routeTargets.size||contextual.rows.length!==routeTargets.size||[...routeTargets].some(id=>!contextIds.has(id))||contextual.foundations.available+contextual.contexts.available!==routeTargets.size||contextual.pairedCleanRoutes!==0||contextual.rows.some(r=>r.state!=='unseen'||r.attempts||r.observations)||engine.contextAssessment.plan([],{now:0}).selected.length)issue('invalid-context-assessment','context-assessment','Empty assessment or denominator does not match explicit route targets.');
+ const probes=engine.novelAssessment.catalogue(),probeRows=probes.map(p=>engine.novelAssessment.item(p.id)),probeAudit=auditRows(probeRows,{engine});
+ const ordinaryPrompts=new Set(all.map(e=>key(e.prompt)));
+ for(const p of probes){
+  const route=routes.find(r=>r.id===p.routeId),e=engine.novelAssessment.item(p.id);
+  if(!route||!route.foundations.includes(p.foundation)||!route.contexts.includes(p.context)||[p.foundation,p.context].some(id=>byId.get(id)?.skill!==p.skill)||
+     byId.has(p.id)||examIds.has(p.id)||ordinaryPrompts.has(key(e.prompt))||e.skill!==p.skill||e.lesson!==p.lesson||
+     e.format==='text'&&[p.foundation,p.context].some(id=>byId.get(id).answers.some(a=>e.answers.includes(a))))issue('invalid-novel-probe',p.id,'Held-out probe has invalid prerequisites, leakage or repeated production answer.');
+ }
+ for(const err of probeAudit.errors)issue(err.code,err.id,err.detail);
+ const novel=engine.novelAssessment.profile([],{now:0});
+ if(probes.length!==8||novel.totals.available!==probes.length||novel.totals.seen!==0||engine.novelAssessment.plan([],{now:0}).selected.length)issue('invalid-novel-denominator','novel','Held-out probe scope is invalid.');
  const scope=stage=>{const rows=full(stage),current=rows.filter(e=>!retired(e.id));return {active:current.length,historical:rows.length-current.length,exam:engine.exam.catalogue({stage}).length,recognition:current.filter(e=>e.skill==='recognition').length,production:current.filter(e=>e.skill==='production').length};};
  const lessons=Array.from({length:12},(_,i)=>{const lesson=i+1,rows=active.filter(e=>e.lesson===lesson);return {lesson,active:rows.length,recognition:rows.filter(e=>e.skill==='recognition').length,production:rows.filter(e=>e.skill==='production').length,domains:Object.fromEntries(engine.exam.domains().map(d=>[d,rows.filter(e=>e.domain===d).length]))};});
- return {version:engine.version,kind:'structural-not-linguistic-certification',reinforcementRoutes:routes.length,reinforcementTargets:routeTargets.size,contextAssessmentFoundations:contextual.foundations.available,contextAssessmentContexts:contextual.contexts.available,ok:audit.errors.length===0,scopes:{beginner:scope('beginner'),expanded:scope('expanded')},answerChecks:audit.answerChecks,negativeChecks:audit.negativeChecks,sharedPrompts:audit.sharedPrompts,lessons,errors:audit.errors};
+ return {version:engine.version,kind:'structural-not-linguistic-certification',reinforcementRoutes:routes.length,reinforcementTargets:routeTargets.size,contextAssessmentFoundations:contextual.foundations.available,contextAssessmentContexts:contextual.contexts.available,novelProbes:probes.length,novelProbeAnswerChecks:probeAudit.answerChecks,novelProbeNegativeChecks:probeAudit.negativeChecks,ok:audit.errors.length===0,scopes:{beginner:scope('beginner'),expanded:scope('expanded')},answerChecks:audit.answerChecks,negativeChecks:audit.negativeChecks,sharedPrompts:audit.sharedPrompts,lessons,errors:audit.errors};
 }
 module.exports={auditRows,runAudit};
 if(require.main===module){const report=runAudit();console.log(JSON.stringify(report,null,2));if(!report.ok)process.exitCode=1;}

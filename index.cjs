@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.29.0';
+  const version = '0.30.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -1621,7 +1621,7 @@ const KanaForge = (() => {
   // Normalize all known route events before scoping so duplicate IDs cannot
   // escape detection across lessons. Quarantine every conflicting timestamp
   // instead of allowing an ambiguous copy to contribute an opportunity.
-  function contextTimeline(history,now){
+  function contextTimeline(history,now,known=reinforcementItems,normalize=reinforcementEvent){
     const events=new Map(),conflicts=new Set(),byItem=new Map();
     function add(e,outcome=e.outcome){
       if(!byItem.has(e.x))byItem.set(e.x,new Map());
@@ -1630,7 +1630,7 @@ const KanaForge = (() => {
       times.get(e.time).add(outcome);
     }
     for(const raw of interopDenseArray(history,50000)){
-      const e=reinforcementEvent(raw,reinforcementItems,now,true);
+      const e=normalize(raw,known,now,true);
       if(!e)continue;
       if(conflicts.has(e.id)){add(e,'conflict');continue;}
       const prior=events.get(e.id);
@@ -1756,6 +1756,169 @@ const KanaForge = (() => {
       selected,coveredRoutes:[...routeCounts.keys()].sort(),skills,limitations:[...contextPlanLimitations]};
   }
   const contextAssessment=Object.freeze({horizons:()=>assessmentHorizons.slice(),profile:contextAssessmentProfile,plan:contextAssessmentPlan});
-  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment});
+  // 0.30: held-out contextual probes are deliberately isolated from all
+  // ordinary practice, curriculum and exam pools. Each uses two explicit
+  // same-skill prerequisites rather than assuming coverage implies transfer.
+  const novelDefinitions=[
+    ['distance','@kf:g1.l02.location.2','@kf:cf.p270.dialogue.station-directions.q2',
+      'En una tienda, preguntas por el paraguas. Te responden: かさは あそこです。 ¿Dónde está?',
+      ['Allí, lejos de ambos','Aquí, junto al interlocutor','Ahí, cerca de ti'],0,
+      'あそこ señala un lugar lejos de ambos interlocutores.'],
+    ['routine-nonpast','@kf:g1.l03.polite-verbs.2','@kf:cf.p270.grammar.school-routine.r1',
+      'Tu compañera dice: まいあさ ろくじに おちゃを のみます。 ¿Qué cuenta?',
+      ['Que ayer tomó té a las seis','Que toma té a las seis cada mañana','Que nunca toma té por la mañana'],1,
+      'まいあさ significa cada mañana; のみます es no pasado cortés.'],
+    ['routine-negative','@kf:g1.l03.polite-verbs.3','@kf:cf.p270.grammar.school-routine.p1',
+      'Hoy no ves una película. Completa solo el verbo cortés negativo no pasado de みる: きょうは えいがを ___。',
+      ['みません'],null,'みる (ichidan) usa み + ません para el negativo cortés no pasado.'],
+    ['past-affirmative','@kf:g1.l04.past-polite.1','@kf:cf.p270.dialogue.yesterday-library.q1',
+      'Al hablar de ayer, alguien dice: きのう くつを かいました。 ¿Qué hizo?',
+      ['Comprará zapatos','No compró zapatos','Compró zapatos'],2,
+      'かいました es pasado cortés afirmativo de かう; きのう significa ayer.'],
+    ['past-negative','@kf:g1.l04.past-polite.4','@kf:cf.p270.grammar.library-past.p1',
+      'Ayer no bebiste agua. Completa solo el verbo のむ en pasado cortés negativo: きのうは みずを ___。',
+      ['のみませんでした'],null,'のむ: のみ + ませんでした expresa que no se realizó la acción en el pasado.'],
+    ['te-mu','@kf:verb.nomu.te','@kf:cf.p270.grammar.cafe-request.p1',
+      'En una visita, ves que alguien está cansado y le pides que descanse. Completa solo la forma て de やすむ: ここで ___ ください。',
+      ['やすんで'],null,'Los godan terminados en む forman て con んで; やすんでください es una petición.'],
+    ['ongoing-recognition','@kf:g1.l07.progressive.1','@kf:cf.p270.grammar.home-progressive.r1',
+      'Llamas a una amiga y dice: いま べんきょうしています。 ¿Qué está haciendo?',
+      ['Va a estudiar mañana','Está estudiando','Ya terminó de estudiar'],1,
+      'べんきょうしています describe aquí una actividad en curso: estudiar.'],
+    ['ongoing-production','@kf:g1.l07.progressive.3','@kf:cf.p270.grammar.home-progressive.p1',
+      'Estás hablando con un amigo en este momento. Completa solo la forma cortés て + います de はなす: いま ともだちと ___。',
+      ['はなしています'],null,'はなす → はなして + います expresa aquí la actividad en curso.']
+  ];
+  const novelFamily=routeId=>routeId.startsWith('routine-')?'polite-nonpast':routeId.startsWith('past-')?'polite-past':
+    routeId.startsWith('ongoing-')?'ongoing':routeId;
+  const novelProbes=new Map(),novelKnown=new Map(reinforcementItems);
+  for(const [routeId,foundation,context,prompt,answers,correct,explanation] of novelDefinitions){
+    const route=reinforcementRows.find(r=>r.id===routeId),skill=correct===null?'production':'recognition';
+    if(!route||!route.foundations.includes(foundation)||!route.contexts.includes(context)||
+      [foundation,context].some(id=>reinforcementItems.get(id).exercise.skill!==skill))throw Error('Invalid novel probe prerequisites: '+routeId);
+    const id='@kf:probe.p300.'+routeId,choices=answers.map((label,i)=>({id:'opt-'+i,label}));
+    const exercise=defineExercise({id,concept:reinforcementItems.get(foundation).exercise.concept,lesson:route.lesson,stage:'beginner',skill,
+      type:skill==='recognition'?'reading':'conjugation',domain:skill==='recognition'?'reading':'conjugation',difficulty:2,prompt,
+      format:skill==='recognition'?'choice':'text',...(correct===null?{normalizer:'ja',answers}:{options:choices,answers:[choices[correct].id]}),
+      hint:'Solo después de la primera respuesta: revisa la terminación verbal o el contexto.',explanation});
+    if(exam.item(id)||novelProbes.has(id))throw Error('Novel probe leaked into existing bank: '+id);
+    const item=cfFreeze({id,routeId,family:novelFamily(routeId),lesson:route.lesson,skill,foundation,context,exercise});
+    novelProbes.set(id,item);novelKnown.set(id,{exercise,kind:'probe'});
+  }
+  const novelLimitations=Object.freeze([
+    'Eight held-out editorial probes, not a standardized transfer test or JLPT score.',
+    'A qualifying first recorded independent answer needs clean same-skill prerequisites and a recorded family-wide exposure gap; unlogged exposure is unknown.',
+    'Any prior recorded probe exposure consumes novelty; repeated practice never changes first-outcome evidence.',
+    'Opt-in suggestions and outcome-only summaries; no automatic credit, reservation or scheduling.'
+  ]);
+  const novelCatalog=()=>[...novelProbes.values()].map(({exercise,...row})=>({...row}));
+  const novelItem=id=>novelProbes.has(id)?JSON.parse(JSON.stringify(novelProbes.get(id).exercise)):null;
+  function novelQuestion(id){
+    const p=novelProbes.get(id);if(!p)return null;
+    const {exercise:e}=p;
+    return {id:e.id,lesson:e.lesson,skill:e.skill,format:e.format,prompt:e.prompt,...(e.options?{options:e.options.map(o=>({...o}))}:{})};
+  }
+  function novelGrade(id,response,options={}){
+    const p=novelProbes.get(id),{assisted}=interopOptions(options,['assisted']);
+    if(!p||typeof assisted!=='boolean')throw new TypeError('Known probe and explicit assistance flag required');
+    return gradeExercise(p.exercise,response,{assisted});
+  }
+  function novelEvent(raw,known,now){
+    let e=reinforcementEvent(raw,known,now,true);
+    if(!e&&interopPlain(raw)){
+      // Even malformed grade metadata must not make a recorded holdout
+      // encounter look fresh or preserve a possibly stale prerequisite. Read only the identity and exposure fields.
+      const fields=Object.create(null);
+      for(const k of ['id','kind','x','time']){
+        const d=Object.getOwnPropertyDescriptor(raw,k);
+        if(!d?.enumerable||!Object.hasOwn(d,'value'))return null;
+        fields[k]=d.value;
+      }
+      const {id,kind,x,time}=fields;
+      if(known.has(x)&&identifier(id)&&['answer','exposure','skip'].includes(kind)&&Number.isSafeInteger(time)&&time>=0&&time<=now)
+        e={id,x,time,outcome:'unconfirmed'};
+    }
+    if(!e||!novelProbes.has(e.x))return e;
+    if(['clean','incorrect'].includes(e.outcome)){
+      // For a new holdout result require explicit unassisted reporting,
+      // not a legacy success or unknown assistance flag.
+      const d=Object.getOwnPropertyDescriptor(raw,'assisted');
+      if(d?.value===true)e.outcome='assisted';
+      else if(d?.value!==false)e.outcome='unconfirmed';
+    }
+    return e;
+  }
+  const novelHorizons=(interval)=>assessmentHorizons.filter(d=>interval>=d*DAY_MS);
+  function novelState(history,{stage,lesson,now}){
+    contextScope(stage,lesson,now);
+    const timeline=contextTimeline(history,now,novelKnown,novelEvent),rows=[];
+    for(const probe of novelProbes.values()){
+      if(probe.lesson>lesson)continue;
+      const familyRoutes=reinforcementRows.filter(r=>novelFamily(r.id)===probe.family),times=new Map(),states=new Map();
+      const familyIds=[...familyRoutes.flatMap(r=>[...r.foundations,...r.contexts]),...[...novelProbes.values()].filter(p=>p.family===probe.family).map(p=>p.id)];
+      for(const id of familyIds){
+        for(const [time,outcomes] of timeline.byItem.get(id)||[]){
+          if(!times.has(time))times.set(time,new Map());
+          times.get(time).set(id,outcomes);
+        }
+      }
+      let last=null,firstOutcome='unseen',qualifiedHorizons=[],observations=0;
+      const ready=()=>states.get(probe.foundation)==='clean'&&states.get(probe.context)==='clean';
+      for(const [time,group] of [...times].sort((a,b)=>a[0]-b[0])){
+        const target=group.get(probe.id),interval=last===null||group.size>1?0:time-last;
+        // Evaluate the probe before updating same-time prerequisite records.
+        if(target){
+          observations++;
+          if(observations===1){
+            firstOutcome=target.size!==1||target.has('conflict')?'unconfirmed':target.values().next().value;
+            if(firstOutcome==='exam-incorrect')firstOutcome='exposure';
+            if(ready()&&['clean','incorrect'].includes(firstOutcome))qualifiedHorizons=novelHorizons(interval);
+          }
+        }
+        for(const [id,outcomes] of group){
+          if(id===probe.id)continue;
+          const outcome=outcomes.size!==1||outcomes.has('conflict')?'unconfirmed':outcomes.values().next().value;
+          if(outcome==='exposure')continue;
+          states.set(id,outcome==='exam-incorrect'?'unconfirmed':outcome);
+        }
+        last=time;
+      }
+      const eligibleHorizons=observations===0&&ready()&&last!==null?novelHorizons(now-last):[];
+      rows.push({id:probe.id,routeId:probe.routeId,family:probe.family,lesson:probe.lesson,skill:probe.skill,observations,firstOutcome,
+        qualifiedHorizons,eligibleHorizons});
+    }
+    return {rows,conflictingEvents:timeline.conflictingEvents};
+  }
+  function novelSummary(rows){
+    return {available:rows.length,seen:rows.filter(r=>r.observations>0).length,
+      horizons:Object.fromEntries(assessmentHorizons.map(d=>[d,{eligible:rows.filter(r=>r.eligibleHorizons.includes(d)).length,
+        attempted:rows.filter(r=>r.qualifiedHorizons.includes(d)).length,passed:rows.filter(r=>r.qualifiedHorizons.includes(d)&&r.firstOutcome==='clean').length}]))};
+  }
+  function novelProfile(history,options={}){
+    const {stage='beginner',lesson=12,now=Date.now()}=interopOptions(options,['stage','lesson','now']);
+    const {rows,conflictingEvents}=novelState(history,{stage,lesson,now});
+    return {schemaVersion:'1.0.0',stage,lesson,horizons:[...assessmentHorizons],totals:novelSummary(rows),
+      skills:Object.fromEntries(['recognition','production'].map(skill=>[skill,novelSummary(rows.filter(r=>r.skill===skill))])),
+      conflictingEvents,rows,limitations:[...novelLimitations]};
+  }
+  function novelPlan(history,options={}){
+    const {stage='beginner',lesson=12,now=Date.now(),horizon=7,limit=4,reserved=[]}=interopOptions(options,['stage','lesson','now','horizon','limit','reserved']);
+    if(!assessmentHorizons.includes(horizon)||!Number.isInteger(limit)||limit<1||limit>8)throw new TypeError('Invalid novel assessment plan bounds');
+    const ids=interopDenseArray(reserved,10000);
+    if(ids.some(id=>!identifier(id)))throw new TypeError('Invalid reservations');
+    const blocked=new Set(ids),{rows}=novelState(history,{stage,lesson,now});
+    const eligible=rows.filter(r=>r.eligibleHorizons.includes(horizon)),pool=eligible.filter(r=>!blocked.has(r.id));
+    const selected=[],lessons=new Map(),families=new Set(),skills={recognition:0,production:0},available=pool.length;
+    const cmp=(a,b)=>a<b?-1:a>b?1:0;
+    while(pool.length&&selected.length<limit){
+      pool.sort((a,b)=>(lessons.get(a.lesson)||0)-(lessons.get(b.lesson)||0)||skills[a.skill]-skills[b.skill]||a.lesson-b.lesson||cmp(a.id,b.id));
+      const q=pool.shift();if(families.has(q.family))continue;families.add(q.family);selected.push({id:q.id,routeId:q.routeId,family:q.family,lesson:q.lesson,skill:q.skill,horizon,reason:'first-recorded-context-probe'});
+      lessons.set(q.lesson,(lessons.get(q.lesson)||0)+1);skills[q.skill]++;
+    }
+    return {schemaVersion:'1.0.0',stage,lesson,horizon,eligible:eligible.length,available,reservedCount:eligible.length-available,
+      selected,skills,limitations:[...novelLimitations]};
+  }
+  const novelAssessment=Object.freeze({catalogue:novelCatalog,item:novelItem,question:novelQuestion,grade:novelGrade,profile:novelProfile,plan:novelPlan});
+  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;

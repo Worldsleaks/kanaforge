@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.30.0 — 2026-12-22
+
+- Eight isolated held-out contextual probes (four recognition, four production) covering the eight curated routes; opt-in plans, answer-free presentation, canonical grading and first-outcome evidence at 1/7/30 days.
+- Hotfixes: malformed recorded encounters consume novelty, same-family cues reset intervals, one selection per family, explicit assistance required for independent outcomes. Repeated answers, skips, exams and conflicting records cannot award novelty.
+- 0.29 ordinary catalogues, cf-270 bank, routes and contextual baseline frozen; validate actual KotobaBridge 0.7.1 native edge envelopes. [Audit](docs/AUDIT-0.30.0.md).
+
 ## 0.29.0 — 2026-12-22
 
 - Add read-only contextual assessment: independent foundation/context and recognition/production denominators, delayed recall at 1/7/30 days, eight editorial routes and 25 frozen targets.

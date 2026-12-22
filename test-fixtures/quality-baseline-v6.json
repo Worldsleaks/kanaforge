@@ -1,0 +1,13 @@
+{
+  "version": "0.29.0",
+  "exerciseCatalogues": {
+    "beginner": "0ec6e02b9be624ea43d7ca0ff7d9e8222ad1fecbb41feb1302d29dde41ada224",
+    "expanded": "d146f2f279412d4419bf415e1f0f465f4303fa61715cda20e694762eae9e0880"
+  },
+  "examCatalogues": {
+    "beginner": "9c4ad15d8f8041ecf3f3fd715f14e5247e8e7ff2922b51324fabbeb56369619f",
+    "expanded": "444a567e4f60cb9cf3a4b72221cfe9bfa13485210c469f700991a75b4e721a5d"
+  },
+  "routes": "42ce9b321b5e4d1aca6c116785cce09afbdfca1c2376e83a37b86d2056076271",
+  "assessment": "a507b4ad37be302b8ccc3a1558dac5b461716437c36182448b6bfd680a639146"
+}

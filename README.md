@@ -2,6 +2,23 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — emblem of an anvil, notebook and vermilion brushstroke" width="220"></p>
 
+## 0.30.0 — First-recorded contextual transfer checks
+
+Eight separately curated held-out questions: four recognition, four production,
+outside the ordinary practice catalogue, exam bank and scheduler. Each requires
+explicit clean same-skill foundation and contextual prerequisites, with a
+recorded family-wide exposure interval of 1, 7 or 30 days.
+
+`novelAssessment.plan(history, options)` suggests never-recorded probes only.
+`question(id)` omits answers and teaching feedback, `grade(id, response,
+{assisted: false})` grades against the canonical item, and `profile` reports
+first independent observations. A repeat cannot turn a failed first encounter
+into a success. No automatic credit, reservation or scheduling.
+
+The ordinary catalogue and cf-270 bank are unchanged. Public probes are an
+editorial pilot, not secure secret questions or evidence of general proficiency.
+[API and limits](docs/NOVEL-ASSESSMENT.md) · [Deep scan](docs/AUDIT-0.30.0.md).
+
 ## 0.29.0 — Contextual retention
 
 An opt-in assessment separates **13 foundation targets and 12 contextual

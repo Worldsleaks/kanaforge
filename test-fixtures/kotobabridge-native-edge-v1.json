@@ -1,0 +1,64 @@
+{
+  "engineVersion": "0.7.1",
+  "sourceCommit": "98684550f468dc6e94f9fac6b77116cf5beb22ca",
+  "requests": [
+    {
+      "name": "library.past",
+      "request": {
+        "conceptIds": [
+          "g1.l04.past-polite"
+        ],
+        "limitations": [
+          "Explicit candidate associations only, not a diagnosis of a difficulty.",
+          "No text, candidate identity, spans, learner history or practice credit is included."
+        ],
+        "mappingVersion": "1.0.0",
+        "schemaVersion": "1.0.0",
+        "selectionCount": 1
+      }
+    },
+    {
+      "name": "tea.request",
+      "request": {
+        "conceptIds": [
+          "g1.l06.te-form"
+        ],
+        "limitations": [
+          "Explicit candidate associations only, not a diagnosis of a difficulty.",
+          "No text, candidate identity, spans, learner history or practice credit is included."
+        ],
+        "mappingVersion": "1.0.0",
+        "schemaVersion": "1.0.0",
+        "selectionCount": 1
+      }
+    },
+    {
+      "name": "school.past",
+      "request": {
+        "conceptIds": [
+          "g1.l04.past-polite"
+        ],
+        "limitations": [
+          "Explicit candidate associations only, not a diagnosis of a difficulty.",
+          "No text, candidate identity, spans, learner history or practice credit is included."
+        ],
+        "mappingVersion": "1.0.0",
+        "schemaVersion": "1.0.0",
+        "selectionCount": 1
+      }
+    },
+    {
+      "name": "lexical.ambiguity",
+      "request": {
+        "conceptIds": [],
+        "limitations": [
+          "Explicit candidate associations only, not a diagnosis of a difficulty.",
+          "No text, candidate identity, spans, learner history or practice credit is included."
+        ],
+        "mappingVersion": "1.0.0",
+        "schemaVersion": "1.0.0",
+        "selectionCount": 0
+      }
+    }
+  ]
+}

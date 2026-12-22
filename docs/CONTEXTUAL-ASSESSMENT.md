@@ -64,3 +64,5 @@ outcome logging and scheduling. This is not a psychometrically validated test.
 KotobaBridge native game context envelopes can be passed explicitly to
 `interop.planContext`; a selection alone never creates assessment evidence.
 No changes are required to an existing host unless it opts into the new API.
+
+For the separate first-recorded novel-context pilot (0.30), see [Novel assessment](NOVEL-ASSESSMENT.md). The 0.29 retention API remains unchanged.

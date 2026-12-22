@@ -691,11 +691,11 @@ test('reading practice rejects malformed requests and snapshots cannot bypass a 
 
 test('interop export is deterministic, canonical, scoped and free of learner/answer data',()=>{
  const fixture=require('./test-fixtures/interop-baseline-v1.json'),hash=x=>require('node:crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex');
- assert.equal(k.version,'0.29.0');
+ assert.equal(k.version,'0.30.0');
  for(const stage of ['beginner','expanded'])for(let maxLesson=1;maxLesson<=12;maxLesson++){
   const r=k.interop.exportCurriculum({stage,maxLesson});assert.deepEqual(r,k.interop.exportCurriculum({stage,maxLesson}));
   assert.deepEqual(r.counts,{lessons:maxLesson,concepts:maxLesson*3,anchors:maxLesson*12});
-  assert.equal(r.curriculum,'kanaforge-genki-aligned-g1');assert.equal(r.curriculumVersion,'1.0.0');assert.equal(r.schemaVersion,'1.0.0');assert.equal(r.engineVersion,'0.29.0');assert.equal(r.stage,stage);
+  assert.equal(r.curriculum,'kanaforge-genki-aligned-g1');assert.equal(r.curriculumVersion,'1.0.0');assert.equal(r.schemaVersion,'1.0.0');assert.equal(r.engineVersion,'0.30.0');assert.equal(r.stage,stage);
   assert.deepEqual(r.lessons.map(l=>l.lesson),Array.from({length:maxLesson},(_,i)=>i+1));
   const anchors=r.lessons.flatMap(l=>l.concepts.flatMap(c=>{assert.equal(c.anchors.length,4);assert.deepEqual(c.anchors.map(a=>a.skill),['recognition','recognition','production','production']);return c.anchors.map(a=>{assert.deepEqual(Object.keys(a),['id','skill','stage','format']);return a.id;});}));
   assert.equal(new Set(anchors).size,anchors.length);assert.deepEqual(anchors,k.curriculum.catalogue({stage}).filter(x=>x.lesson<=maxLesson&&!k.content.isRetired(x.id)).map(x=>x.id));
@@ -1169,4 +1169,113 @@ test('0.29 actual native KotobaBridge 0.7.0 envelopes are interoperable without 
   assert.deepEqual(k.contextAssessment.plan(history,options).selected,[]);
  }
  assert.deepEqual(history,[]);
+});
+
+const np=k.novelAssessment,nD=86400000,nRoutes=()=>np.catalogue();
+const nE=(x,id,time,ok=true,extra={})=>({id,x,time,kind:'answer',ok,rate:ok?'good':'again',assisted:false,...extra});
+const nBase=(r,t=0)=>[nE(r.foundation,r.routeId+'-f',t),nE(r.context,r.routeId+'-c',t)];
+const nP=(h,opts={})=>np.profile(h,{now:40*nD,...opts});
+const nPlan=(h,opts={})=>np.plan(h,{now:40*nD,...opts});
+const nRow=(h,r,opts={})=>nP(h,opts).rows.find(q=>q.id===r.id);
+test('0.30 isolated held-out catalogue and golden answers; complete 0.29 catalogue, bank, routes and assessment unchanged',()=>{
+ const old=require('./test-fixtures/quality-baseline-v6.json'),hash=x=>require('crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex');
+ for(const stage of ['beginner','expanded']){
+  assert.equal(hash([...k.exercises.starter(stage),...k.curriculum.catalogue({stage}),...k.advanced.catalogue({stage})]),old.exerciseCatalogues[stage]);
+  assert.equal(hash(k.exam.catalogue({stage,bank:'cf-270'})),old.examCatalogues[stage]);
+ }
+ assert.equal(hash(k.reinforcement.catalogue()),old.routes);assert.equal(hash(k.contextAssessment.profile([],{now:0})),old.assessment);
+ const expected=['opt-0','opt-1','みません','opt-2','のみませんでした','やすんで','opt-1','はなしています'];
+ const routes=nRoutes();assert.equal(routes.length,8);assert.equal(new Set(routes.map(r=>r.id)).size,8);
+ assert.equal(routes.filter(r=>r.skill==='production').length,4);assert.equal(new Set(routes.map(r=>r.family)).size,5);
+ for(const [i,r] of routes.entries()){
+  const e=np.item(r.id);assert.equal(e.id,r.id);assert.equal(e.skill,r.skill);assert.equal(k.exam.item(r.id),null);
+  assert.deepEqual(e.answers,[expected[i]]);assert.ok(k.exercises.grade(e,expected[i]).unassisted);assert.equal(k.exercises.grade(e,expected[i],{assisted:true}).unassisted,false);
+  assert.ok(!k.exercises.grade(e,e.format==='choice'?e.options.find(o=>o.id!==expected[i]).id:'∅').correct);
+  for(const id of [r.foundation,r.context]){const source=k.exam.item(id);assert.equal(source.skill,r.skill);assert.equal(source.lesson,r.lesson);
+   if(e.format==='text')assert.ok(!source.answers.includes(expected[i]),'production answer repeats its prerequisite');}
+  e.prompt='tampered';assert.notEqual(np.item(r.id).prompt,'tampered');
+ }
+ assert.equal(np.item('unknown'),null);assert.deepEqual(nPlan([]).selected,[]);assert.equal(nP([]).totals.available,8);assert.equal(nP([],{lesson:1}).rows.length,0);
+});
+test('0.30 distinct same-skill prerequisites required, thresholds exact and family-wide exposure reset',()=>{
+ const r=nRoutes()[1],sibling=nRoutes()[2],h=nBase(r),one=[h[0]];
+ assert.equal(nPlan(one).eligible,0);assert.equal(nPlan(h,{now:7*nD-1}).eligible,0);assert.equal(nPlan(h,{now:7*nD}).eligible,1);
+ assert.deepEqual(nRow(h,r,{now:30*nD}).eligibleHorizons,[1,7,30]);
+ assert.equal(nPlan([...h,nE(sibling.foundation,'related',6*nD)],{now:7*nD}).eligible,0);
+ assert.equal(nPlan([...h,nE(r.context,'weak',2*nD,false)]).eligible,0);
+ assert.equal(nPlan([...h,nE(r.context,'exam',2*nD,false,{exam:true})]).eligible,0);
+ assert.equal(nPlan([...h,nE(r.context,'bad-grade',2*nD,true,{method:'wrong'})]).eligible,0);
+ const other=nRoutes()[0];assert.equal(nPlan([...h,nE(other.foundation,'other',6*nD)],{now:7*nD}).eligible,1);
+});
+test('0.30 first independent outcome only; nested thresholds, incorrect cannot be rescued by repeat',()=>{
+ const r=nRoutes()[0],h=nBase(r),good=nE(r.id,'first',30*nD),wrong=nE(r.id,'first',30*nD,false);
+ const p=nP([...h,good]);assert.deepEqual(p.rows[0].qualifiedHorizons,[1,7,30]);assert.deepEqual(p.totals.horizons[30],{eligible:0,attempted:1,passed:1});
+ assert.deepEqual(nRow([...h,wrong,nE(r.id,'later',31*nD)],r).qualifiedHorizons,[1,7,30]);
+ assert.equal(nP([...h,wrong,nE(r.id,'later',31*nD)]).totals.horizons[30].passed,0);
+ assert.equal(nRow([...h,good,nE(r.id,'later',31*nD,false)],r).firstOutcome,'clean');
+ assert.equal(nPlan([...h,good]).eligible,0);
+ const early=nRow([...h,nE(r.id,'early',nD-1),nE(r.id,'late',30*nD)],r);assert.equal(early.firstOutcome,'clean');assert.deepEqual(early.qualifiedHorizons,[]);
+});
+test('0.30 skipped, exposed, assisted, exam and malformed first encounters consume novelty without credit',()=>{
+ const r=nRoutes()[0],h=nBase(r);
+ for(const first of [
+  {id:'a',kind:'skip',x:r.id,time:7*nD},{id:'a',kind:'exposure',x:r.id,time:7*nD},
+  nE(r.id,'a',7*nD,true,{assisted:true,rate:'hard'}),nE(r.id,'a',7*nD,false,{assisted:true}),
+  nE(r.id,'a',7*nD,true,{exam:true}),nE(r.id,'a',7*nD,false,{exam:true}),
+  nE(r.id,'a',7*nD,true,{assisted:undefined}),nE(r.id,'a',7*nD,true,{method:'bad'}),
+  nE(r.id,'a',7*nD,true,{rate:'bad'})
+ ]){
+  const events=[...h,first,nE(r.id,'retry',30*nD)],row=nRow(events,r);
+  assert.deepEqual(row.qualifiedHorizons,[]);assert.equal(row.observations,2);assert.equal(nPlan(events).eligible,0);
+ }
+});
+test('0.30 contradictory copies, related simultaneous cues and sync conflicts cannot grant novelty',()=>{
+ const [r,s]=nRoutes(),h=nBase(r),a=nE(r.id,'x',7*nD);
+ assert.equal(nRow([...h,a,a,{...a,id:'copy'}],r).observations,1);
+ const conflict=[...h,a,{...a,x:s.foundation,time:8*nD}];
+ assert.equal(nP(conflict,{lesson:2}).conflictingEvents,1);assert.equal(nRow(conflict,r).firstOutcome,'unconfirmed');assert.deepEqual(nRow(conflict,r).qualifiedHorizons,[]);
+ const cue=[...h,a,nE(r.context,'cue',7*nD)];
+ assert.deepEqual(nRow(cue,r).qualifiedHorizons,[]);assert.deepEqual(nP(cue),nP(cue.slice().reverse()));
+ const contradictory=[...h,a,nE(r.id,'different',7*nD,false)];assert.equal(nRow(contradictory,r).firstOutcome,'unconfirmed');
+});
+test('0.30 family diversification, reservations, immutable inputs and separate recognition/production',()=>{
+ const routes=nRoutes(),h=routes.flatMap(r=>nBase(r)),before=JSON.stringify(h),p=nPlan(h,{horizon:30,limit:8});
+ assert.equal(p.eligible,8);assert.equal(p.available,8);assert.equal(p.selected.length,5);assert.equal(new Set(p.selected.map(q=>q.family)).size,5);
+ assert.ok(p.skills.recognition>0&&p.skills.production>0);assert.equal(JSON.stringify(h),before);
+ const q=nPlan(h,{reserved:[routes[0].id],limit:8});assert.equal(q.reservedCount,1);assert.equal(q.available,7);assert.equal(q.selected.length,4);
+ const p2=nP([...h,nE(routes[0].id,'r',30*nD),nE(routes[2].id,'p',30*nD)]);
+ assert.equal(p2.skills.recognition.horizons[30].passed,1);assert.equal(p2.skills.production.horizons[30].passed,1);
+ assert.equal(nPlan([...h,nE(routes[1].id,'new-related',39*nD)],{horizon:7}).selected.some(x=>x.family==='polite-nonpast'),false);
+});
+test('0.30 strict bounded inputs, no raw answers read, browser parity and legacy planners unaffected',()=>{
+ const r=nRoutes()[0],h=nBase(r),opts={now:40*nD};let touched=0;
+ Object.defineProperty(h[0],'response',{get(){touched++;throw Error('private');}});
+ assert.equal(nPlan(h).eligible,1);assert.equal(touched,0);assert.throws(()=>nP(Array(1)));assert.throws(()=>nP(Array(50001).fill(null)));
+ assert.throws(()=>nP(h,{extra:1}));assert.throws(()=>nPlan(h,{horizon:2}));assert.throws(()=>nPlan(h,{reserved:[{}]}));assert.equal(touched,0);
+ const vm=require('node:vm'),ctx=vm.createContext({});vm.runInContext(require('fs').readFileSync(require.resolve('./index.cjs'),'utf8'),ctx);
+ const b=vm.runInContext('JSON.stringify(KanaForge.novelAssessment.plan('+JSON.stringify(h)+','+JSON.stringify(opts)+'))',ctx);assert.deepEqual(JSON.parse(b),np.plan(h,opts));
+ const before=k.contextAssessment.profile(h,opts),after=k.contextAssessment.profile([...h,nE(r.id,'probe',7*nD)],opts);assert.deepEqual(before,after);
+ assert.ok(!JSON.stringify(nP(h)).includes('response'));assert.ok(!JSON.stringify(nPlan(h)).includes(r.routeId+'-f'));
+});
+test('0.30 presentation payload does not expose answer keys or post-answer feedback; grading uses canonical probe',()=>{
+ for(const r of nRoutes()){
+  const e=np.item(r.id),q=np.question(r.id);
+  assert.deepEqual(Object.keys(q).sort(),(e.options?['id','lesson','skill','format','prompt','options']:['id','lesson','skill','format','prompt']).sort());
+  assert.equal(q.prompt,e.prompt);if(q.options){q.options[0].label='tampered';assert.notEqual(np.question(r.id).options[0].label,'tampered');}
+  const grade=np.grade(r.id,e.answers[0],{assisted:false});assert.equal(grade.unassisted,true);
+  assert.equal(np.grade(r.id,e.answers[0],{assisted:true}).unassisted,false);
+  assert.throws(()=>np.grade(r.id,e.answers[0]));assert.throws(()=>np.grade(r.id,e.answers[0],{assisted:'false'}));
+ }
+ assert.equal(np.question('bogus'),null);
+});
+test('0.30 real KotobaBridge 0.7.1 native edge envelopes never confer held-out evidence',()=>{
+ const fixture=require('./test-fixtures/kotobabridge-native-edge-v1.json'),expected=[['g1.l04.past-polite'],['g1.l06.te-form'],['g1.l04.past-polite'],[]],h=[];
+ assert.equal(fixture.engineVersion,'0.7.1');assert.equal(fixture.requests.length,4);
+ for(const [i,{request}] of fixture.requests.entries()){
+  assert.deepEqual(k.interop.validateContextRequest(request),request);assert.deepEqual(request.conceptIds,expected[i]);
+  const options={now:40*nD,lesson:6};
+  assert.deepEqual(k.interop.planContext(h,request,options),k.readingBridge.plan(h,{...options,concepts:request.conceptIds}));
+  assert.equal(np.profile(h,options).totals.seen,0);assert.deepEqual(np.plan(h,options).selected,[]);
+ }
+ assert.deepEqual(h,[]);
 });

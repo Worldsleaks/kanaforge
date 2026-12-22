@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KanaForge novel contextual assessment plan v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "stage": {
+      "enum": [
+        "beginner",
+        "expanded"
+      ]
+    },
+    "lesson": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12
+    },
+    "horizon": {
+      "enum": [
+        1,
+        7,
+        30
+      ]
+    },
+    "eligible": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "available": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "reservedCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "selected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^@kf:probe\\.p300\\.[a-z-]+$"
+          },
+          "routeId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "family": {
+            "enum": [
+              "distance",
+              "polite-nonpast",
+              "polite-past",
+              "te-mu",
+              "ongoing"
+            ]
+          },
+          "lesson": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "skill": {
+            "enum": [
+              "recognition",
+              "production"
+            ]
+          },
+          "horizon": {
+            "enum": [
+              1,
+              7,
+              30
+            ]
+          },
+          "reason": {
+            "const": "first-recorded-context-probe"
+          }
+        },
+        "required": [
+          "id",
+          "routeId",
+          "family",
+          "lesson",
+          "skill",
+          "horizon",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 5
+    },
+    "skills": {
+      "type": "object",
+      "properties": {
+        "recognition": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "production": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "recognition",
+        "production"
+      ],
+      "additionalProperties": false
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "stage",
+    "lesson",
+    "horizon",
+    "eligible",
+    "available",
+    "reservedCount",
+    "selected",
+    "skills",
+    "limitations"
+  ],
+  "additionalProperties": false
+}

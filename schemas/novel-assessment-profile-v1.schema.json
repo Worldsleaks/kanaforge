@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KanaForge novel contextual assessment profile v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "stage": {
+      "enum": [
+        "beginner",
+        "expanded"
+      ]
+    },
+    "lesson": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12
+    },
+    "horizons": {
+      "const": [
+        1,
+        7,
+        30
+      ]
+    },
+    "totals": {
+      "$ref": "#/$defs/summary"
+    },
+    "skills": {
+      "type": "object",
+      "properties": {
+        "recognition": {
+          "$ref": "#/$defs/summary"
+        },
+        "production": {
+          "$ref": "#/$defs/summary"
+        }
+      },
+      "required": [
+        "recognition",
+        "production"
+      ],
+      "additionalProperties": false
+    },
+    "conflictingEvents": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^@kf:probe\\.p300\\.[a-z-]+$"
+          },
+          "routeId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "family": {
+            "enum": [
+              "distance",
+              "polite-nonpast",
+              "polite-past",
+              "te-mu",
+              "ongoing"
+            ]
+          },
+          "lesson": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "skill": {
+            "enum": [
+              "recognition",
+              "production"
+            ]
+          },
+          "observations": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "firstOutcome": {
+            "enum": [
+              "unseen",
+              "clean",
+              "incorrect",
+              "assisted",
+              "exposure",
+              "unconfirmed"
+            ]
+          },
+          "qualifiedHorizons": {
+            "type": "array",
+            "items": {
+              "enum": [
+                1,
+                7,
+                30
+              ]
+            },
+            "maxItems": 3,
+            "uniqueItems": true
+          },
+          "eligibleHorizons": {
+            "type": "array",
+            "items": {
+              "enum": [
+                1,
+                7,
+                30
+              ]
+            },
+            "maxItems": 3,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "routeId",
+          "family",
+          "lesson",
+          "skill",
+          "observations",
+          "firstOutcome",
+          "qualifiedHorizons",
+          "eligibleHorizons"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 8
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "stage",
+    "lesson",
+    "horizons",
+    "totals",
+    "skills",
+    "conflictingEvents",
+    "rows",
+    "limitations"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "summary": {
+      "type": "object",
+      "properties": {
+        "available": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "seen": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "horizons": {
+          "type": "object",
+          "properties": {
+            "1": {
+              "type": "object",
+              "properties": {
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "attempted": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "passed": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "eligible",
+                "attempted",
+                "passed"
+              ],
+              "additionalProperties": false
+            },
+            "7": {
+              "type": "object",
+              "properties": {
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "attempted": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "passed": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "eligible",
+                "attempted",
+                "passed"
+              ],
+              "additionalProperties": false
+            },
+            "30": {
+              "type": "object",
+              "properties": {
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "attempted": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "passed": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "eligible",
+                "attempted",
+                "passed"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "1",
+            "7",
+            "30"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "available",
+        "seen",
+        "horizons"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
