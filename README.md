@@ -1,6 +1,6 @@
 # KanaForge · かな
 
-<p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — emblem of an anvil, notebook and vermilion brushstroke" width="220"></p>
+<p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
 ## 0.32.1 — Evidence consistency and offline integration pilot
 
