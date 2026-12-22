@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.27.0 — 2026-12-22
+
+- Original beginner contextual reinforcement: five everyday dialogues, ten comprehension questions and eight contextual grammar targets (four recognition, four production).
+- Append-only p270; current bank cf-270 adds 18 exercises while preserving previous rows, banks, 144 anchors, 24 transfer variants and history.
+- Hotfix: opt-in strict reading evidence rejects fabricated or punctuation-only source quotes, multi-turn fragments and inconsistent aggregate/per-turn translations. Legacy explanations remain untouched.
+- Verified minimal context envelopes from actual KotobaBridge 0.6.0 subtitle examples against the existing planner. No automatic credit. [Audit](docs/AUDIT-0.27.0.md).
+
 ## 0.26.0 — 2026-12-22
 
 - Thirteen contextual vocabulary and grammar replacements in `p260`: disambiguate homophones, lend/borrow direction, state of knowledge, nominalization, full/contracted explanatory forms and requested reading/form.

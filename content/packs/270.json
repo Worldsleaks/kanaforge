@@ -1,0 +1,361 @@
+{
+  "schema": 1,
+  "id": "p270",
+  "title": "Content Factory · Situaciones cotidianas",
+  "dialogues": [
+    {
+      "id": "station-directions",
+      "lesson": 2,
+      "title": "Preguntar por la estación",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "すみません。えきは どこですか。",
+          "translation": "Disculpe. ¿Dónde está la estación?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "えきは あそこです。",
+          "translation": "La estación está allí, lejos de ambos."
+        },
+        {
+          "speaker": "A",
+          "japanese": "ありがとうございます。",
+          "translation": "Muchas gracias."
+        }
+      ],
+      "translation": "A: Disculpe. ¿Dónde está la estación?\nB: La estación está allí, lejos de ambos.\nA: Muchas gracias.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué lugar busca A?",
+          "correct": "La estación",
+          "distractors": [
+            "La escuela",
+            "La biblioteca"
+          ],
+          "evidence": "えきは どこですか。"
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Dónde indica B que está?",
+          "correct": "Allí, lejos de ambos",
+          "distractors": [
+            "Aquí, junto a B",
+            "Ahí, cerca de A"
+          ],
+          "evidence": "えきは あそこです。"
+        }
+      ]
+    },
+    {
+      "id": "school-morning",
+      "lesson": 3,
+      "title": "Antes de clase",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "なんじに がっこうに いきますか。",
+          "translation": "¿A qué hora vas a la escuela?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "しちじに がっこうに いきます。",
+          "translation": "Voy a la escuela a las siete."
+        },
+        {
+          "speaker": "A",
+          "japanese": "わたしは はちじに いきます。",
+          "translation": "Yo voy a las ocho."
+        }
+      ],
+      "translation": "A: ¿A qué hora vas a la escuela?\nB: Voy a la escuela a las siete.\nA: Yo voy a las ocho.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿A qué hora va B a la escuela?",
+          "correct": "A las siete",
+          "distractors": [
+            "A las seis",
+            "A las ocho"
+          ],
+          "evidence": "しちじに がっこうに いきます。"
+        },
+        {
+          "id": "q2",
+          "prompt": "¿A qué hora va A?",
+          "correct": "A las ocho",
+          "distractors": [
+            "A las siete",
+            "A las nueve"
+          ],
+          "evidence": "わたしは はちじに いきます。"
+        }
+      ]
+    },
+    {
+      "id": "yesterday-library",
+      "lesson": 4,
+      "title": "Una tarde en la biblioteca",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "きのう としょかんに いきましたか。",
+          "translation": "¿Fuiste ayer a la biblioteca?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "はい。ほんを よみました。",
+          "translation": "Sí. Leí un libro."
+        },
+        {
+          "speaker": "A",
+          "japanese": "わたしは いきませんでした。",
+          "translation": "Yo no fui."
+        }
+      ],
+      "translation": "A: ¿Fuiste ayer a la biblioteca?\nB: Sí. Leí un libro.\nA: Yo no fui.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué hizo B ayer?",
+          "correct": "Leyó un libro",
+          "distractors": [
+            "Compró un libro",
+            "Escribió un libro"
+          ],
+          "evidence": "ほんを よみました。"
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Quién no fue a la biblioteca?",
+          "correct": "A",
+          "distractors": [
+            "B",
+            "Ambos"
+          ],
+          "evidence": "わたしは いきませんでした。"
+        }
+      ]
+    },
+    {
+      "id": "tea-order",
+      "lesson": 6,
+      "title": "Pedir té y decidir dónde tomarlo",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "すみません。おちゃを ください。",
+          "translation": "Disculpe. Un té, por favor."
+        },
+        {
+          "speaker": "B",
+          "japanese": "はい、どうぞ。",
+          "translation": "Sí, aquí tiene."
+        },
+        {
+          "speaker": "A",
+          "japanese": "ここで おちゃを のみます。",
+          "translation": "Tomaré el té aquí."
+        }
+      ],
+      "translation": "A: Disculpe. Un té, por favor.\nB: Sí, aquí tiene.\nA: Tomaré el té aquí.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué pide A?",
+          "correct": "Té",
+          "distractors": [
+            "Agua",
+            "Leche"
+          ],
+          "evidence": "おちゃを ください。"
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Dónde va a tomarlo?",
+          "correct": "Aquí",
+          "distractors": [
+            "En casa",
+            "En la estación"
+          ],
+          "evidence": "ここで おちゃを のみます。"
+        }
+      ]
+    },
+    {
+      "id": "home-phone",
+      "lesson": 7,
+      "title": "En casa, por teléfono",
+      "turns": [
+        {
+          "speaker": "A",
+          "japanese": "いま なにを していますか。",
+          "translation": "¿Qué estás haciendo ahora?"
+        },
+        {
+          "speaker": "B",
+          "japanese": "うちで ごはんを たべています。",
+          "translation": "Estoy comiendo en casa."
+        },
+        {
+          "speaker": "A",
+          "japanese": "わたしは おんがくを きいています。",
+          "translation": "Yo estoy escuchando música."
+        }
+      ],
+      "translation": "A: ¿Qué estás haciendo ahora?\nB: Estoy comiendo en casa.\nA: Yo estoy escuchando música.",
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": "¿Qué está haciendo B?",
+          "correct": "Está comiendo",
+          "distractors": [
+            "Está cocinando",
+            "Está leyendo"
+          ],
+          "evidence": "うちで ごはんを たべています。"
+        },
+        {
+          "id": "q2",
+          "prompt": "¿Qué está haciendo A?",
+          "correct": "Está escuchando música",
+          "distractors": [
+            "Está viendo una película",
+            "Está estudiando"
+          ],
+          "evidence": "わたしは おんがくを きいています。"
+        }
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "id": "school-routine",
+      "lesson": 3,
+      "title": "Rutina y presente cortés",
+      "explanation": "いきます expresa una acción no pasada en estilo cortés. Con una hora y un destino, に marca la hora concreta y puede marcar el destino. いきません expresa la negación.",
+      "prerequisites": [
+        "g1.l03.polite-verbs",
+        "g1.l03.time-destination"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "Un estudiante dice しちじに がっこうに いきます。 ¿Qué indica?",
+          "correct": "Va a la escuela a las siete",
+          "distractors": [
+            "Fue a la escuela a las siete",
+            "No va a la escuela a las siete"
+          ],
+          "hint": "Fíjate en la terminación ます y la hora."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Hoy no vas a la escuela. Completa solo el verbo cortés negativo no pasado de いく: きょうは がっこうに ___。",
+          "answers": [
+            "いきません"
+          ],
+          "hint": "Cambia ます por ません en いきます."
+        }
+      ]
+    },
+    {
+      "id": "library-past",
+      "lesson": 4,
+      "title": "Contar lo que no hiciste ayer",
+      "explanation": "El pasado cortés afirmativo termina en ました y el negativo en ませんでした. いきました significa fui; いきませんでした, no fui.",
+      "prerequisites": [
+        "g1.l04.past-polite"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "Te preguntan por ayer. ¿Cuál respuesta expresa que no fuiste a la biblioteca?",
+          "correct": "きのう としょかんに いきませんでした",
+          "distractors": [
+            "きのう としょかんに いきました",
+            "きのう としょかんに いきます"
+          ],
+          "hint": "Combina negación y pasado cortés."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Ayer no leíste. Completa solo el verbo よむ en pasado cortés negativo: きのうは ほんを ___。",
+          "answers": [
+            "よみませんでした"
+          ],
+          "hint": "La base cortés es よみ; añade ませんでした."
+        }
+      ]
+    },
+    {
+      "id": "cafe-request",
+      "lesson": 6,
+      "title": "Una petición cortés en el café",
+      "explanation": "Para solicitar una acción, la forma て seguida de ください expresa una petición. まつ cambia a まって; まってください significa espere, por favor. Para pedir un objeto se puede usar sustantivo + をください.",
+      "prerequisites": [
+        "g1.l06.te-form"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "El dependiente dice ちょっと まってください。 ¿Qué pide?",
+          "correct": "Que espere un momento",
+          "distractors": [
+            "Que se siente un momento",
+            "Que pague ahora"
+          ],
+          "hint": "まつ significa esperar."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Pide que alguien lea el menú, usando よむ. Completa solo la forma て del verbo: これを ___ ください。",
+          "answers": [
+            "よんで"
+          ],
+          "hint": "よむ es godan; la terminación む cambia a んで."
+        }
+      ]
+    },
+    {
+      "id": "home-progressive",
+      "lesson": 7,
+      "title": "Decir qué estás haciendo ahora",
+      "explanation": "Con acciones en curso, la forma て + います puede indicar una acción que está ocurriendo. Con いま y una actividad como comer o escuchar música, el contexto indica que ocurre ahora.",
+      "prerequisites": [
+        "g1.l07.progressive",
+        "g1.l06.te-form"
+      ],
+      "recognition": [
+        {
+          "id": "r1",
+          "prompt": "Al teléfono oyes いま おんがくを きいています。 ¿Qué sucede?",
+          "correct": "Está escuchando música ahora",
+          "distractors": [
+            "Escuchó música ayer",
+            "No escucha música ahora"
+          ],
+          "hint": "いま y ています indican la acción en curso en este contexto."
+        }
+      ],
+      "production": [
+        {
+          "id": "p1",
+          "prompt": "Estás comiendo ahora. Escribe solo la forma cortés て + います de たべる: いま ごはんを ___。",
+          "answers": [
+            "たべています"
+          ],
+          "hint": "たべる es ichidan: たべて + います."
+        }
+      ]
+    }
+  ],
+  "readingEvidence": "verbatim"
+}

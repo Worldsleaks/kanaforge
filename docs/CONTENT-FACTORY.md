@@ -21,3 +21,13 @@ The full factory is independent of historical exam banks. Each release appends a
 ## Guided study records (0.15)
 
 A pack may contain `guides` (non-scored). One guide per existing curriculum anchor, with explicit `id`, `lesson`, `concept` (existing anchor ID), `goal`, `pattern`, `explanation`, `pitfall` and exactly two `examples` (`japanese`, `translation`, exact substring `focus`, explanatory `note`). Every displayed field must be compatible with the beginner kana stage. A guide's stable `cf.<pack>.guide.<id>` is a study-record identifier, never an exercise key. `content.guides({lesson,stage,concept})` returns the immutable records; `content.record(id)` can resolve them. Guide coverage is reported separately from scored targets. See GUIDED-STUDY.md.
+
+### Optional verbatim reading evidence (0.27.0)
+
+A new pack may specify `"readingEvidence": "verbatim"`. For dialogue or
+passage questions, the evidence must quote an exact Japanese substring of
+one turn or passage, and include Japanese script. For dialogues, the
+aggregate translation must equal the ordered turn translations joined by
+newlines as `speaker + ": " + translation`. The guard verifies source
+grounding and data consistency, not linguistic truth or answer uniqueness.
+Earlier packs retain their historical explanatory evidence and scoring.

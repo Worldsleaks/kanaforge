@@ -1,0 +1,11 @@
+{
+  "version": "0.26.0",
+  "exerciseCatalogues": {
+    "beginner": "de2e810cd0f80be4d3de5036269f46908287061ce9545e7898e4c827a9c46a84",
+    "expanded": "78d4ceff67741f9a83d213c950f18711941f46c27517a296bc7f765105258e59"
+  },
+  "examCatalogues": {
+    "beginner": "7e40112fe182a5c2758dd558cffeaa57bc901ce2638b342966606606a11c12fd",
+    "expanded": "2ae2a7ad599c99510c89abf3d047e7e2650eb21cf9d7326a7ab0044ae41293d8"
+  }
+}

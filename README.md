@@ -2,6 +2,23 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — emblem of an anvil, notebook and vermilion brushstroke" width="220"></p>
 
+## 0.27.0 — Everyday Japanese in context
+
+Five new original beginner dialogues (station, school, library, tea order
+and a phone call at home), ten explicit comprehension questions and eight
+contextual grammar targets on polite forms, past negation, requests and
+ongoing actions. All 18 new targets are kana-stage compatible.
+
+The active catalogue reaches **2,191 beginner / 2,561 expanded** with
+29 dialogues and 77 supplementary grammar topics. Current exam bank
+`cf-270` appends the 18 targets without modifying any earlier row or bank.
+The new opt-in strict reading-evidence rule requires a verbatim Japanese
+quote in one dialogue turn and consistent per-turn translations. The
+KotobaBridge 0.6.0 subtitle context envelopes interoperate with the existing
+read-only canonical practice request flow; no automatic learner credit.
+
+[Editorial and technical deep scan](docs/AUDIT-0.27.0.md)
+
 ## 0.26.0 — Contextual vocabulary and grammar precision
 
 Thirteen existing beginner exercises receive append-only corrections:

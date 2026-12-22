@@ -1,0 +1,51 @@
+{
+  "engineVersion": "0.6.0",
+  "sourceCommit": "81348d557af1dcf9ad8e6278c5fd029806a2975b",
+  "requests": [
+    {
+      "name": "srt-cue-0",
+      "request": {
+        "schemaVersion": "1.0.0",
+        "mappingVersion": "1.0.0",
+        "selectionCount": 1,
+        "conceptIds": [
+          "g1.l02.location"
+        ],
+        "limitations": [
+          "Explicit candidate associations only, not a diagnosis of a difficulty.",
+          "No text, candidate identity, spans, learner history or practice credit is included."
+        ]
+      }
+    },
+    {
+      "name": "srt-cue-2",
+      "request": {
+        "schemaVersion": "1.0.0",
+        "mappingVersion": "1.0.0",
+        "selectionCount": 1,
+        "conceptIds": [
+          "g1.l03.polite-verbs"
+        ],
+        "limitations": [
+          "Explicit candidate associations only, not a diagnosis of a difficulty.",
+          "No text, candidate identity, spans, learner history or practice credit is included."
+        ]
+      }
+    },
+    {
+      "name": "vtt-cue-2",
+      "request": {
+        "schemaVersion": "1.0.0",
+        "mappingVersion": "1.0.0",
+        "selectionCount": 1,
+        "conceptIds": [
+          "g1.l03.polite-verbs"
+        ],
+        "limitations": [
+          "Explicit candidate associations only, not a diagnosis of a difficulty.",
+          "No text, candidate identity, spans, learner history or practice credit is included."
+        ]
+      }
+    }
+  ]
+}

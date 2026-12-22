@@ -214,7 +214,7 @@ test('personalized practice prioritizes actual errors, fresh related variants, c
 test('versioned exam bank and branch reconciliation: confirmed prefix, incompatible suffix, recovery',()=>{
  const v1={...k.exam.create([],{seed:123,lesson:12,length:20}),version:1};delete v1.bank;
  const v2=k.exam.create([],{seed:123,lesson:12,length:20});
- assert.equal(v2.bank,'cf-260');assert.deepEqual(k.exam.replay(v1),k.exam.replay({...v2,bank:'g1-060'}));
+ assert.equal(v2.bank,'cf-270');assert.deepEqual(k.exam.replay(v1),k.exam.replay({...v2,bank:'g1-060'}));
  const branch=(outcome,n)=>{let a=[],p='';for(let i=0;i<n;i++){let q=k.exam.replay(v1,a).next; a.push({id:q.id,outcome,step:i,path:p,key:outcome+i});p+=outcome==='correct'?'c':'i';}return a};
  const win=branch('correct',3),lose=branch('incorrect',10);
  let r=k.exam.reconcile(v1,[...win,...lose]);assert.equal(r.state.completed,3);assert.equal(r.path,'ccc');assert.equal(r.discarded,10);
@@ -297,7 +297,7 @@ test('historical exam banks remain byte-for-byte unchanged across releases',()=>
 
 
 test('N5 expansion covers all 12 lessons and keeps mastery anchors separate',()=>{
- const c=k.content;const coverage=c.coverage();assert.equal(c.words({stage:'expanded'}).length,544);assert.equal(c.concepts({stage:'expanded'}).length,73);assert.equal(c.passages({stage:'expanded'}).length,37);assert.equal(c.catalogue({stage:'expanded'}).filter(e=>['p090','p100'].some(p=>e.id.startsWith('@kf:cf.'+p+'.'))).length,1235);
+ const c=k.content;const coverage=c.coverage();assert.equal(c.words({stage:'expanded'}).length,544);assert.equal(c.concepts({stage:'expanded'}).length,77);assert.equal(c.passages({stage:'expanded'}).length,37);assert.equal(c.catalogue({stage:'expanded'}).filter(e=>['p090','p100'].some(p=>e.id.startsWith('@kf:cf.'+p+'.'))).length,1235);
  assert.ok(coverage.every(l=>l.words>=35&&l.concepts>=4&&l.passages>=2&&l.recognition&&l.production));
  assert.equal(k.curriculum.lessons().flatMap(l=>l.concepts).length,36);
  assert.equal(k.exam.catalogue({bank:'cf-090',stage:'expanded'}).length,807);
@@ -305,8 +305,8 @@ test('N5 expansion covers all 12 lessons and keeps mastery anchors separate',()=
 });
 
 
-test('original dialogue library: 24 scenarios, two reading targets, exact translations available separately',()=>{
- const c=k.content,dialogs=c.dialogues({stage:'expanded'});assert.equal(dialogs.length,24);assert.equal(c.coverage().reduce((n,r)=>n+r.dialogues,0),24);
+test('original dialogue library: 29 scenarios, two reading targets, exact translations available separately',()=>{
+ const c=k.content,dialogs=c.dialogues({stage:'expanded'});assert.equal(dialogs.length,29);assert.equal(c.coverage().reduce((n,r)=>n+r.dialogues,0),29);
  for(const d of dialogs){assert.ok(d.turns.length>=2);assert.ok(d.turns.every(t=>t.japanese&&t.translation));assert.equal(c.catalogue({stage:'expanded',concept:d.id}).length,2);assert.ok(c.catalogue({stage:'expanded',concept:d.id}).every(e=>e.prompt.includes(d.japanese)&&!e.prompt.includes(d.translation)));}
  assert.equal(k.exam.catalogue({bank:'cf-110',stage:'expanded'}).length,2063);
 });
@@ -329,12 +329,12 @@ test('kanji in context: 114 unique characters, separate example words, expanded 
  const c=k.content,kanji=c.kanji({stage:'expanded'});assert.equal(kanji.length,114);assert.equal(new Set(kanji.map(k=>k.glyph)).size,114);assert.equal(c.kanji().length,0);
  for(const row of kanji){const [a,b]=row.examples,targets=c.catalogue({stage:'expanded',concept:row.id}).filter(e=>e.id.startsWith('@kf:cf.p130.'));assert.ok(a.written.includes(row.glyph)&&b.written.includes(row.glyph));assert.notEqual(a.written,b.written);assert.equal(targets.length,2);assert.ok(targets.every(e=>e.stage==='expanded'&&k.exam.item(e.id)));assert.equal(k.exercises.grade(targets[1],b.reading).correct,true);assert.equal(k.exercises.grade(targets[1],b.written).correct,false);}
  assert.equal(k.exam.catalogue({stage:'expanded',bank:'cf-130'}).length,2291);assert.equal(k.exam.catalogue({stage:'beginner',bank:'cf-130'}).length,k.exam.catalogue({stage:'beginner',bank:'cf-110'}).length);
- assert.equal(c.activeCatalogue({stage:'expanded'}).length,1739);assert.equal(c.activeCatalogue().length,1385);assert.equal(c.catalogue({stage:'expanded'}).length,1775);
+ assert.equal(c.activeCatalogue({stage:'expanded'}).length,1757);assert.equal(c.activeCatalogue().length,1403);assert.equal(c.catalogue({stage:'expanded'}).length,1793);
 });
 
 test('editorial revisions preserve all historical IDs and rule them out of new practice',()=>{
  const c=k.content,active=c.activeCatalogue({stage:'expanded'}),archived=c.revisions(),bank=k.exam.catalogue({stage:'expanded'});
- assert.equal(archived.length,36);assert.equal(bank.length,2435);
+ assert.equal(archived.length,36);assert.equal(bank.length,2453);
  const legacy=[...k.exercises.starter('expanded'),...k.curriculum.catalogue({stage:'expanded'}),...k.advanced.catalogue({stage:'expanded'}).filter(e=>!e.id.startsWith('@kf:cf.'))];
  const legacyPrompts=new Set(legacy.map(e=>e.prompt));assert.ok(active.every(e=>!legacyPrompts.has(e.prompt)));
  const script=/[\p{Script=Han}\p{Script=Katakana}ー]/u;
@@ -410,7 +410,7 @@ test('study-only release preserves every published exercise and curriculum byte-
   beginner:['b34cf757785466e1e770d809e1db7d6663c2a0f64fa7c35351274be9862b076e','01065d1cd713554af160e8e27100c3c4c4b4bffb45a8a8f4d18d11213d948960'],
   expanded:['3ce370462318ff3319e7507efb316f4859d296584a43a7d14957d2e8cb0cc8bc','2e5212f8dec3fb1bb6f679d9306aef73da60e27c25d335c117d9d3024f3f574d']
  };
- for(const stage of Object.keys(expected)){assert.equal(hash(k.content.catalogue({stage}).filter(e=>!/^@kf:cf\.p(?:160|170|180|250|260)\./.test(e.id))),expected[stage][0]);assert.equal(hash(k.advanced.catalogue({stage}).filter(e=>!/^@kf:cf\.p(?:160|170|180|250|260)\./.test(e.id))),expected[stage][1]);assert.equal(hash(k.curriculum.catalogue({stage})),'337a575558b03d4109618bfc20e6d9be3c93e80adb3896189b876158feab0525');}
+ for(const stage of Object.keys(expected)){assert.equal(hash(k.content.catalogue({stage}).filter(e=>!/^@kf:cf\.p(?:160|170|180|250|260|270)\./.test(e.id))),expected[stage][0]);assert.equal(hash(k.advanced.catalogue({stage}).filter(e=>!/^@kf:cf\.p(?:160|170|180|250|260|270)\./.test(e.id))),expected[stage][1]);assert.equal(hash(k.curriculum.catalogue({stage})),'337a575558b03d4109618bfc20e6d9be3c93e80adb3896189b876158feab0525');}
 });
 
 test('editorial stage guard includes secondary learner-facing fields and keeps retired targets replayable',()=>{
@@ -447,7 +447,7 @@ test('curated alternative answers and local explanatory feedback preserve the gr
 });
 
 test('original contextual variants cover each lesson without replacing sources or changing historic grading',()=>{
- const c=k.content,variants=c.variants(),historical=(stage)=>c.catalogue({stage}).filter(e=>!/^@kf:cf\.p(?:170|180|250|260)\./.test(e.id));
+ const c=k.content,variants=c.variants(),historical=(stage)=>c.catalogue({stage}).filter(e=>!/^@kf:cf\.p(?:170|180|250|260|270)\./.test(e.id));
  assert.equal(variants.length,24);assert.equal(c.variants({stage:'expanded'}).length,24);assert.equal(new Set(variants.map(v=>v.id)).size,24);
  const hash=a=>require('crypto').createHash('sha256').update(JSON.stringify(a)).digest('hex');
  assert.equal(hash(historical('beginner')),'05fae8237799990ebc37919bbd105a097c85735c0f23b930364da6e81e65d343');
@@ -486,8 +486,8 @@ test('context variant compiler rejects invalid source, lesson, chain, script, du
 test('structural audit checks the complete active and historical catalogue without overstating linguistic validation',()=>{
  const {runAudit,auditRows}=require('./scripts/audit.cjs'),report=runAudit();
  assert.equal(report.ok,true);assert.equal(report.kind,'structural-not-linguistic-certification');assert.deepEqual(report.errors,[]);
- assert.equal(report.scopes.beginner.active,2173);assert.equal(report.scopes.beginner.historical,34);assert.equal(report.scopes.expanded.active,2543);assert.equal(report.scopes.expanded.historical,36);
- assert.equal(report.answerChecks,2597);assert.equal(report.negativeChecks,5773);assert.equal(report.lessons.length,12);
+ assert.equal(report.scopes.beginner.active,2191);assert.equal(report.scopes.beginner.historical,34);assert.equal(report.scopes.expanded.active,2561);assert.equal(report.scopes.expanded.historical,36);
+ assert.equal(report.answerChecks,2615);assert.equal(report.negativeChecks,5819);assert.equal(report.lessons.length,12);
  assert.deepEqual(report.sharedPrompts.map(r=>r.reason).sort(),['distinct-audio','distinct-skill']);
  const e=k.exercises.starter().find(e=>e.format==='text'&&e.normalizer==='ja'),dup={...e,id:'different-id'};
  assert.ok(auditRows([e,e]).errors.some(e=>e.code==='duplicate-id'));
@@ -544,7 +544,7 @@ test('transfer observations remain opt-in and do not alter grades, bank selectio
  const v=k.content.variants()[0],day=86400000,h=[{kind:'answer',id:'source',x:v.of,time:0,ok:true,rate:'good'},{kind:'answer',id:'variant',x:v.id,time:day,ok:true,rate:'good'}];
  const before=JSON.stringify(h),d=k.curriculum.diagnose(h,{now:day}),p=k.memory.plan(h,{now:day,minutes:5});
  const result=k.transfer.profile(h,{now:day});assert.equal(result.totals.firstDelayed,1);assert.equal(result.totals.delayedCurrent,1);
- assert.equal(k.exam.create(h,{now:day}).bank,'cf-260');assert.deepEqual(k.curriculum.diagnose(h,{now:day}),d);assert.deepEqual(k.memory.plan(h,{now:day,minutes:5}),p);assert.equal(JSON.stringify(h),before);
+ assert.equal(k.exam.create(h,{now:day}).bank,'cf-270');assert.deepEqual(k.curriculum.diagnose(h,{now:day}),d);assert.deepEqual(k.memory.plan(h,{now:day,minutes:5}),p);assert.equal(JSON.stringify(h),before);
 });
 
 test('editorially mapped choice distractors offer explicit distinct same-concept practice without leaking responses',()=>{
@@ -691,11 +691,11 @@ test('reading practice rejects malformed requests and snapshots cannot bypass a 
 
 test('interop export is deterministic, canonical, scoped and free of learner/answer data',()=>{
  const fixture=require('./test-fixtures/interop-baseline-v1.json'),hash=x=>require('node:crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex');
- assert.equal(k.version,'0.26.0');
+ assert.equal(k.version,'0.27.0');
  for(const stage of ['beginner','expanded'])for(let maxLesson=1;maxLesson<=12;maxLesson++){
   const r=k.interop.exportCurriculum({stage,maxLesson});assert.deepEqual(r,k.interop.exportCurriculum({stage,maxLesson}));
   assert.deepEqual(r.counts,{lessons:maxLesson,concepts:maxLesson*3,anchors:maxLesson*12});
-  assert.equal(r.curriculum,'kanaforge-genki-aligned-g1');assert.equal(r.curriculumVersion,'1.0.0');assert.equal(r.schemaVersion,'1.0.0');assert.equal(r.engineVersion,'0.26.0');assert.equal(r.stage,stage);
+  assert.equal(r.curriculum,'kanaforge-genki-aligned-g1');assert.equal(r.curriculumVersion,'1.0.0');assert.equal(r.schemaVersion,'1.0.0');assert.equal(r.engineVersion,'0.27.0');assert.equal(r.stage,stage);
   assert.deepEqual(r.lessons.map(l=>l.lesson),Array.from({length:maxLesson},(_,i)=>i+1));
   const anchors=r.lessons.flatMap(l=>l.concepts.flatMap(c=>{assert.equal(c.anchors.length,4);assert.deepEqual(c.anchors.map(a=>a.skill),['recognition','recognition','production','production']);return c.anchors.map(a=>{assert.deepEqual(Object.keys(a),['id','skill','stage','format']);return a.id;});}));
   assert.equal(new Set(anchors).size,anchors.length);assert.deepEqual(anchors,k.curriculum.catalogue({stage}).filter(x=>x.lesson<=maxLesson&&!k.content.isRetired(x.id)).map(x=>x.id));
@@ -708,7 +708,7 @@ test('interop export is deterministic, canonical, scoped and free of learner/ans
 test('interop release preserves every previous exercise and active exam bank hash',()=>{
  const fixture=require('./test-fixtures/interop-baseline-v1.json'),hash=x=>require('node:crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex');
  for(const stage of ['beginner','expanded']){
-  const rows=[...k.exercises.starter(stage),...k.curriculum.catalogue({stage}),...k.advanced.catalogue({stage})];assert.equal(hash(rows.filter(e=>!/^@kf:cf\.p(?:250|260)\./.test(e.id))),fixture.exerciseCatalogues[stage]);assert.equal(hash(k.exam.catalogue({stage,bank:'cf-180'})),fixture.examCatalogues[stage]);
+  const rows=[...k.exercises.starter(stage),...k.curriculum.catalogue({stage}),...k.advanced.catalogue({stage})];assert.equal(hash(rows.filter(e=>!/^@kf:cf\.p(?:250|260|270)\./.test(e.id))),fixture.exerciseCatalogues[stage]);assert.equal(hash(k.exam.catalogue({stage,bank:'cf-180'})),fixture.examCatalogues[stage]);
  }
 });
 test('interop accepts real KotobaBridge 0.5.0 fixtures and plans exactly through readingBridge',()=>{
@@ -807,7 +807,7 @@ test('0.26 previous complete catalogues and cf-250 banks are byte-for-byte uncha
  assert.equal(revs.length,13);
  for(const stage of ['beginner','expanded']){
   const rows=[...k.exercises.starter(stage),...k.curriculum.catalogue({stage}),...k.advanced.catalogue({stage})];
-  assert.equal(hash(rows.filter(e=>!e.id.startsWith('@kf:cf.p260.'))),old.exerciseCatalogues[stage]);
+  assert.equal(hash(rows.filter(e=>!/^@kf:cf\.p(?:260|270)\./.test(e.id))),old.exerciseCatalogues[stage]);
   const prior=k.exam.catalogue({stage,bank:'cf-250'}),active=k.exam.catalogue({stage,bank:'cf-260'});
   assert.equal(hash(prior),old.examCatalogues[stage]);
   assert.equal(prior.length,active.length);
@@ -873,4 +873,77 @@ test('deep scan: content revisions cannot retire a contextual variant or its sou
   assert.throws(()=>k.content.compile([...packs(),p]),/invalid revision or target/);
  }
  assert.ok(k.content.variants({stage:'expanded'}).every(v=>!k.content.isRetired(v.id)&&!k.content.isRetired(v.of)));
+});
+
+test('0.27 append-only contextual expansion preserves full 0.26 catalogue and exam banks',()=>{
+ const old=require('./test-fixtures/quality-baseline-v3.json'),hash=x=>require('node:crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex');
+ const isNew=e=>e.id.startsWith('@kf:cf.p270.');
+ for(const stage of ['beginner','expanded']){
+  const rows=[...k.exercises.starter(stage),...k.curriculum.catalogue({stage}),...k.advanced.catalogue({stage})];
+  assert.equal(hash(rows.filter(e=>!isNew(e))),old.exerciseCatalogues[stage]);
+  const prior=k.exam.catalogue({stage,bank:'cf-260'}),current=k.exam.catalogue({stage,bank:'cf-270'});
+  assert.equal(hash(prior),old.examCatalogues[stage]);
+  assert.deepEqual(current.filter(e=>!isNew(e)),prior);
+  assert.equal(current.filter(isNew).length,18);
+ }
+ assert.equal(k.content.variants().length,24);
+ assert.equal(k.content.revisions().length,36);
+ assert.equal(k.interop.exportCurriculum().counts.anchors,144);
+});
+
+test('0.27 five original scenarios have exact evidence, separate translations and fair distractors',()=>{
+ const p=require('./content/packs/270.json');
+ assert.equal(p.dialogues.length,5);assert.equal(p.concepts.length,4);assert.equal(p.readingEvidence,'verbatim');
+ const c=k.content,records=c.dialogues().filter(d=>d.pack==='p270');
+ assert.equal(records.length,5);
+ for(const d of p.dialogues){
+  assert.equal(d.translation,d.turns.map(t=>t.speaker+': '+t.translation).join('\n'));
+  for(const q of d.questions){
+   assert.ok(d.turns.some(t=>t.japanese.includes(q.evidence)));
+   const e=k.exam.item('@kf:cf.p270.dialogue.'+d.id+'.'+q.id);
+   assert.ok(e);assert.equal(e.stage,'beginner');assert.equal(e.lesson,d.lesson);assert.equal(e.explanation,q.evidence);
+   assert.ok(!e.prompt.includes(d.translation));assert.equal(e.options.find(o=>e.answers.includes(o.id)).label,q.correct);
+   for(const o of e.options)assert.equal(k.exercises.grade(e,o.id).correct,o.label===q.correct);
+  }
+ }
+ const targets=[
+ ['school-routine','いきません',['いきます','いきませんでした','いかない']],
+ ['library-past','よみませんでした',['よみました','よみません','よまなかった']],
+ ['cafe-request','よんで',['よみて','よみます','よんでください']],
+ ['home-progressive','たべています',['たべます','たべて','たべていません']]
+ ];
+ for(const [id,answer,wrong] of targets){
+  const item=k.exam.item('@kf:cf.p270.grammar.'+id+'.p1');
+  assert.deepEqual(item.answers,[answer]);
+  assert.ok(k.exercises.grade(item,answer).correct);assert.ok(k.exercises.grade(item,answer+'。').correct);
+  for(const a of wrong)assert.equal(k.exercises.grade(item,a).correct,false,id+' '+a);
+ }
+});
+
+test('deep scan: opt-in strict reading evidence rejects fabricated quotes and inconsistent translations',()=>{
+ const pack=()=>structuredClone(require('./content/packs/270.json'));
+ const bad=pack();bad.dialogues[0].questions[0].evidence='これは ほんです。';
+ assert.throws(()=>k.content.compile([bad]),/reading evidence must quote exact source text/);
+ const punctuation=pack();punctuation.dialogues[0].questions[0].evidence='。';
+ assert.throws(()=>k.content.compile([punctuation]),/reading evidence must quote exact source text/);
+ const translation=pack();translation.dialogues[0].turns[0].translation='Otra traducción.';
+ assert.throws(()=>k.content.compile([translation]),/dialogue translation must agree with turns/);
+ const mode=pack();mode.readingEvidence='guess';
+ assert.throws(()=>k.content.compile([mode]),/invalid reading evidence mode/);
+ const split=pack();split.dialogues[0].questions[0].evidence=split.dialogues[0].turns.slice(0,2).map(t=>t.japanese).join('\n');
+ assert.throws(()=>k.content.compile([split]),/reading evidence must quote exact source text/);
+});
+
+test('0.27 KotobaBridge 0.6.0 subtitle context envelopes interoperate without learner evidence or source text',()=>{
+ const f=require('./test-fixtures/kotobabridge-subtitles-v1.json');assert.equal(f.engineVersion,'0.6.0');assert.equal(f.requests.length,3);
+ const history=[],before=JSON.stringify(history);
+ for(const {request} of f.requests){
+  assert.deepEqual(k.interop.validateContextRequest(request),request);
+  assert.deepEqual(Object.keys(request).sort(),['conceptIds','limitations','mappingVersion','schemaVersion','selectionCount'].sort());
+  const options={now:1000,lesson:6,stage:'beginner'};
+  const plan=k.interop.planContext(history,request,options);
+  assert.deepEqual(plan,k.readingBridge.plan(history,{...options,concepts:request.conceptIds}));
+  assert.ok(plan.selected.length);assert.ok(plan.selected.every(e=>request.conceptIds.includes(e.concept)));
+ }
+ assert.equal(JSON.stringify(history),before);assert.equal(k.curriculum.diagnose(history,{now:1000}).ready,0);
 });
