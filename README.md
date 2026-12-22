@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.46.1 — Generalization audit and novelty protection
+
+Later negative/assisted exam evidence invalidates prerequisite preparation without granting preparation from a clean exam. Separate shared-target versus changed-target evidence, bounded unseen-only suggestions and related-family reservations. 240 synthetic histories and pilot 20. [Contract](docs/CONTEXT-TRANSFER.md) · [Audit](docs/AUDIT-0.46.1.md).
+
 ## 0.46.0 — Paired contextual transfer evidence
 
 Six existing isolated two-context probe pairs, independent qualifying first encounters, same-skill prerequisites and 1/7/30-day family quiet intervals; repetitions cannot upgrade novelty. Two unpaired routes excluded from paired evidence. [Contract](docs/CONTEXT-TRANSFER.md).

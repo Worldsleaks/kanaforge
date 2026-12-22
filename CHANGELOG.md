@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.46.1 — 2026-12-23
+
+- Later negative/assisted exam evidence invalidates prerequisite preparation without granting preparation from a clean exam. Separate shared-target versus changed-target evidence, bounded unseen-only suggestions and related-family reservations. 240 synthetic histories and pilot 20.
+
 ## 0.46.0 — 2026-12-23
 
 - Six existing isolated two-context probe pairs, independent qualifying first encounters, same-skill prerequisites and 1/7/30-day family quiet intervals; repetitions cannot upgrade novelty. Two unpaired routes excluded from paired evidence.

@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.46.0';
+  const version = '0.46.1';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -3189,10 +3189,13 @@ const KanaForge = (() => {
         for(const id of [p.foundation,p.context]){
           const matching=events.filter(q=>q.event.x===id);
           if(!matching.length)continue;
-          const answers=matching.filter(q=>q.purpose==='practice'&&q.event.kind==='answer');
+          const answers=matching.filter(q=>q.event.kind==='answer');
           if(!answers.length)continue;
-          const e=answers[0].event;
-          states.set(id,matching.length===1&&answers.length===1&&!e.assisted&&e.ok?'clean':'unclean');
+          // An exam cannot create preparation, but explicit failure or
+          // assistance invalidates an older clean prerequisite. Ambiguous
+          // simultaneous answers must not choose the most favorable copy.
+          if(matching.length!==1||answers.some(q=>!q.event.ok||q.event.assisted)){states.set(id,'unclean');continue;}
+          if(answers[0].purpose==='practice')states.set(id,'clean');
         }
         lastCueAt=time;
       }
@@ -3204,7 +3207,52 @@ const KanaForge = (() => {
     const unpaired=unpairedTransfer.filter(id=>reinforcementRows.find(r=>r.id===id).lesson<=lesson);
     return {schemaVersion:'1.0.0',kind:'paired-context-transfer-review',curriculum:interopCurriculum,lesson,asOf:now,ledgerEvents:records.length,minimumHorizon,rows,unpairedRoutes:unpaired,limitations:[...transferLimitations]};
   }
-  const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan,planItinerary:cumulativeItineraryPlan,planTutor:cumulativeTutorPlan,planStudyCycle:cumulativeStudyCyclePlan,prerequisiteGraph,reviewPrerequisites,diagnoseConceptualResponse,planConceptualReinforcement,reviewConceptualRecovery,planConceptualRecoveryReview,reviewContextTransfer});
+  // Editorial contrast inventory: describe what actually varies, not
+  // a psychometric estimate of generalization or memory.
+  const transferVariations=Object.freeze({
+    'distance':'shared-demonstrative-changed-setting',
+    'routine-nonpast':'changed-verb-and-routine',
+    'routine-negative':'changed-verb-class',
+    'past-affirmative':'shared-verb-changed-object-and-setting',
+    'past-negative':'changed-verb-same-polite-pattern',
+    'ongoing-production':'changed-verb-te-pattern'
+  });
+  const transferAuditLimitations=[
+    'Paired evidence is bounded to the authored variation; shared targets may be recognized through memorized cues. No mechanical-memorization diagnosis or score.',
+    'Only unseen recorded probe IDs may be suggested. One candidate per family, explicit related reservations block candidates. A consumed probe never becomes novel again.',
+    'A clean pair older than 30 days needs a new authored context, not a repeat. Missing new contexts are reported, not manufactured or scheduled.',
+    'Suggestions are read-only and require recomputation before delivery. No new grades, automatic credit, hidden learner information or persistence.'
+  ];
+  function auditContextTransfer(ledger,options){
+    const o=interopOptions(options,['now','lesson','minimumHorizon','routes','reserved','limit']),{reserved=[],limit=4,...reviewOptions}=o;
+    if(!Number.isInteger(limit)||limit<1||limit>6)throw new TypeError('Invalid transfer audit limit');
+    const ids=interopDenseArray(reserved,10000);
+    if(ids.some(id=>!identifier(id)))throw new TypeError('Invalid transfer reservation');
+    const blocked=new Set(ids),review=reviewContextTransfer(ledger,reviewOptions),rows=[],pool=[];
+    for(const row of review.rows){
+      const unseen=row.probes.filter(q=>q.observations===0),variation=transferVariations[row.routeId],shared=variation.startsWith('shared-');
+      const repeatObservations=row.probes.reduce((n,q)=>n+Math.max(0,q.observations-1),0);
+      const evidence=row.status==='paired-clean'?(shared?'paired-clean-shared-target':'paired-clean-changed-target'):'not-paired-clean';
+      let action,candidateId=null;
+      if(!row.prerequisites.prepared)action='refresh-prerequisites';
+      else if(unseen.length){
+        if([...strictScenarioFamilies.get(row.family)].some(id=>blocked.has(id)))action='reserved-related-family';
+        else if(row.waitingMs!==0)action='preserve-quiet-window';
+        else {action='eligible-unseen-check';pool.push({row,probe:unseen[0].id});}
+      }else if(row.status==='paired-clean'&&review.asOf-Math.max(...row.probes.map(q=>q.firstAt))<=30*DAY_MS)action='paired-evidence-observed';
+      else action='new-authored-context-needed';
+      rows.push({routeId:row.routeId,variation,repeatObservations,evidence,action,candidateId});
+    }
+    const selected=[],families=new Set();
+    pool.sort((a,b)=>b.row.passed-a.row.passed||b.row.qualified-a.row.qualified||a.row.lesson-b.row.lesson||(a.row.routeId<b.row.routeId?-1:a.row.routeId>b.row.routeId?1:0));
+    for(const q of pool){
+      const entry=rows.find(x=>x.routeId===q.row.routeId);
+      if(families.has(q.row.family)||selected.length===limit){entry.action='deferred-by-bounds';continue;}
+      families.add(q.row.family);entry.candidateId=q.probe;selected.push({routeId:q.row.routeId,id:q.probe,family:q.row.family,skill:q.row.skill});
+    }
+    return {schemaVersion:'1.0.0',kind:'paired-context-transfer-audit',review,limit,rows,selected,limitations:[...transferAuditLimitations]};
+  }
+  const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan,planItinerary:cumulativeItineraryPlan,planTutor:cumulativeTutorPlan,planStudyCycle:cumulativeStudyCyclePlan,prerequisiteGraph,reviewPrerequisites,diagnoseConceptualResponse,planConceptualReinforcement,reviewConceptualRecovery,planConceptualRecoveryReview,reviewContextTransfer,auditContextTransfer});
   const stackIntegration=Object.freeze({contractInfo,checkBridgeManifest,planCompatibleHandoff,planEditorialHandoff,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch,historyFromLedger});
   return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency,scenarioAssessment,grammarAdaptive,cumulativeEvidence});
 })();

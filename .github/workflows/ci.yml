@@ -538,3 +538,29 @@ jobs:
         if: matrix.node-version == 22
       - run: python scripts/check-context-transfer-schema.py
         if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/kanaforge
+          ref: 660594ff5e99279f44738869f7bbb740211751d5
+          path: .transfer-regression-baseline
+          persist-credentials: false
+      - run: test "$(git -C .transfer-regression-baseline rev-parse HEAD)" = 660594ff5e99279f44738869f7bbb740211751d5
+        if: matrix.node-version == 22
+      - run: node test-context-transfer-parity.cjs .transfer-regression-baseline
+        if: matrix.node-version == 22
+      - run: python scripts/build-transfer-audit-schema.py --check
+        if: matrix.node-version == 22
+      - run: python scripts/check-transfer-audit-schema.py
+        if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/KotobaBridge
+          ref: c66de5133b68edde0fd7b8f00b9bbd88f04bba28
+          path: .pilot-kotobabridge-v20
+          persist-credentials: false
+      - run: test "$(git -C .pilot-kotobabridge-v20 rev-parse HEAD)" = c66de5133b68edde0fd7b8f00b9bbd88f04bba28
+        if: matrix.node-version == 22
+      - run: node examples/stack-pilot-v20/run.cjs .pilot-kotobabridge-v20
+        if: matrix.node-version == 22
