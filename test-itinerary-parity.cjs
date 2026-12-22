@@ -1,6 +1,6 @@
 'use strict';
 const a=require('node:assert/strict'),path=require('node:path'),k=require('./index.cjs'),old=require(path.resolve(process.argv[2],'index.cjs')),S=k.stackIntegration,D=86400000,T=60*D;
-a.equal(k.version,'0.41.0');a.ok(['0.39.1','0.40.0','0.40.1'].includes(old.version));
+a.equal(k.version,'0.41.1');a.ok(['0.39.1','0.40.0','0.40.1','0.41.0','0.41.1'].includes(old.version));
 const probes=[...k.novelAssessment.catalogue(),...k.scenarioAssessment.catalogue()],ordinary=k.grammarAdaptive.catalogue(),ids=[...new Set(probes.flatMap(p=>[p.foundation,p.context]))];
 let state=0x539a7c33,introduced=0;const rand=n=>(state=(Math.imul(state,1664525)+1013904223)>>>0)%n;
 const core=({kind,limitations,coverage,nextLesson,introductions,introductionLimit,totalNewCount,...p})=>p;
@@ -15,6 +15,7 @@ for(let i=0;i<240;i++){
  a.deepEqual(current,base);if(old.cumulativeEvidence.planItinerary)a.deepEqual(out,old.cumulativeEvidence.planItinerary(ledger,opts));a.deepEqual(core(out),longitudinal(base));a.ok(out.assessment.length+out.practice.length+out.recovery.length+out.introductions.length<=limit);a.equal(out.totalNewCount,out.newCount+out.introductions.length);a.ok(out.totalNewCount<=opts.newLimit);
  const seen=new Set([...out.practice,...out.recovery].map(q=>q.concept+'|'+q.skill));for(const q of out.introductions){const group=q.concept+'|'+q.skill;a.ok(!seen.has(group));seen.add(group);a.equal(q.lesson,out.nextLesson);a.ok(!events.some(e=>e.event.x===q.id));a.ok(!reserved.includes(q.id));a.ok(!out.assessment.some(p=>p.concept===q.concept));if(opts.protectWaiting)a.ok(!out.waiting.some(p=>p.concept===q.concept));}
  const tutor=k.cumulativeEvidence.planTutor(ledger,{...opts,weeklyGoal:{weekStart:T-6*D,recognition:1,production:1},gapLimit:Math.min(2,limit)});
+ if(old.cumulativeEvidence.planTutor)a.deepEqual(tutor,old.cumulativeEvidence.planTutor(ledger,{...opts,weeklyGoal:{weekStart:T-6*D,recognition:1,production:1},gapLimit:Math.min(2,limit)}));
  for(const key of ['assessment','practice','recovery','waiting','windows','coverage','nextLesson','newCount'])a.deepEqual(tutor[key],out[key]);
  const all=[...tutor.assessment,...tutor.practice,...tutor.recovery,...tutor.gaps,...tutor.introductions];a.ok(all.length<=limit);a.equal(new Set(all.map(q=>q.id)).size,all.length);
  const ordinaryPicks=all.filter(q=>!tutor.assessment.includes(q));a.equal(new Set(ordinaryPicks.map(q=>q.concept+'|'+q.skill)).size,ordinaryPicks.length);

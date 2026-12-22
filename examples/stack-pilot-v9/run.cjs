@@ -3,7 +3,7 @@
 const a=require('node:assert/strict'),path=require('node:path'),k=require('../../index.cjs'),S=k.stackIntegration,E=k.cumulativeEvidence,D=86400000,T=40*D;
 if(process.argv.length!==4)throw Error('Usage: node examples/stack-pilot-v9/run.cjs KB-0.12.1 KB-0.13.0');
 const old=require(path.resolve(process.argv[2],'src','bridge.cjs')),kb=require(path.resolve(process.argv[3],'src','bridge.cjs'));
-a.equal(k.version,'0.41.0');a.equal(old.VERSION,'0.12.1');a.equal(kb.VERSION,'0.13.0');
+a.equal(k.version,'0.41.1');a.equal(old.VERSION,'0.12.1');a.equal(kb.VERSION,'0.13.0');
 const text='駅はどこですか。',previous=kb.createReaderSession('駅はここです。'),session=kb.createReaderSession(text),stale=previous.choices.find(c=>c.surface==='ここ'),current=session.choices.find(c=>c.surface==='どこ');
 a.ok(stale&&current);a.equal(stale.matchIndex,current.matchIndex);a.equal(stale.candidateIndex,current.candidateIndex);
 const metadata={requestId:'00000000-0000-4000-8000-000000000001',createdAt:T,source:'reader'};

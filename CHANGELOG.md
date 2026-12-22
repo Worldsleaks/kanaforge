@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.41.1 — 2026-12-22
+
+- Six synthetic 84-day tutor profiles with independent weekly observation oracle, schedule interruptions, conflicting events and replay. Strengthen schema ledger event bounds; retain exact planner behavior.
+
 ## 0.41.0 — 2026-12-22
 
 Read-only tutor with explicit weekly targets for distinct unambiguous ordinary anchor observations by skill. Recover encountered but unobserved/unconfirmed anchors in spare slots, while preserving assessment, active reinforcement and stale recovery priority, due reviews and cue protection. No predictive grades or automatic credit. [Contract](docs/TUTOR.md).

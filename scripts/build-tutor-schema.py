@@ -45,6 +45,8 @@ for c in s['$defs']['waitingProbe']['properties']['concept']['enum']:
  rules.append({'if':prop('assessment',{'contains':group}),'then':prop('gaps',contains(group,0))})
  rules.append({'if':{'properties':{'protectWaiting':{'const':True},'waiting':{'contains':group}}},'then':prop('gaps',contains(group,0))})
 rules.append(cond('ledgerEvents',0,{'gaps':{'maxItems':0},'weekly':{'properties':{skill:prop('observed',{'const':0}) for skill in ['recognition','production']}}}))
+for n in range(1,72):
+ rules.append(cond('ledgerEvents',n,{'weekly':{'properties':{skill:prop('observed',integer(0,n)) for skill in ['recognition','production']}}}))
 # Timing relationships, trust, and actual ledger/anchor membership are enforced by the runtime.
 out=root/'schemas/cumulative-tutor-plan-v1.schema.json';encoded=json.dumps(s,ensure_ascii=False,separators=(',',':'))+'\n'
 if '--check' in sys.argv:assert out.read_text()==encoded,'tutor schema drift'

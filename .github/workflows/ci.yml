@@ -338,3 +338,14 @@ jobs:
         if: matrix.node-version == 22
       - run: node examples/stack-pilot-v15/run.cjs .pilot-kotobabridge-v15
         if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/kanaforge
+          ref: a025dcde0f169fad5831964b11446eab1031fff6
+          path: .weekly-tutor-baseline
+          persist-credentials: false
+      - run: test "$(git -C .weekly-tutor-baseline rev-parse HEAD)" = a025dcde0f169fad5831964b11446eab1031fff6
+        if: matrix.node-version == 22
+      - run: node test-itinerary-parity.cjs .weekly-tutor-baseline
+        if: matrix.node-version == 22
