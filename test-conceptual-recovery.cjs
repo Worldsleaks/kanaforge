@@ -30,3 +30,24 @@ t('0.45 strict scoped clock, targets and integer horizons',()=>{
  a.equal(E.reviewConceptualRecovery(empty,{now:T}).rows.length,72);
  for(const horizon of [1,7,30]){const failure=evt(r0,1,T-(horizon+1)*D,wrong),correction=evt(r0,2,T-horizon*D),other=evt(r1,3,T);a.equal(row([failure,correction,other],T,horizon).status,'validated');}
 });
+t('0.45.1 unrelated clean answer does not erase ambiguous anchor evidence',()=>{
+ const both=[evt(r0,1,T-14*D),evt(r0,2,T-14*D,wrong),evt(r1,3,T-7*D)];
+ a.equal(row(both).status,'unconfirmed');a.equal(row([...both,evt(r0,4,T)]).status,'no-difficulty-observed');
+ const fail=evt(r0,1,T-40*D,wrong),correct=evt(r0,2,T-33*D),validation=evt(r1,3,T-26*D);
+ const conflict=[fail,correct,validation,evt(r1,4,T-20*D),evt(r1,5,T-20*D,wrong),evt(r0,6,T-14*D)];
+ a.equal(row(conflict).status,'unconfirmed');a.equal(row(conflict).validatedEpisodes,1);a.equal(row(conflict).relapses,0);
+ const resolved=[...conflict,evt(r1,7,T-7*D)];a.equal(row(resolved).status,'needs-correction');
+ const corrected=[...resolved,evt(r0,8,T)];a.equal(row(corrected).status,'waiting');a.equal(row(corrected).validatedEpisodes,1);
+});
+t('0.45.1 advisory separates quiet window from active correction and stale recheck',()=>{
+ const fail=evt(r0,1,T-40*D,wrong),correct=evt(r0,2,T-39*D),validation=evt(r1,3,T-32*D);
+ const opts={now:T,lesson:1,targets:[concept],limit:1},plan=events=>E.planConceptualRecoveryReview(ledger(events),opts);
+ a.equal(plan([fail]).attention[0].action,'review-recorded-error');
+ a.equal(plan([fail,correct]).attention[0].action,'delayed-independent-check');
+ a.equal(plan([fail,correct,validation]).attention[0].action,'recheck-stale-validation');
+ const recent=plan([fail,correct,validation,evt(p0,4,T-1)]);a.deepEqual(recent.attention,[]);a.equal(recent.waiting[0].action,'wait-before-retention-recheck');a.equal(recent.waiting[0].remainingMs,7*D-1);
+ const relapse=plan([fail,correct,validation,evt(r1,4,T,wrong)]);a.equal(relapse.attention[0].action,'reinforce-renewed-difficulty');a.equal(relapse.attention[0].relapses,1);
+ const assisted=plan([fail,correct,validation,evt(r1,4,T,help)]);a.equal(assisted.attention[0].action,'practice-without-help');
+ const wait=plan([fail,evt(r0,2,T)]);a.equal(wait.waiting[0].action,'preserve-quiet-window');a.equal(wait.waiting[0].remainingMs,7*D);a.deepEqual(wait.attention,[]);
+ a.throws(()=>E.planConceptualRecoveryReview(S.emptyOutcomeLedger(),{...opts,limit:13}),TypeError);
+});

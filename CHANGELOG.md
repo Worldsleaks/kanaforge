@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.45.1 — 2026-12-23
+
+- Resolve conflicting evidence separately for each affected anchor; use strict known cue families and a bounded read-only recovery review plan. Distinguish correction, delayed checking, renewed difficulty, and quiet waiting. 240 synthetic histories and integration pilot 19.
+
 ## 0.45.0 — 2026-12-23
 
 - Review actual ordinary anchor difficulty, correction on the same anchor and a different clean same-skill anchor after a 1/7/30-day quiet interval. Conflicts, assisted attempts, staleness and relapse separated; no scheduling or credit.

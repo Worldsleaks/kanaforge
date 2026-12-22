@@ -5,7 +5,7 @@ const rows=require('./scenarios.json'),native=require('./native-handoffs.json');
 const root=path.resolve(process.argv[2]??'');
 if(process.argv.length!==3)throw Error('Usage: node examples/stack-pilot-v2/run.cjs PATH-TO-KOTOBA-BRIDGE-0.9.2');
 const kb=require(path.join(root,'src','bridge.cjs')),commit='3c4e7e073787928355e863358d1d13a4db7f03e6';
-assert.equal(k.version,'0.45.0');assert.equal(kb.VERSION,'0.9.2');assert.equal(native.sourceCommit,commit);assert.equal(native.bridgeVersion,kb.VERSION);
+assert.equal(k.version,'0.45.1');assert.equal(kb.VERSION,'0.9.2');assert.equal(native.sourceCommit,commit);assert.equal(native.bridgeVersion,kb.VERSION);
 assert.deepEqual(S.contractInfo().mapping,kb.courseMapping());
 assert.equal(rows.length,native.requests.length);
 const T=1700000000000,D=86400000,uuid=n=>'00000000-0000-4000-8000-'+n.toString(16).padStart(12,'0');

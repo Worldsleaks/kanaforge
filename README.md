@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.45.1 — Retention audit and relapse prevention
+
+Resolve conflicting evidence separately for each affected anchor; use strict known cue families and a bounded read-only recovery review plan. Distinguish correction, delayed checking, renewed difficulty, and quiet waiting. 240 synthetic histories and integration pilot 19. [Contract](docs/CONCEPTUAL-RECOVERY.md) · [Audit](docs/AUDIT-0.45.1.md).
+
 ## 0.45.0 — Deferred conceptual recovery validation
 
 Review actual ordinary anchor difficulty, correction on the same anchor and a different clean same-skill anchor after a 1/7/30-day quiet interval. Conflicts, assisted attempts, staleness and relapse separated; no scheduling or credit. [Contract](docs/CONCEPTUAL-RECOVERY.md).

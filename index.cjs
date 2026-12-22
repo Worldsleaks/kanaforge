@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.45.0';
+  const version = '0.45.1';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -3063,35 +3063,46 @@ const KanaForge = (() => {
     if(!targets.length||new Set(targets).size!==targets.length||targets.some(id=>typeof id!=='string'||!scoped.includes(id)))throw new TypeError('Invalid recovery targets');
     targets.sort((a,b)=>prerequisiteIds.get(a)-prerequisiteIds.get(b));
     const selected=new Set(targets),records=[...readOutcomeLedger(ledger,now).values()].sort(compareOutcomeRecords),byConcept=new Map(targets.map(id=>[id,new Map()]));
+    // Reuse the tutor's canonical cue catalogue rather than assume that
+    // an exercise can only be associated with its own internal concept label.
+    const cues=new Map();
+    for(const id of targets)for(const x of strictCueIds.get(id)||[]){if(!cues.has(x))cues.set(x,new Set());cues.get(x).add(id);}
     for(const {envelope} of records){
-      const e=envelope.event,known=grammarAdaptiveKnown.get(e.x),probe=novelProbes.get(e.x)??scenarioProbes.get(e.x);
-      const concept=known?.concept??(probe?competencyRouteConcept[probe.routeId]:portableOrdinary.get(e.x)?.concept);
-      if(!selected.has(concept))continue;
-      const times=byConcept.get(concept);if(!times.has(e.time))times.set(e.time,[]);
-      const anchor=known?.kind==='anchor'&&envelope.purpose==='practice'&&e.kind==='answer';
-      times.get(e.time).push({e,known,anchor});
+      const e=envelope.event,known=grammarAdaptiveKnown.get(e.x),probe=novelProbes.get(e.x)??scenarioProbes.get(e.x),concept=known?.concept??(probe?competencyRouteConcept[probe.routeId]:portableOrdinary.get(e.x)?.concept);
+      const associations=new Set(cues.get(e.x)||[]);if(selected.has(concept))associations.add(concept);
+      for(const id of associations){
+        const times=byConcept.get(id);if(!times.has(e.time))times.set(e.time,[]);
+        const anchor=known?.kind==='anchor'&&known.concept===id&&envelope.purpose==='practice'&&e.kind==='answer';
+        times.get(e.time).push({e,known,anchor});
+      }
     }
     const interval=minimumHorizon*DAY_MS,rows=[];
     for(const id of targets)for(const skill of ['recognition','production']){
       let lastCueAt=null,difficultyAt=null,difficultyItem=null,difficultyKind=null,correctionAt=null,validationAt=null,validationItem=null,unconfirmedAt=null,episodes=0,validatedEpisodes=0,relapses=0,episodeValidated=false;
+      const ambiguousItems=new Set();
       for(const [time,events] of byConcept.get(id)){
         const relevant=events.filter(r=>r.anchor&&r.known.skill===skill);
         if(relevant.length>1){
           // Do not choose an ordering for simultaneous ordinary observations.
-          unconfirmedAt=time;correctionAt=null;validationAt=null;validationItem=null;
+          for(const r of relevant)ambiguousItems.add(r.e.x);unconfirmedAt=time;correctionAt=null;validationAt=null;validationItem=null;
         }else if(relevant.length===1){
           const {e}=relevant[0],same=events.filter(r=>r.e.x===e.x);
-          if(same.length>1){unconfirmedAt=time;correctionAt=null;validationAt=null;validationItem=null;}
-          else if(!e.ok||e.assisted){
-            if(difficultyAt===null||episodeValidated){episodes++;if(episodeValidated)relapses++;}
-            episodeValidated=false;difficultyAt=time;difficultyItem=e.x;difficultyKind=e.assisted?'assisted':'incorrect';correctionAt=null;validationAt=null;validationItem=null;unconfirmedAt=null;
-          }else if(difficultyAt!==null){
-            if(e.x===difficultyItem&&correctionAt===null&&time>difficultyAt){correctionAt=time;unconfirmedAt=null;}
-            else if(correctionAt!==null&&e.x!==difficultyItem&&time>correctionAt&&events.length===1&&lastCueAt!==null&&time-lastCueAt>=interval){
-              validationAt=time;validationItem=e.x;unconfirmedAt=null;
-              if(!episodeValidated){validatedEpisodes++;episodeValidated=true;}
+          if(same.length>1){ambiguousItems.add(e.x);unconfirmedAt=time;correctionAt=null;validationAt=null;validationItem=null;}
+          else {
+            // A clean answer on another anchor cannot erase unresolved
+            // conflicting observations. Resolve each affected anchor separately.
+            ambiguousItems.delete(e.x);if(!ambiguousItems.size)unconfirmedAt=null;
+            if(!e.ok||e.assisted){
+              if(difficultyAt===null||episodeValidated){episodes++;if(episodeValidated)relapses++;}
+              episodeValidated=false;difficultyAt=time;difficultyItem=e.x;difficultyKind=e.assisted?'assisted':'incorrect';correctionAt=null;validationAt=null;validationItem=null;
+            }else if(difficultyAt!==null&&!ambiguousItems.size){
+              if(e.x===difficultyItem&&correctionAt===null&&time>difficultyAt){correctionAt=time;}
+              else if(correctionAt!==null&&e.x!==difficultyItem&&time>correctionAt&&events.length===1&&lastCueAt!==null&&time-lastCueAt>=interval){
+                validationAt=time;validationItem=e.x;
+                if(!episodeValidated){validatedEpisodes++;episodeValidated=true;}
+              }
             }
-          }else unconfirmedAt=null;
+          }
         }
         // Every mapped event, even exam/other skill/exposure, may have cued
         // the concept. A later clean distinct anchor must wait again.
@@ -3108,7 +3119,32 @@ const KanaForge = (() => {
     }
     return {schemaVersion:'1.0.0',kind:'conceptual-recovery-review',curriculum:interopCurriculum,lesson,asOf:now,ledgerEvents:records.length,minimumHorizon,targets,rows,limitations:[...recoveryReviewLimitations]};
   }
-  const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan,planItinerary:cumulativeItineraryPlan,planTutor:cumulativeTutorPlan,planStudyCycle:cumulativeStudyCyclePlan,prerequisiteGraph,reviewPrerequisites,diagnoseConceptualResponse,planConceptualReinforcement,reviewConceptualRecovery});
+  const recoveryAttentionLimitations=[
+    'Advisory follow-up only, based on the canonical recovery review. No exercises, scheduling, credit, predicted relapse or state changes.',
+    'Unresolved conflicts and observed renewed difficulty precede ordinary checks. Quiet windows are shown separately and must not be interpreted as implicit practice targets.',
+    'A stale validation may require a new quiet interval after a known cue. Absence of a recommendation does not establish mastery.'
+  ];
+  function planConceptualRecoveryReview(ledger,options){
+    const o=interopOptions(options,['now','lesson','targets','minimumHorizon','limit']),{limit=6,...reviewOptions}=o;
+    if(!Number.isInteger(limit)||limit<1||limit>12)throw new TypeError('Invalid recovery attention limit');
+    const review=reviewConceptualRecovery(ledger,reviewOptions),attention=[],waiting=[];
+    const interval=review.minimumHorizon*DAY_MS;
+    for(const row of review.rows){
+      const {id,skill,status,relapses,lastCueAt}=row;
+      if(status==='no-difficulty-observed'||status==='validated')continue;
+      if(status==='waiting'||status==='stale-validation'){
+        const remainingMs=status==='waiting'?row.remainingMs:Math.max(0,interval-(review.asOf-lastCueAt));
+        if(remainingMs>0){waiting.push({id,skill,action:status==='waiting'?'preserve-quiet-window':'wait-before-retention-recheck',remainingMs});continue;}
+      }
+      const action=status==='unconfirmed'?'clarify-conflict':status==='needs-correction'?(row.difficulty.kind==='assisted'?'practice-without-help':relapses?'reinforce-renewed-difficulty':'review-recorded-error'):status==='stale-validation'?'recheck-stale-validation':'delayed-independent-check';
+      attention.push({id,skill,status,action,relapses});
+    }
+    const priority=r=>r.status==='unconfirmed'?0:r.status==='needs-correction'?(r.relapses?1:2):r.status==='stale-validation'?3:4;
+    attention.sort((a,b)=>priority(a)-priority(b)||prerequisiteIds.get(a.id)-prerequisiteIds.get(b.id)||Number(a.skill==='production')-Number(b.skill==='production'));
+    waiting.sort((a,b)=>a.remainingMs-b.remainingMs||prerequisiteIds.get(a.id)-prerequisiteIds.get(b.id)||Number(a.skill==='production')-Number(b.skill==='production'));
+    return {schemaVersion:'1.0.0',kind:'conceptual-recovery-attention',review,limit,attention:attention.slice(0,limit),waiting,limitations:[...recoveryAttentionLimitations]};
+  }
+  const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan,planItinerary:cumulativeItineraryPlan,planTutor:cumulativeTutorPlan,planStudyCycle:cumulativeStudyCyclePlan,prerequisiteGraph,reviewPrerequisites,diagnoseConceptualResponse,planConceptualReinforcement,reviewConceptualRecovery,planConceptualRecoveryReview});
   const stackIntegration=Object.freeze({contractInfo,checkBridgeManifest,planCompatibleHandoff,planEditorialHandoff,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch,historyFromLedger});
   return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency,scenarioAssessment,grammarAdaptive,cumulativeEvidence});
 })();

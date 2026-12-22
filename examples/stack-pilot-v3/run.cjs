@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),path=require('node:path'),k=require('../../index.cjs'),S=k.stackIntegration;
 if(process.argv.length!==3)throw Error('Usage: node examples/stack-pilot-v3/run.cjs PATH-TO-KOTOBA-BRIDGE-0.10.0');
 const kb=require(path.resolve(process.argv[2],'src','bridge.cjs')),T=40*86400000;
-assert.equal(k.version,'0.45.0');assert.equal(kb.VERSION,'0.10.0');assert.deepEqual(S.contractInfo().mapping,kb.courseMapping());
+assert.equal(k.version,'0.45.1');assert.equal(kb.VERSION,'0.10.0');assert.deepEqual(S.contractInfo().mapping,kb.courseMapping());
 const cases=[['駅はどこですか。','location-question','どこ','g1.l02.location'],['ここで本を読んでもいいですか。','te-permission','読んで','g1.l06.te-form'],['私は今本を読んでいます。','te-iru','読んで','g1.l06.te-form'],['これは新しいです。','i-adjective-predicate','新しい','g1.l05.i-adjectives']];
 let selected=0;const history=[];
 for(const [i,[text,frame,surface,concept]] of cases.entries()){

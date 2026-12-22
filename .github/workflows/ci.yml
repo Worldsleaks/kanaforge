@@ -491,3 +491,35 @@ jobs:
         if: matrix.node-version == 22
       - run: python scripts/check-recovery-schema.py
         if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/kanaforge
+          ref: f583331fc39e41ed530914bbdfc1e83f49661bb3
+          path: .recovery-regression-baseline
+          persist-credentials: false
+      - run: test "$(git -C .recovery-regression-baseline rev-parse HEAD)" = f583331fc39e41ed530914bbdfc1e83f49661bb3
+        if: matrix.node-version == 22
+      - run: node test-itinerary-parity.cjs .recovery-regression-baseline
+        if: matrix.node-version == 22
+      - run: node test-prerequisite-parity.cjs .recovery-regression-baseline
+        if: matrix.node-version == 22
+      - run: node test-conceptual-parity.cjs .recovery-regression-baseline
+        if: matrix.node-version == 22
+      - run: node test-recovery-parity.cjs .recovery-regression-baseline
+        if: matrix.node-version == 22
+      - run: python scripts/build-recovery-attention-schema.py --check
+        if: matrix.node-version == 22
+      - run: python scripts/check-recovery-attention-schema.py
+        if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/KotobaBridge
+          ref: 30d0c9d4075ac3f92a2fe8d327a1fa946b53bcb5
+          path: .pilot-kotobabridge-v19
+          persist-credentials: false
+      - run: test "$(git -C .pilot-kotobabridge-v19 rev-parse HEAD)" = 30d0c9d4075ac3f92a2fe8d327a1fa946b53bcb5
+        if: matrix.node-version == 22
+      - run: node examples/stack-pilot-v19/run.cjs .pilot-kotobabridge-v19
+        if: matrix.node-version == 22
