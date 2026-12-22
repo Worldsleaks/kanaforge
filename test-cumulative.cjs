@@ -83,3 +83,35 @@ t('0.36 contextual retention uses all mapped concept cues, and distinct same-tim
   a.equal(conflict.horizons[7].confirmed,0,target.id);a.equal(conflict.unconfirmed,1,target.id);
  }
 });
+t('0.36.1 simultaneous exposure-only records preserve assessed foundation and context grades but reset clocks',()=>{
+ for(const c of k.competency.catalogue())for(const [dimension,targets] of [['foundation',c.anchors],['context',c.contexts]])for(const q of targets){
+  const events=[outcome(q.id,1,0),outcome(q.id,2,7*D),exposure(q.id,3,8*D),exposure(q.id,4,8*D)];
+  for(const days of [1,7,30]){
+   const at=8*D+days*D,ready=row(profile(events,at),c.id,q.skill),before=row(profile(events,at-1),c.id,q.skill);
+   a.equal(ready[dimension].clean,1,q.id);a.equal(ready[dimension].unconfirmed,0,q.id);
+   a.equal(ready[dimension].horizons[7].confirmed,1,q.id);
+   a.equal(before[dimension].horizons[days].eligible,0,q.id);a.equal(ready[dimension].horizons[days].eligible,1,q.id);
+  }
+  a.deepEqual(profile(events),profile([...events].reverse()));
+  const conflict=row(profile([...events,outcome(q.id,5,8*D)]),c.id,q.skill);
+  a.equal(conflict[dimension].unconfirmed,1,q.id);a.equal(conflict[dimension].horizons[7].confirmed,0,q.id);
+ }
+});
+t('0.36.1 same-time exposures on prerequisite items preserve novel/scenario readiness only after full interval',()=>{
+ for(const [dimension,probes] of [['holdout',k.novelAssessment.catalogue()],['scenario',k.scenarioAssessment.catalogue()]])for(const p of probes){
+  const c=k.competency.catalogue().find(c=>c.routeIds.includes(p.routeId)),prep=[outcome(p.foundation,1,0),outcome(p.context,2,0),exposure(p.foundation,3,D),exposure(p.foundation,4,D)];
+  for(const days of [1,7,30]){
+   const at=D+days*D,r=row(profile(prep,at),c.id,p.skill),b=row(profile(prep,at-1),c.id,p.skill);
+   a.equal(r[dimension].horizons[days].eligible,1,p.id);a.equal(b[dimension].horizons[days].eligible,0,p.id);
+   const answer=outcome(p.id,5,at,{},'holdout');a.equal(row(profile([...prep,answer],at),c.id,p.skill)[dimension].horizons[days].passed,1,p.id);
+  }
+  const seen=[...prep,exposure(p.id,5,2*D,'holdout'),exposure(p.id,6,2*D,'holdout')];a.equal(row(profile(seen),c.id,p.skill)[dimension].seen,1);a.equal(row(profile(seen),c.id,p.skill)[dimension].horizons[7].eligible,0);
+ }
+});
+t('0.36.1 zero and safe-integer clocks preserve exact exposure boundaries',()=>{
+ const c=catalogue[0],q=c.items[0],max=Number.MAX_SAFE_INTEGER;
+ a.equal(row(profile([exposure(q.id,1,0),exposure(q.id,2,0)],0),c.concept,q.skill).foundation.clean,0);
+ const prep=[outcome(q.id,1,max-8*D),exposure(q.id,2,max-7*D),exposure(q.id,3,max-7*D)];
+ a.equal(row(profile(prep,max-1),c.concept,q.skill).foundation.horizons[7].eligible,0);
+ a.equal(row(profile(prep,max),c.concept,q.skill).foundation.horizons[7].eligible,1);
+});

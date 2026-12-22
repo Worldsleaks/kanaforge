@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.36.0';
+  const version = '0.36.1';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -1642,13 +1642,13 @@ const KanaForge = (() => {
     if(!known.has(x)||!identifier(id)||!['answer','exposure','skip'].includes(kind)||!Number.isSafeInteger(time)||time<0||time>now)return null;
     return {id,x,time,outcome:kind==='answer'?'unconfirmed':'exposure'};
   }
-  function contextTimeline(history,now,known=reinforcementItems,normalize=retentionEvent,strictSameTime=false){
+  function contextTimeline(history,now,known=reinforcementItems,normalize=retentionEvent,strictSameTime=false,mergeExposureOnly=false){
     const events=new Map(),conflicts=new Set(),byItem=new Map();
     function add(e,outcome=e.outcome){
       if(!byItem.has(e.x))byItem.set(e.x,new Map());
       const times=byItem.get(e.x);
       if(!times.has(e.time))times.set(e.time,new Set());
-      else if(strictSameTime)times.get(e.time).add('conflict'); // distinct canonical identities at the same target/time
+      else if(strictSameTime&&!(mergeExposureOnly&&outcome==='exposure'&&times.get(e.time).size===1&&times.get(e.time).has('exposure')))times.get(e.time).add('conflict'); // distinct canonical identities at the same target/time
       times.get(e.time).add(outcome);
     }
     for(const raw of interopDenseArray(history,50000)){
@@ -1666,7 +1666,7 @@ const KanaForge = (() => {
   }
   const contextHorizonRows=()=>Object.fromEntries(assessmentHorizons.map(d=>[d,{attempts:0,successes:0,current:false,eligible:false}]));
   function contextAssessmentState(history,{stage,lesson,now},strictSameTime=false){
-    const routes=contextScope(stage,lesson,now),timeline=contextTimeline(history,now,strictSameTime?strictEvidenceKnown:reinforcementItems,retentionEvent,strictSameTime);
+    const routes=contextScope(stage,lesson,now),timeline=contextTimeline(history,now,strictSameTime?strictEvidenceKnown:reinforcementItems,retentionEvent,strictSameTime,strictSameTime);
     const rows=[],routeRows=[],routeExposure=new Map();let ambiguousBuckets=0;
     for(const route of routes){
       const ids=[...route.foundations,...route.contexts],states=new Map(),routeTimes=new Map();
@@ -1901,7 +1901,7 @@ const KanaForge = (() => {
   const novelHorizons=(interval)=>assessmentHorizons.filter(d=>interval>=d*DAY_MS);
   function novelState(history,{stage,lesson,now},strictConceptCues=false){
     contextScope(stage,lesson,now);
-    const timeline=contextTimeline(history,now,strictConceptCues?strictEvidenceKnown:novelKnown,novelEvent,true),rows=[];
+    const timeline=contextTimeline(history,now,strictConceptCues?strictEvidenceKnown:novelKnown,novelEvent,true,strictConceptCues),rows=[];
     for(const probe of novelProbes.values()){
       if(probe.lesson>lesson)continue;
       const familyRoutes=reinforcementRows.filter(r=>novelFamily(r.id)===probe.family),times=new Map(),states=new Map();
@@ -2175,6 +2175,22 @@ const KanaForge = (() => {
     if(limits.handoffBytes!==4096)issues.push('handoff-limit');
     return {schemaVersion:'1.0.0',transport,expectedEngineVersion:engineVersion,actualEngineVersion:m.engineVersion,compatible:issues.length===0,issues};
   }
+  // Explicit negotiation before consuming a handoff or reading learner state.
+  // This is a compatibility check, not authentication or a grant of credit.
+  function planCompatibleHandoff(history,rawHandoff,manifest,options){
+    const {engineVersion,transport,practice}=stackExact(options,['engineVersion','transport','practice']);
+    if(!bridgeVersion(engineVersion)||!['reader','game'].includes(transport)||!interopPlain(practice))throw new TypeError('Explicit bridge engine pin, transport and practice options required');
+    const unavailable=(reason,compatibility=null)=>({schemaVersion:'1.0.0',status:'unavailable',reason,compatibility,proposal:null});
+    let compatibility;
+    try{compatibility=checkBridgeManifest(manifest,{engineVersion,transport});}
+    catch(e){if(!(e instanceof TypeError))throw e;return unavailable('invalid-manifest');}
+    if(!compatibility.compatible)return unavailable('incompatible-manifest',compatibility);
+    let handoff;
+    try{handoff=validateHandoff(rawHandoff);}
+    catch(e){if(!(e instanceof TypeError||e instanceof RangeError))throw e;return unavailable('invalid-handoff',compatibility);}
+    if(handoff.source!==transport)return unavailable('transport-mismatch',compatibility);
+    return {schemaVersion:'1.0.0',status:'ready',reason:null,compatibility,proposal:planHandoff(history,handoff,practice)};
+  }
   // Unified, read-only competence evidence. Stable curriculum anchors,
   // curated routes and held-out probes are disjoint denominators, not one score.
   const competencyRouteConcept=Object.freeze({
@@ -2264,7 +2280,7 @@ const KanaForge = (() => {
         return {...e,ok:undefined};
       return e;
     });
-    const timeline=contextTimeline(snapshot,now,strictSameTime?strictEvidenceKnown:competencyKnown,competencyEvent,strictSameTime);
+    const timeline=contextTimeline(snapshot,now,strictSameTime?strictEvidenceKnown:competencyKnown,competencyEvent,strictSameTime,strictSameTime);
     const contextual=contextAssessmentState(snapshot,{stage,lesson,now},strictSameTime),novel=novelState(snapshot,{stage,lesson,now},strictSameTime);
     const contextRows=contextual.rows.filter(r=>r.kind==='context');
     const aggregate=(a,c,h)=>Object.fromEntries(['recognition','production'].map(skill=>[skill,{
@@ -2350,7 +2366,7 @@ const KanaForge = (() => {
         const interval=last===null||events.length!==1?0:time-last;
         if(target.length){
           if(observations===0){
-            firstOutcome=target.length!==1?'unconfirmed':target[0].outcome;
+            firstOutcome=target.length!==1&&!(strictConceptCues&&target.every(e=>e.outcome==='exposure'))?'unconfirmed':target[0].outcome;
             if(firstOutcome==='exam-incorrect')firstOutcome='exposure';
             if(ready()&&['clean','incorrect'].includes(firstOutcome))qualifiedHorizons=novelHorizons(interval);
           }
@@ -2359,7 +2375,7 @@ const KanaForge = (() => {
         // Same-time prerequisite updates never precede evaluation of a probe.
         for(const id of [probe.foundation,probe.context]){
           const matching=events.filter(e=>e.x===id);
-          if(!matching.length)continue;
+          if(!matching.length||strictConceptCues&&matching.every(e=>e.outcome==='exposure'))continue;
           if(matching.length!==1){states.set(id,'unconfirmed');continue;}
           const outcome=matching[0].outcome;
           if(outcome!=='exposure')states.set(id,outcome==='exam-incorrect'?'unconfirmed':outcome);
@@ -2575,7 +2591,7 @@ const KanaForge = (() => {
         'Same-time distinct identities are unconfirmed for independent evidence; known same-concept cues reset elapsed intervals.']};
   }
   const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile});
-  const stackIntegration=Object.freeze({contractInfo,checkBridgeManifest,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch,historyFromLedger});
+  const stackIntegration=Object.freeze({contractInfo,checkBridgeManifest,planCompatibleHandoff,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch,historyFromLedger});
   return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency,scenarioAssessment,grammarAdaptive,cumulativeEvidence});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;

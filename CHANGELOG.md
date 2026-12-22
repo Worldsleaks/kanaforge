@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.36.1 — Conservative compatibility recovery and exposure clocks
+
+- Add read-only `stackIntegration.planCompatibleHandoff` with explicit refusal reasons before learner history is read.
+- Preserve known grades on simultaneous exposure-only records in the canonical cumulative view while restarting elapsed time; mixed or multiple scored records remain ambiguous.
+- Keep standalone evaluators, curriculum and prior pilots unchanged; add eighth pinned offline pilot.
+
 ## 0.36.0 — 2026-12-22
 
 - Add `stackIntegration.checkBridgeManifest` for explicit engine pin, mapping and reader/game compatibility; no authentication or automatic integration.

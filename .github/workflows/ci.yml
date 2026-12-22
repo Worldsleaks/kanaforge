@@ -127,3 +127,16 @@ jobs:
         if: matrix.node-version == 22
       - run: node examples/stack-pilot-v7/run.cjs .pilot-kotobabridge-v6 .pilot-kotobabridge-v7
         if: matrix.node-version == 22
+      - run: python scripts/check-compatible-handoff-schema.py
+        if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/KotobaBridge
+          ref: b63cd026e3c713713416fd8dfdfff53337babad0
+          path: .pilot-kotobabridge-v8
+          persist-credentials: false
+      - run: test "$(git -C .pilot-kotobabridge-v8 rev-parse HEAD)" = b63cd026e3c713713416fd8dfdfff53337babad0
+        if: matrix.node-version == 22
+      - run: node examples/stack-pilot-v8/run.cjs .pilot-kotobabridge-v7 .pilot-kotobabridge-v8
+        if: matrix.node-version == 22

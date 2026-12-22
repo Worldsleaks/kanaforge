@@ -1,0 +1,397 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KanaForge compatible handoff plan v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "status",
+    "reason",
+    "compatibility",
+    "proposal"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "status": {
+      "enum": [
+        "ready",
+        "unavailable"
+      ]
+    },
+    "reason": {
+      "enum": [
+        null,
+        "invalid-manifest",
+        "incompatible-manifest",
+        "invalid-handoff",
+        "transport-mismatch"
+      ]
+    },
+    "compatibility": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/compatibility"
+        }
+      ]
+    },
+    "proposal": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/proposal"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "compatibility": {
+      "title": "Bridge compatibility decision v1",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "transport",
+        "expectedEngineVersion",
+        "actualEngineVersion",
+        "compatible",
+        "issues"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "1.0.0"
+        },
+        "transport": {
+          "enum": [
+            "reader",
+            "game"
+          ]
+        },
+        "expectedEngineVersion": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$",
+          "not": {
+            "pattern": "[^0-9.]"
+          }
+        },
+        "actualEngineVersion": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$",
+          "not": {
+            "pattern": "[^0-9.]"
+          }
+        },
+        "compatible": {
+          "type": "boolean"
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "engine-version",
+              "curriculum",
+              "mapping-version",
+              "mapping-membership",
+              "context-request",
+              "practice-handoff",
+              "reader",
+              "game-pack",
+              "handoff-limit"
+            ]
+          },
+          "uniqueItems": true,
+          "maxItems": 9
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "compatible": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "issues": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "issues": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "proposal": {
+      "title": "KanaForge practice proposal v1",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "kind",
+        "requestId",
+        "proposal"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "1.0.0"
+        },
+        "kind": {
+          "const": "practice-proposal"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 36,
+          "maxLength": 36,
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "proposal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schemaVersion",
+            "stage",
+            "lesson",
+            "selected",
+            "available",
+            "newCount",
+            "reservedCount",
+            "waitingCount",
+            "unavailableCount",
+            "outOfScope"
+          ],
+          "properties": {
+            "schemaVersion": {
+              "const": "1.0.0"
+            },
+            "stage": {
+              "enum": [
+                "beginner",
+                "expanded"
+              ]
+            },
+            "lesson": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "selected": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "concept",
+                  "lesson",
+                  "skill",
+                  "reason"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^@kf:"
+                  },
+                  "concept": {
+                    "enum": [
+                      "g1.l01.identity",
+                      "g1.l02.demonstratives",
+                      "g1.l02.location",
+                      "g1.l03.polite-verbs",
+                      "g1.l04.existence",
+                      "g1.l04.past-polite",
+                      "g1.l05.i-adjectives",
+                      "g1.l05.na-adjectives",
+                      "g1.l06.te-form",
+                      "g1.l07.adjective-link",
+                      "g1.l08.dictionary",
+                      "g1.l08.short-negative",
+                      "g1.l09.short-past"
+                    ]
+                  },
+                  "lesson": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 12
+                  },
+                  "skill": {
+                    "enum": [
+                      "recognition",
+                      "production"
+                    ]
+                  },
+                  "reason": {
+                    "enum": [
+                      "weak-due",
+                      "unconfirmed-due",
+                      "due",
+                      "unpracticed"
+                    ]
+                  }
+                }
+              }
+            },
+            "available": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "newCount": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "reservedCount": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "waitingCount": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unavailableCount": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "outOfScope": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "g1.l01.identity",
+                  "g1.l02.demonstratives",
+                  "g1.l02.location",
+                  "g1.l03.polite-verbs",
+                  "g1.l04.existence",
+                  "g1.l04.past-polite",
+                  "g1.l05.i-adjectives",
+                  "g1.l05.na-adjectives",
+                  "g1.l06.te-form",
+                  "g1.l07.adjective-link",
+                  "g1.l08.dictionary",
+                  "g1.l08.short-negative",
+                  "g1.l09.short-past"
+                ]
+              },
+              "maxItems": 13
+            }
+          }
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "status": {
+          "const": "ready"
+        },
+        "reason": {
+          "const": null
+        },
+        "compatibility": {
+          "type": "object",
+          "properties": {
+            "compatible": {
+              "const": true
+            }
+          }
+        },
+        "proposal": {
+          "type": "object"
+        }
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "const": "unavailable"
+        },
+        "reason": {
+          "const": "invalid-manifest"
+        },
+        "compatibility": {
+          "type": "null"
+        },
+        "proposal": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "const": "unavailable"
+        },
+        "reason": {
+          "const": "incompatible-manifest"
+        },
+        "compatibility": {
+          "type": "object",
+          "properties": {
+            "compatible": {
+              "const": false
+            }
+          }
+        },
+        "proposal": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "const": "unavailable"
+        },
+        "reason": {
+          "const": "invalid-handoff"
+        },
+        "compatibility": {
+          "type": "object",
+          "properties": {
+            "compatible": {
+              "const": true
+            }
+          }
+        },
+        "proposal": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "const": "unavailable"
+        },
+        "reason": {
+          "const": "transport-mismatch"
+        },
+        "compatibility": {
+          "type": "object",
+          "properties": {
+            "compatible": {
+              "const": true
+            }
+          }
+        },
+        "proposal": {
+          "type": "null"
+        }
+      }
+    }
+  ]
+}

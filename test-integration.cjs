@@ -232,3 +232,20 @@ test('0.32.1 full-ledger projection is complete beyond the transport batch bound
  assert.equal(S.historyFromLedger(second.ledger,{now}).length,2050);
  assert.equal(S.reconcileOutcomeBatch(second.ledger,[a],{now}).events.length,0);
 });
+test('0.36.1 compatible handoff guard fails closed before touching history and recovers without credit',()=>{
+ const m={schemaVersion:'1.0.0',kind:'bridge-consumer-manifest',engine:'kotobabridge',engineVersion:'0.12.1',curriculumVersion:'1.0.0',mapping:S.contractInfo().mapping,contracts:{course:'1.0.0',contextRequest:'1.0.0',practiceHandoff:'1.0.0',reader:'1.0.0',gamePack:'1.0.0',grammarV1:'1.0.0',grammarV2:'2.0.0',dialogue:'1.0.0'},limits:{handoffBytes:4096}};
+ const options={engineVersion:'0.12.1',transport:'game',practice:opts};let reads=0;
+ const poison=new Proxy([], {get(){reads++;throw Error('history read');},ownKeys(){reads++;throw Error('history keys');}});
+ const skip=new Proxy({}, {get(){reads++;throw Error('handoff read');},ownKeys(){reads++;throw Error('handoff keys');}});
+ for(const [raw,manifest,reason] of [[skip,null,'invalid-manifest'],[skip,{...m,engineVersion:'0.12.0'},'incompatible-manifest'],[null,m,'invalid-handoff'],[handoff(undefined,{source:'reader'}),m,'transport-mismatch']]){
+  const r=S.planCompatibleHandoff(poison,raw,manifest,options);assert.equal(r.status,'unavailable');assert.equal(r.reason,reason);assert.equal(r.proposal,null);assert.equal(reads,0);
+ }
+ for(const source of ['game','reader']){
+  const e=handoff(undefined,{source}),h=[],before=JSON.stringify(h),r=S.planCompatibleHandoff(h,e,m,{...options,transport:source});
+  assert.equal(r.status,'ready');assert.equal(r.reason,null);assert.equal(r.compatibility.compatible,true);assert.deepEqual(r.proposal,S.planHandoff(h,e,opts));assert.equal(JSON.stringify(h),before);
+  assert.deepEqual(S.planCompatibleHandoff(h,handoff([],{source}),m,{...options,transport:source}).proposal.proposal.selected,[]);
+ }
+ assert.throws(()=>S.planCompatibleHandoff([],handoff(),m,{...options,engineVersion:'bad'}),TypeError);
+ assert.throws(()=>S.planCompatibleHandoff({},handoff(),m,options),TypeError);
+ assert.throws(()=>S.planCompatibleHandoff([],handoff(),m,{...options,practice:{now:-1}}),TypeError);
+});

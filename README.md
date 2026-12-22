@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.36.1 — Compatibility recovery and exposure clocks
+
+`stackIntegration.planCompatibleHandoff` refuses invalid or incompatible manifests and mismatched requests before planning. The canonical cumulative report preserves assessed grades during simultaneous grade-free exposure while resetting time since the cue. No new exercise bank or application changes. [Audit](docs/AUDIT-0.36.1.md).
+
 ## 0.36.0 — Consumer compatibility and cumulative evidence
 
 Explicit bridge manifest checks for pinned reader/game consumers, and a canonical-ledger-only cumulative profile with separate adaptive, foundation, contextual, held-out and everyday scenario evidence. Strict recorded cue intervals and same-time conflicts; no aggregate proficiency score or expansion of the exercise bank. [Cumulative evidence](docs/LEDGER-CUMULATIVE-EVIDENCE.md) · [Audit](docs/AUDIT-0.36.0.md).

@@ -124,3 +124,7 @@ limited to the 2,048-observation transport batch. Hosts can derive their
 profile from a single committed ledger snapshot, including after reload,
 instead of maintaining a second mutable event log. It adds no storage,
 authentication or cross-process transaction guarantee.
+
+### Negotiated proposal (0.36.1)
+
+`stackIntegration.planCompatibleHandoff(history, handoff, manifest, {engineVersion, transport, practice})` returns the existing proposal only when the exact manifest pin and relevant contracts match and the handoff source equals the selected transport. `practice` is the usual planner options object. A refused response has `status: "unavailable"`, `proposal: null`, and `reason` identifying invalid-manifest, incompatible-manifest, invalid-handoff or transport-mismatch. Retry with corrected metadata/request; never downgrade automatically. Invalid caller options or host history are programming/data errors, not a successful no-op. No history is touched before a successful negotiation; no state is mutated or credit awarded. Strict wire bytes must be parsed at the boundary (KotobaBridge 0.12.1 parser), and host authorization, artifact integrity and other feature negotiation remain separate.
