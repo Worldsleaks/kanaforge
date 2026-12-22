@@ -425,3 +425,20 @@ jobs:
         if: matrix.node-version == 22
       - run: node examples/stack-pilot-v17/run.cjs .pilot-kotobabridge-v17
         if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/kanaforge
+          ref: f22dfb3b3bcae724d1649337f13214342fbea5c1
+          path: .diagnosis-baseline
+          persist-credentials: false
+      - run: test "$(git -C .diagnosis-baseline rev-parse HEAD)" = f22dfb3b3bcae724d1649337f13214342fbea5c1
+        if: matrix.node-version == 22
+      - run: node test-itinerary-parity.cjs .diagnosis-baseline
+        if: matrix.node-version == 22
+      - run: node test-prerequisite-parity.cjs .diagnosis-baseline
+        if: matrix.node-version == 22
+      - run: python scripts/build-conceptual-schema.py --check
+        if: matrix.node-version == 22
+      - run: python scripts/check-conceptual-schema.py
+        if: matrix.node-version == 22

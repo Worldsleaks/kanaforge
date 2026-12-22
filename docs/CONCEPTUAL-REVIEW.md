@@ -1,0 +1,7 @@
+# Conceptual response review v1
+
+`cumulativeEvidence.diagnoseConceptualResponse(ledger,{now,lesson:12,itemId:'@kf:g1.l11.desire.1',response:'c1',assisted:false,limit:4})` grades one of the 144 ordinary canonical grammar anchors using existing grading. Choice requires actual option identifier; text requires a nonempty bounded valid response. Explicit safe clock, scope 1–12, limit 1–8. Does not accept novel/held-out probes, arbitrary questions or grades supplied by the caller.
+
+Report result is correct, assisted-correct, incorrect or assisted-incorrect. Exact reviewed wrong choices return fixed feedback; five authored choice associations link a structural antecedent when the graph supports it. A selected contrast is not a causal explanation for the error. Free-text errors have no distractor diagnosis. The input response and expected answers are not returned; the current response is not committed to the ledger. Prerequisite evidence describes same canonical anchor observations as the prerequisite review, separately by skill. Focus starts with current wrong/assisted target, then same-skill observed prior difficulty and evidence checks in urgency/distance order. Correct unassisted responses create no new focus. No practice queue, grading changes, persistence or mastery prediction.
+
+Schema: `schemas/conceptual-response-review-v1.schema.json`. Synthetic tests only; no human pedagogical efficacy study.

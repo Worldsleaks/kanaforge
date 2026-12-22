@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.43.1';
+  const version = '0.44.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -2973,7 +2973,55 @@ const KanaForge = (() => {
     }
     return {schemaVersion:'1.0.0',kind:'curriculum-prerequisite-review',curriculum:interopCurriculum,lesson,asOf:now,ledgerEvents:history.length,targets,limit,rows:report,attention,limitations:[...prerequisiteLimitations]};
   }
-  const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan,planItinerary:cumulativeItineraryPlan,planTutor:cumulativeTutorPlan,planStudyCycle:cumulativeStudyCyclePlan,prerequisiteGraph,reviewPrerequisites});
+  // Reviewed links from selected distractors to structural antecedents.
+  // The chosen contrast is observable; its psychological cause is not.
+  const conceptualContrastDefinitions=[
+    ['l09.short-past.1','よんで','l06.te-form'],
+    ['l10.superlative-change.1','さむになりました','l05.i-adjectives'],
+    ['l10.superlative-change.1','さむいになりました','l05.i-adjectives'],
+    ['l11.desire.1','みずをのみます','l03.polite-verbs'],
+    ['l11.desire.1','みずをのみました','l03.polite-verbs']
+  ],conceptualContrastLinks=new Map();
+  function prerequisiteContains(from,to){
+    return prerequisiteNodes.get(from).prerequisites.some(e=>e.id===to||prerequisiteContains(e.id,to));
+  }
+  for(const [suffix,label,prior] of conceptualContrastDefinitions){
+    const id='@kf:g1.'+suffix,target='g1.'+prior,rule=diagnosticRules.get(id),item=grammarAdaptiveKnown.get(id),option=item?.exercise.options?.find(o=>o.label===label);
+    if(!rule||!option||!rule.cases.some(c=>c.option===option.id)||!prerequisiteContains(item.concept,target))throw Error('Invalid conceptual contrast '+id);
+    conceptualContrastLinks.set(id+'|'+option.id,target);
+  }
+  const conceptualLimitations=[
+    'Current response is graded against one canonical ordinary anchor; this is feedback, not durable learner evidence or a psychological diagnosis.',
+    'A reviewed distractor identifies an explicit contrast only. Prerequisite links and independently observed earlier difficulty cannot establish causation.',
+    'Only canonical ledger observations by skill are used for prerequisite evidence. Missing, stale or conflicting evidence is a reason to check, not a confirmed deficit.',
+    'Focus is an advisory list of concepts and skills, not exercise allocation, assessment, mastery, automatic credit or state writes.'
+  ];
+  function diagnoseConceptualResponse(ledger,options){
+    const o=interopOptions(options,['now','lesson','itemId','response','assisted','limit']),{now,lesson=12,itemId,response,assisted=false,limit=4}=o;
+    contextScope('beginner',lesson,now);
+    if(typeof itemId!=='string'||typeof assisted!=='boolean'||!Number.isInteger(limit)||limit<1||limit>8)throw new TypeError('Invalid conceptual review options');
+    const item=grammarAdaptiveKnown.get(itemId);
+    if(!item||item.kind!=='anchor'||item.lesson>lesson||content.isRetired(itemId))throw new TypeError('Expected scoped canonical ordinary anchor');
+    const spec=item.exercise;
+    if(spec.format==='choice'){
+      if(typeof response!=='string'||!spec.options.some(q=>q.id===response))throw new TypeError('Expected canonical selected option');
+    }else if(spec.format==='text'){
+      if(typeof response!=='string'||response.length>512||!normalizeResponse(response,spec.normalizer)||/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u.test(response))throw new TypeError('Expected nonempty bounded response');
+    }else throw new TypeError('Unsupported conceptual anchor format');
+    const grade=gradeExercise(spec,response,{assisted}),review=reviewPrerequisites(ledger,{now,lesson,targets:[item.concept],limit:1});
+    const result=grade.correct?(assisted?'assisted-correct':'correct'):(assisted?'assisted-incorrect':'incorrect');
+    const explanation=grade.correct?null:diagnosticExplain(itemId,response),related=explanation?conceptualContrastLinks.get(itemId+'|'+response)||null:null;
+    const contrast=explanation?{evidence:'selected-distractor',focus:explanation.focus,message:explanation.message,relatedPrerequisite:related}:null;
+    const focus=[];
+    if(result!=='correct'){
+      focus.push({id:item.concept,skill:item.skill,reason:grade.correct?'current-assisted':'current-incorrect'});
+      const statuses=['needs-reinforcement','unconfirmed','insufficient-evidence','stale-evidence'];
+      const candidates=review.rows.filter(r=>r.skill===item.skill&&statuses.includes(r.status)).sort((a,b)=>statuses.indexOf(a.status)-statuses.indexOf(b.status)||a.distance-b.distance||prerequisiteIds.get(a.id)-prerequisiteIds.get(b.id));
+      for(const row of candidates.slice(0,limit-1))focus.push({id:row.id,skill:row.skill,reason:row.status==='needs-reinforcement'?'prior-observed-difficulty':'check-prerequisite-evidence'});
+    }
+    return {schemaVersion:'1.0.0',kind:'conceptual-response-review',curriculum:interopCurriculum,lesson,asOf:now,ledgerEvents:review.ledgerEvents,item:{id:itemId,concept:item.concept,lesson:item.lesson,skill:item.skill},result,contrast,prerequisites:review.rows,limit,focus,limitations:[...conceptualLimitations]};
+  }
+  const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan,planItinerary:cumulativeItineraryPlan,planTutor:cumulativeTutorPlan,planStudyCycle:cumulativeStudyCyclePlan,prerequisiteGraph,reviewPrerequisites,diagnoseConceptualResponse});
   const stackIntegration=Object.freeze({contractInfo,checkBridgeManifest,planCompatibleHandoff,planEditorialHandoff,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch,historyFromLedger});
   return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency,scenarioAssessment,grammarAdaptive,cumulativeEvidence});
 })();

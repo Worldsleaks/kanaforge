@@ -1,13 +1,13 @@
 {
   "name": "@worldsleaks/kanaforge",
-  "version": "0.43.1",
+  "version": "0.44.0",
   "description": "Dependency-free Japanese kana, grammar and adaptive learning engine",
   "main": "index.cjs",
   "bin": {
     "kanaforge": "cli.cjs"
   },
   "scripts": {
-    "test": "node --test test.cjs test-histories.cjs test-integration.cjs test-scenario.cjs test-adaptive.cjs test-cumulative.cjs test-session-plan.cjs test-progression.cjs test-longitudinal.cjs test-itinerary.cjs test-learner-simulation.cjs test-tutor.cjs test-tutor-simulation.cjs test-study-cycle.cjs test-cycle-simulation.cjs test-prerequisites.cjs",
+    "test": "node --test test.cjs test-histories.cjs test-integration.cjs test-scenario.cjs test-adaptive.cjs test-cumulative.cjs test-session-plan.cjs test-progression.cjs test-longitudinal.cjs test-itinerary.cjs test-learner-simulation.cjs test-tutor.cjs test-tutor-simulation.cjs test-study-cycle.cjs test-cycle-simulation.cjs test-prerequisites.cjs test-conceptual-response.cjs",
     "build:content": "node scripts/build-content.cjs",
     "check:content": "node scripts/build-content.cjs --check",
     "audit": "node scripts/audit.cjs"

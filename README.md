@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.44.0 — Conceptual response review
+
+Grade a scoped canonical anchor, identify exact reviewed distractor contrasts and report independently recorded prerequisite evidence by skill. Advisory focus only, no causal diagnosis or automatic learning credit. [Contract](docs/CONCEPTUAL-REVIEW.md).
+
 ## 0.43.1 — Prerequisite progression audit
 
 Diversify concept and skill only when advisory urgency and path distance tie; unchanged evidence and protected tutor. Verify 240 independent synthetic histories, scoped schema, all 36 graph closures and prior itinerary parity. Integration pilot 17 confirms no automatic credit.

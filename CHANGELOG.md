@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.44.0 — 2026-12-22
+
+- Grade a scoped canonical anchor, identify exact reviewed distractor contrasts and report independently recorded prerequisite evidence by skill. Advisory focus only, no causal diagnosis or automatic learning credit.
+
 ## 0.43.1 — 2026-12-22
 
 - Diversify concept and skill only when advisory urgency and path distance tie; unchanged evidence and protected tutor. Verify 240 independent synthetic histories, scoped schema, all 36 graph closures and prior itinerary parity. Integration pilot 17 confirms no automatic credit.
