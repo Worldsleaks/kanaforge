@@ -635,6 +635,7 @@ test('reading bridge: canonical read-only concept evidence and explicit scope',(
  assert.equal(JSON.stringify(history),before);
  assert.ok(!JSON.stringify(row).includes(anchor.id));
  assert.throws(()=>k.readingBridge.profile([],{concepts:[id,id]}),TypeError);
+ assert.throws(()=>k.readingBridge.profile([],{concepts:Array(1)}),TypeError);
  assert.throws(()=>k.readingBridge.profile([],{concepts:['__proto__']}),TypeError);
  assert.throws(()=>k.readingBridge.profile([],{concepts:[id],now:NaN}),TypeError);
  assert.deepEqual(k.readingBridge.profile([],{concepts:[],now:at}).concepts,[]);

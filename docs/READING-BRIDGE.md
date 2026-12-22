@@ -1,7 +1,7 @@
-# Reading bridge 0.22.0
+# Reading bridge 0.22.1
 
 `KanaForge.readingBridge.profile(history, {concepts, stage='beginner', lesson=12, now=Date.now()})`
-returns schema 1.0.0 with ordered concept aggregates. IDs must be unique,
+returns schema 1.0.0 with ordered concept aggregates. IDs must be dense, unique,
 existing curriculum IDs. Concepts after the requested lesson are explicitly
 out-of-scope; in-scope concepts expose the number of canonical anchors
 available, practiced, latest clean/weak/unconfirmed and clean/available

@@ -1,7 +1,7 @@
-/* KanaForge 0.22.0 — dependency-free kana catalogue, checking and practice planning. */
+/* KanaForge 0.22.1 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.22.0';
+  const version = '0.22.1';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -1333,12 +1333,14 @@ const KanaForge = (() => {
   // Read-only, aggregate projection for KotobaBridge and other readers.
   // Never fabricates exposure or practice, and does not expose event or anchor IDs.
   function readingBridgeProfile(history,{concepts,stage='beginner',lesson=12,now=Date.now()}={}){
-    if(!Array.isArray(concepts)||concepts.length>curriculumIndex.length||
-      new Set(concepts).size!==concepts.length||concepts.some(id=>typeof id!=='string'||!curriculumIndex.some(c=>c.id===id)))
+    if(!Array.isArray(concepts)||concepts.length>curriculumIndex.length)
+      throw new TypeError('Expected unique known curriculum concept IDs');
+    const requested=Array.from(concepts); // Materialize holes as undefined; never return sparse rows.
+    if(new Set(requested).size!==requested.length||requested.some(id=>typeof id!=='string'||!curriculumIndex.some(c=>c.id===id)))
       throw new TypeError('Expected unique known curriculum concept IDs');
     const profile=assessmentProfile(history,{stage,lesson,now});
     const rowsById=new Map(profile.concepts.map(c=>[c.id,c]));
-    return {schemaVersion:'1.0.0',stage,lesson,concepts:concepts.map(id=>{
+    return {schemaVersion:'1.0.0',stage,lesson,concepts:requested.map(id=>{
       const c=curriculumIndex.find(x=>x.id===id),sum=rowsById.get(id);
       if(!sum)return {id,lesson:c.lesson,label:c.label,status:'out-of-scope'};
       const rows=profile.rows.filter(r=>r.concept===id);

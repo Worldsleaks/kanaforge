@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.22.1
+
+- Hotfix: reject sparse concept arrays instead of returning sparse evidence rows.
+
 ## 0.22.0
 
 - Read-only concept evidence projection for KotobaBridge and Hikari; no change to exercises, event schema, progress or scheduler.
