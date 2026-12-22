@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.24.0 — 2026-12-22
+
+- Versioned portable curriculum manifest with inclusive scope and canonical stable IDs; no learner history, answers or schedules.
+- Strict KotobaBridge mapping v1 validation and read-only wrapper over the existing reading practice planner, with JSON schemas and CLI export.
+- Exact prior catalogue, exam banks, content compiler, scheduler and evidence contracts preserved. Added CI structural audit and interoperability tests; optional headless Godot export smoke.
+- [Interoperability](docs/INTEROPERABILITY.md) · [Deep scan](docs/AUDIT-0.24.0.md).
+
+
 ## 0.23.0
 
 - Add explicit reading-related practice planner: stable canonical anchors, existing due dates, fresh limit, shared reservations, recognition/production diversity.

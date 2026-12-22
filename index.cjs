@@ -1,7 +1,7 @@
-/* KanaForge 0.23.0 — dependency-free kana catalogue, checking and practice planning. */
+/* KanaForge 0.24.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.23.0';
+  const version = '0.24.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -1399,6 +1399,67 @@ const KanaForge = (() => {
       outOfScope:[...requested].filter(id=>curriculumIndex.find(c=>c.id===id).lesson>lesson)};
   }
   const readingBridge=Object.freeze({profile:readingBridgeProfile,plan:readingBridgePlan});
-  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge});
+  // Interoperability is metadata and explicit read-only requests, never a new
+  // grading, learner-history or scheduling protocol. Keep mapping version 1
+  // pinned to the exact authored KotobaBridge 0.4/0.5 inventory.
+  const interopSchemaVersion='1.0.0',interopCurriculum='kanaforge-genki-aligned-g1';
+  const interopMapping=Object.freeze([
+    'g1.l01.identity','g1.l02.demonstratives','g1.l02.location','g1.l03.polite-verbs',
+    'g1.l04.existence','g1.l04.past-polite','g1.l05.i-adjectives','g1.l05.na-adjectives',
+    'g1.l06.te-form','g1.l07.adjective-link','g1.l08.dictionary','g1.l08.short-negative','g1.l09.short-past'
+  ]);
+  const interopMappingIds=new Set(interopMapping);
+  const contextLimitations=Object.freeze([
+    'Explicit candidate associations only, not a diagnosis of a difficulty.',
+    'No text, candidate identity, spans, learner history or practice credit is included.'
+  ]);
+  if(interopMapping.some(id=>!curriculumIndex.some(c=>c.id===id)))throw Error('Interop mapping references an unknown curriculum concept');
+  function interopPlain(value){return value!==null&&typeof value==='object'&&!Array.isArray(value)&&
+    (Object.getPrototypeOf(value)===Object.prototype||Object.getPrototypeOf(value)===null);}
+  function interopOptions(value,keys){
+    if(!interopPlain(value)||Reflect.ownKeys(value).some(k=>typeof k!=='string'||!keys.includes(k)))throw new TypeError('Invalid interoperability options');
+    // Snapshot only own enumerable data properties: no inherited overrides or
+    // getters that return different validation/selection values on reread.
+    const result=Object.create(null);for(const k of Reflect.ownKeys(value)){
+      const d=Object.getOwnPropertyDescriptor(value,k);if(!d||!d.enumerable||!Object.hasOwn(d,'value'))throw new TypeError('Expected enumerable data properties');result[k]=d.value;
+    }return result;
+  }
+  function interopDenseArray(value,max){
+    if(!Array.isArray(value)||value.length>max||Reflect.ownKeys(value).length!==value.length+1)throw new TypeError('Expected bounded dense JSON array');
+    const result=[];for(let i=0;i<value.length;i++){
+      const d=Object.getOwnPropertyDescriptor(value,String(i));if(!d||!d.enumerable||!Object.hasOwn(d,'value'))throw new TypeError('Expected dense array data properties');result.push(d.value);
+    }return result;
+  }
+  function interopExport(options={}){
+    const {stage='beginner',maxLesson=12}=interopOptions(options,['stage','maxLesson']);
+    if(!['beginner','expanded'].includes(stage)||!cfLesson(maxLesson))throw new TypeError('Invalid curriculum export scope');
+    const anchors=curriculumCatalogue({stage}).filter(q=>q.lesson<=maxLesson&&!content.isRetired(q.id));
+    const lessons=curriculumLessons().filter(l=>l.lesson<=maxLesson).map(l=>({lesson:l.lesson,label:l.label,
+      concepts:l.concepts.map(c=>({id:c.id,label:c.label,anchors:anchors.filter(q=>q.concept===c.id).map(q=>({id:q.id,skill:q.skill,stage:q.stage,format:q.format}))}))}));
+    return {schemaVersion:interopSchemaVersion,curriculum:interopCurriculum,curriculumVersion:'1.0.0',engineVersion:version,stage,maxLesson,
+      counts:{lessons:lessons.length,concepts:lessons.reduce((n,l)=>n+l.concepts.length,0),anchors:anchors.length},lessons};
+  }
+  function interopContextMapping(){return {mappingVersion:'1.0.0',curriculum:interopCurriculum,conceptIds:[...interopMapping]};}
+  function interopValidateContext(raw){
+    const keys=['schemaVersion','mappingVersion','selectionCount','conceptIds','limitations'];
+    const req=interopOptions(raw,keys);
+    if(Object.keys(req).length!==keys.length||keys.some(k=>!Object.hasOwn(req,k))||req.schemaVersion!=='1.0.0'||req.mappingVersion!=='1.0.0'||
+      !Number.isInteger(req.selectionCount)||req.selectionCount<0||req.selectionCount>12||!Array.isArray(req.conceptIds)||req.conceptIds.length>interopMapping.length||
+      !Array.isArray(req.limitations)||req.limitations.length!==contextLimitations.length)throw new TypeError('Unsupported or malformed context request v1');
+    const conceptIds=interopDenseArray(req.conceptIds,interopMapping.length),limitations=interopDenseArray(req.limitations,contextLimitations.length);
+    if(new Set(conceptIds).size!==conceptIds.length||conceptIds.some(id=>typeof id!=='string'||!interopMappingIds.has(id))||
+      (req.selectionCount===0)!==(conceptIds.length===0)||conceptIds.length>2*req.selectionCount||
+      limitations.some((v,i)=>v!==contextLimitations[i]))throw new TypeError('Context request does not match supported mapping v1');
+    return {schemaVersion:'1.0.0',mappingVersion:'1.0.0',selectionCount:req.selectionCount,conceptIds:conceptIds.sort(),limitations:[...contextLimitations]};
+  }
+  function interopPlanContext(history,request,options={}){
+    const validated=interopValidateContext(request);
+    const opts=interopOptions(options,['stage','lesson','now','reviews','reserved','limit','newLimit']);
+    // Recompute with current host state; the returned plan does not authorize
+    // any exercise, or reserve, credit or schedule a target.
+    return readingBridgePlan(history,{...opts,concepts:validated.conceptIds});
+  }
+  const interop=Object.freeze({exportCurriculum:interopExport,contextMapping:interopContextMapping,validateContextRequest:interopValidateContext,planContext:interopPlanContext});
+  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;

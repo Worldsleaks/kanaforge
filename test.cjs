@@ -678,3 +678,72 @@ test('reading practice rejects malformed requests and snapshots cannot bypass a 
  assert.ok(k.readingBridge.plan([],{...opts,reviews:corrupted}).selected.every(q=>!reserved.includes(q.id)));
  assert.equal(k.readingBridge.plan([],{...opts,concepts:[]}).selected.length,0);
 });
+
+test('interop export is deterministic, canonical, scoped and free of learner/answer data',()=>{
+ const fixture=require('./test-fixtures/interop-baseline-v1.json'),hash=x=>require('node:crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex');
+ assert.equal(k.version,'0.24.0');
+ for(const stage of ['beginner','expanded'])for(let maxLesson=1;maxLesson<=12;maxLesson++){
+  const r=k.interop.exportCurriculum({stage,maxLesson});assert.deepEqual(r,k.interop.exportCurriculum({stage,maxLesson}));
+  assert.deepEqual(r.counts,{lessons:maxLesson,concepts:maxLesson*3,anchors:maxLesson*12});
+  assert.equal(r.curriculum,'kanaforge-genki-aligned-g1');assert.equal(r.curriculumVersion,'1.0.0');assert.equal(r.schemaVersion,'1.0.0');assert.equal(r.engineVersion,'0.24.0');assert.equal(r.stage,stage);
+  assert.deepEqual(r.lessons.map(l=>l.lesson),Array.from({length:maxLesson},(_,i)=>i+1));
+  const anchors=r.lessons.flatMap(l=>l.concepts.flatMap(c=>{assert.equal(c.anchors.length,4);assert.deepEqual(c.anchors.map(a=>a.skill),['recognition','recognition','production','production']);return c.anchors.map(a=>{assert.deepEqual(Object.keys(a),['id','skill','stage','format']);return a.id;});}));
+  assert.equal(new Set(anchors).size,anchors.length);assert.deepEqual(anchors,k.curriculum.catalogue({stage}).filter(x=>x.lesson<=maxLesson&&!k.content.isRetired(x.id)).map(x=>x.id));
+  assert.ok(!/"(?:answers|prompt|history|events|due|reviews|mastery)"/.test(JSON.stringify(r)));
+  const golden=fixture.manifestLessons[stage+':'+maxLesson];if(golden)assert.equal(hash(r.lessons),golden);
+ }
+ const r=k.interop.exportCurriculum(),next=k.interop.exportCurriculum();r.lessons[0].concepts[0].anchors.length=0;assert.equal(next.lessons[0].concepts[0].anchors.length,4);assert.deepEqual(next,k.interop.exportCurriculum());
+ for(const bad of [null,[],new Date(),{stage:'both'},{stage:'N5'},{maxLesson:0},{maxLesson:13},{maxLesson:1.5},{maxLesson:'1'},{history:[]},{lesson:1}])assert.throws(()=>k.interop.exportCurriculum(bad),TypeError);
+});
+test('interop release preserves every previous exercise and active exam bank hash',()=>{
+ const fixture=require('./test-fixtures/interop-baseline-v1.json'),hash=x=>require('node:crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex');
+ for(const stage of ['beginner','expanded']){
+  const rows=[...k.exercises.starter(stage),...k.curriculum.catalogue({stage}),...k.advanced.catalogue({stage})];assert.equal(hash(rows),fixture.exerciseCatalogues[stage]);assert.equal(hash(k.exam.catalogue({stage})),fixture.examCatalogues[stage]);
+ }
+});
+test('interop accepts real KotobaBridge 0.5.0 fixtures and plans exactly through readingBridge',()=>{
+ const fixture=require('./test-fixtures/kotobabridge-context-v1.json');assert.deepEqual(k.interop.contextMapping(),fixture.mapping);
+ for(const {request} of fixture.requests){
+  const before=JSON.stringify(request),validated=k.interop.validateContextRequest(request);assert.deepEqual(validated,request);assert.equal(JSON.stringify(request),before);assert.notEqual(validated.conceptIds,request.conceptIds);
+  for(const stage of ['beginner','expanded'])for(const lesson of [1,6,12]){
+   const opts={now:100,stage,lesson};const actual=k.interop.planContext([],request,opts);assert.deepEqual(actual,k.readingBridge.plan([],{...opts,concepts:request.conceptIds}));assert.ok(actual.selected.every(x=>request.conceptIds.includes(x.concept)&&x.lesson<=lesson));
+  }
+ }
+ const a=k.interop.contextMapping();a.conceptIds.splice(0);assert.deepEqual(k.interop.contextMapping(),fixture.mapping);
+});
+test('interop rejects untrusted, incomplete, sparse, overbroad or stale-mapping context requests',()=>{
+ const fixture=require('./test-fixtures/kotobabridge-context-v1.json'),valid=fixture.requests.find(x=>x.name==='one').request;
+ const topic=valid.conceptIds[0],cases=[null,[],{},new Date(),{...valid,schemaVersion:'2.0.0'},{...valid,mappingVersion:'2.0.0'},
+  {...valid,sourceText:'not allowed'},{...valid,history:[]},{...valid,conceptIds:['g1.l01.questions']},{...valid,conceptIds:['unknown']},
+  {...valid,conceptIds:[topic,topic]},{...valid,conceptIds:Array(1)},{...valid,conceptIds:[]},{...valid,selectionCount:0},
+  {...valid,conceptIds:fixture.mapping.conceptIds.slice(0,3)},{...valid,selectionCount:13},{...valid,selectionCount:NaN},{...valid,selectionCount:1.5},{...valid,selectionCount:'1'},
+  {...valid,limitations:['untrusted source',valid.limitations[1]]},{...valid,limitations:Array(2)},{...valid,limitations:[...valid.limitations,'extra']},
+  {...valid,conceptIds:Object.assign([topic],{sourceText:'not allowed'})}];
+ const inherited=Object.create(valid);cases.push(inherited);
+ const hidden={...valid};Object.defineProperty(hidden,'conceptIds',{value:[topic],enumerable:false});cases.push(hidden);
+ const iterator=[topic];iterator[Symbol.iterator]=()=>{throw Error('must not invoke arbitrary iterator');};cases.push({...valid,conceptIds:iterator});
+ let invoked=false;const getter={...valid};Object.defineProperty(getter,'selectionCount',{enumerable:true,get(){invoked=true;return 1;}});cases.push(getter);
+ const accessor=[];Object.defineProperty(accessor,'0',{enumerable:true,get(){invoked=true;return topic;}});cases.push({...valid,conceptIds:accessor});
+ for(const req of cases){assert.throws(()=>k.interop.validateContextRequest(req),TypeError);assert.throws(()=>k.interop.planContext([],req,{now:0}),TypeError);}assert.equal(invoked,false);
+});
+test('interop revalidates current schedule and reservations; no new evidence, mutation, override or raw response',()=>{
+ const request=require('./test-fixtures/kotobabridge-context-v1.json').requests.find(x=>x.name==='one').request,concept=request.conceptIds[0];
+ const [a,b,c,d]=k.curriculum.catalogue({concept}),now=50000;
+ const history=[{kind:'answer',id:'synth-1',x:a.id,time:now-5,ok:false,rate:'again',method:'kf-recognition',rawAnswer:'private-fixture'},{kind:'exposure',id:'synth-2',x:b.id,time:now-3}];
+ const reviews=new Map([[a.id,{due:now}],[b.id,{due:now+1}]]),reserved=[c.id],opts={now,reviews,reserved};
+ const snapshot=JSON.stringify([history,[...reviews],reserved,request]);const plan=k.interop.planContext(history,request,opts);
+ assert.deepEqual(plan,k.readingBridge.plan(history,{...opts,concepts:[concept]}));assert.deepEqual(plan.selected.map(x=>x.id),[a.id,d.id]);assert.equal(JSON.stringify([history,[...reviews],reserved,request]),snapshot);
+ for(const p of plan.selected){assert.equal(p.concept,concept);assert.ok(!reserved.includes(p.id));assert.ok(!reviews.has(p.id)||reviews.get(p.id).due<=now);}
+ assert.ok(!JSON.stringify(plan).includes('private-fixture'));assert.ok(!JSON.stringify(plan).includes('synth-1'));
+ reviews.set(a.id,{due:now+1000});reserved.push(d.id);assert.equal(k.interop.planContext(history,request,opts).selected.length,0);
+ for(const opt of [{...opts,concepts:['g1.l01.identity']},{...opts,sourceText:'private'},{...opts,stage:'invalid'},{...opts,limit:10}])assert.throws(()=>k.interop.planContext(history,request,opt),TypeError);
+});
+test('interop CLI and browser-style script work without network or module dependencies',()=>{
+ const {spawnSync}=require('node:child_process'),path=require('node:path');const cli=(...args)=>spawnSync(process.execPath,[path.join(__dirname,'cli.cjs'),'export-curriculum',...args],{encoding:'utf8'});
+ const resp=cli('2','expanded');assert.equal(resp.status,0,resp.stderr);assert.deepEqual(JSON.parse(resp.stdout),k.interop.exportCurriculum({maxLesson:2,stage:'expanded'}));
+ for(const args of [['0'],['13'],['1.5'],['01'],['5','wrong'],['5','beginner','extra']])assert.equal(cli(...args).status,2);
+ const context=vm.createContext({});vm.runInContext(fs.readFileSync(require.resolve('./index.cjs'),'utf8'),context,{timeout:10000});
+ const cross=JSON.parse(vm.runInContext('JSON.stringify(KanaForge.interop.exportCurriculum({maxLesson:2,stage:"expanded"}))',context));assert.deepEqual(cross,k.interop.exportCurriculum({maxLesson:2,stage:'expanded'}));
+ const req=require('./test-fixtures/kotobabridge-context-v1.json').requests[1].request;
+ const remote=JSON.parse(vm.runInContext('JSON.stringify(KanaForge.interop.planContext([],'+JSON.stringify(req)+',{now:0}))',context));assert.deepEqual(remote,k.interop.planContext([],req,{now:0}));
+});

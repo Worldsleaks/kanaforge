@@ -2,6 +2,14 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — emblem of an anvil, notebook and vermilion brushstroke" width="220"></p>
 
+## 0.24.0 — Curriculum interoperability
+
+- `interop.exportCurriculum({stage,maxLesson})` exports deterministic, versioned static metadata for 12 lessons, 36 concepts and 144 canonical recognition/production anchors; no questions, answers, grades, schedules or learner history.
+- `interop.contextMapping()`, `interop.validateContextRequest(request)` and `interop.planContext(history,request,options)` accept the pinned KotobaBridge mapping v1 (0.4/0.5), reject malformed or extra data, and reuse the existing due/new planner without awarding evidence.
+- Two JSON schemas, CLI `node cli.cjs export-curriculum 12 expanded`, fixture parity and optional headless Godot validation. No changes to existing curriculum, grades, exam banks, scheduler or consuming apps.
+
+[Interop contract](docs/INTEROPERABILITY.md) · [Deep scan](docs/AUDIT-0.24.0.md)
+
 **Reading bridge (0.23.0):** `KanaForge.readingBridge.profile(history, {concepts, stage, lesson, now})` returns a read-only aggregate of canonical concept evidence for KotobaBridge and Hikari. Reading or opening a topic grants no credit; recognition, production and delayed evidence are separate. [Contract](docs/READING-BRIDGE.md).
 
 `readingBridge.plan(history, {concepts, reviews, reserved, stage, lesson, now})` proposes at most six existing canonical exercises (maximum three new by default) for explicitly selected concepts, prioritizing due weak/unconfirmed evidence, avoiding reserved and future reviews. It is read-only and creates no learning event. [Context practice](docs/READING-PRACTICE.md).

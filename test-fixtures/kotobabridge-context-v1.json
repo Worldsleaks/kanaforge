@@ -1,0 +1,103 @@
+{
+  "upstream": {
+    "repository": "Worldsleaks/KotobaBridge",
+    "version": "0.5.0",
+    "commit": "5afa671769124d789efff390a2191012a4019af6"
+  },
+  "mapping": {
+    "mappingVersion": "1.0.0",
+    "curriculum": "kanaforge-genki-aligned-g1",
+    "conceptIds": [
+      "g1.l01.identity",
+      "g1.l02.demonstratives",
+      "g1.l02.location",
+      "g1.l03.polite-verbs",
+      "g1.l04.existence",
+      "g1.l04.past-polite",
+      "g1.l05.i-adjectives",
+      "g1.l05.na-adjectives",
+      "g1.l06.te-form",
+      "g1.l07.adjective-link",
+      "g1.l08.dictionary",
+      "g1.l08.short-negative",
+      "g1.l09.short-past"
+    ]
+  },
+  "requests": [
+    {
+      "name": "empty",
+      "request": {
+        "schemaVersion": "1.0.0",
+        "mappingVersion": "1.0.0",
+        "selectionCount": 0,
+        "conceptIds": [],
+        "limitations": [
+          "Explicit candidate associations only, not a diagnosis of a difficulty.",
+          "No text, candidate identity, spans, learner history or practice credit is included."
+        ]
+      }
+    },
+    {
+      "name": "one",
+      "request": {
+        "schemaVersion": "1.0.0",
+        "mappingVersion": "1.0.0",
+        "selectionCount": 1,
+        "conceptIds": [
+          "g1.l02.demonstratives"
+        ],
+        "limitations": [
+          "Explicit candidate associations only, not a diagnosis of a difficulty.",
+          "No text, candidate identity, spans, learner history or practice credit is included."
+        ]
+      }
+    },
+    {
+      "name": "multiple",
+      "request": {
+        "schemaVersion": "1.0.0",
+        "mappingVersion": "1.0.0",
+        "selectionCount": 3,
+        "conceptIds": [
+          "g1.l01.identity",
+          "g1.l02.location"
+        ],
+        "limitations": [
+          "Explicit candidate associations only, not a diagnosis of a difficulty.",
+          "No text, candidate identity, spans, learner history or practice credit is included."
+        ]
+      }
+    },
+    {
+      "name": "verb",
+      "request": {
+        "schemaVersion": "1.0.0",
+        "mappingVersion": "1.0.0",
+        "selectionCount": 1,
+        "conceptIds": [
+          "g1.l04.past-polite"
+        ],
+        "limitations": [
+          "Explicit candidate associations only, not a diagnosis of a difficulty.",
+          "No text, candidate identity, spans, learner history or practice credit is included."
+        ]
+      }
+    },
+    {
+      "name": "multi-association",
+      "request": {
+        "schemaVersion": "1.0.0",
+        "mappingVersion": "1.0.0",
+        "selectionCount": 1,
+        "conceptIds": [
+          "g1.l03.polite-verbs",
+          "g1.l04.existence"
+        ],
+        "limitations": [
+          "Explicit candidate associations only, not a diagnosis of a difficulty.",
+          "No text, candidate identity, spans, learner history or practice credit is included."
+        ]
+      }
+    }
+  ]
+}

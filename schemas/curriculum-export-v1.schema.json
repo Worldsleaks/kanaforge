@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KanaForge canonical curriculum interchange v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "curriculum",
+    "curriculumVersion",
+    "engineVersion",
+    "stage",
+    "maxLesson",
+    "counts",
+    "lessons"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "curriculum": {
+      "const": "kanaforge-genki-aligned-g1"
+    },
+    "curriculumVersion": {
+      "const": "1.0.0"
+    },
+    "engineVersion": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "stage": {
+      "enum": [
+        "beginner",
+        "expanded"
+      ]
+    },
+    "maxLesson": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lessons",
+        "concepts",
+        "anchors"
+      ],
+      "properties": {
+        "lessons": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "concepts": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 36
+        },
+        "anchors": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 144
+        }
+      }
+    },
+    "lessons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lesson",
+          "label",
+          "concepts"
+        ],
+        "properties": {
+          "lesson": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "concepts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "label",
+                "anchors"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^g1\\.l(0[1-9]|1[0-2])\\.[a-z-]+$"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "anchors": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "skill",
+                      "stage",
+                      "format"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^@kf:g1\\.l(0[1-9]|1[0-2])\\.[a-z-]+\\.[1-4]$"
+                      },
+                      "skill": {
+                        "enum": [
+                          "recognition",
+                          "production"
+                        ]
+                      },
+                      "stage": {
+                        "const": "beginner"
+                      },
+                      "format": {
+                        "enum": [
+                          "choice",
+                          "text"
+                        ]
+                      }
+                    }
+                  },
+                  "minItems": 0,
+                  "maxItems": 4
+                }
+              }
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 12
+    }
+  }
+}

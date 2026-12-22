@@ -17,6 +17,8 @@ jobs:
           node-version: ${{ matrix.node-version }}
       - run: npm run check:content
       - run: node --test test.cjs
+      - run: npm run audit
+      - run: node cli.cjs export-curriculum 12 expanded
       - run: node cli.cjs check ぎょ gyo
       - run: node cli.cjs coverage
       - run: npm pack --dry-run

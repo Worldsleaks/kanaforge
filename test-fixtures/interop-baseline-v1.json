@@ -1,0 +1,20 @@
+{
+  "upstreamCommit": "459eb72f99c24dc1141043f6469589f3497666f8",
+  "engineVersion": "0.23.0",
+  "manifestLessons": {
+    "beginner:1": "4bca88ff0a2cf35b98402fe5386ca581ceb60e177cf429a5ff0209871612b0da",
+    "beginner:6": "215fcafda8aa752b4f869929449b4f73951d4a35592ed1d75d0be4c4a2fa48ca",
+    "beginner:12": "c37a5fe791e45d0d43dc37e3030ac1e0f2bce9512e97b4312ef7abaed5280660",
+    "expanded:1": "4bca88ff0a2cf35b98402fe5386ca581ceb60e177cf429a5ff0209871612b0da",
+    "expanded:6": "215fcafda8aa752b4f869929449b4f73951d4a35592ed1d75d0be4c4a2fa48ca",
+    "expanded:12": "c37a5fe791e45d0d43dc37e3030ac1e0f2bce9512e97b4312ef7abaed5280660"
+  },
+  "exerciseCatalogues": {
+    "beginner": "4e7da5ac1c5558fa1bee80421df2e5c1bbc4dc1e93d5f3bf9699b68d843a42fc",
+    "expanded": "8c8f3d0b3c0d2a33e25fd923c7b6d02547e04029137474f2df1e6b712aa1357e"
+  },
+  "examCatalogues": {
+    "beginner": "4a65557c00134a6ec762e6d98f6bcf7c51f10c3f33162341519b0ad16b148e52",
+    "expanded": "e8113acae23c3c8ee5512412ce301b5bfe64a43cdcbd9e73e209ffade1ef2109"
+  }
+}
