@@ -1,14 +1,14 @@
 # Proposed Japanese learning stack integration roadmap
 
-Status: Gate A engine contracts consolidated in KotobaBridge 0.14.1 and KanaForge 0.38.1. Host integration still requires separate approval.
+Status: Gate A engine contracts consolidated in KotobaBridge 0.15.0 and KanaForge 0.39.0. Host integration still requires separate approval.
 No application deployment or migration is authorized by this document.
 
 ## Current baseline
 
 | Component | State |
 | --- | --- |
-| KotobaBridge | 0.14.1, local linguistic/dialogue analysis, separate grammar v1/v2 frames, indexed Godot pack and strict portable v1 handoff |
-| KanaForge | 0.38.1, adaptive grammar and standalone pedagogy/assessment engine and isolated everyday scenarios, versioned contracts, host replay ledger and separate unified competence evidence |
+| KotobaBridge | 0.15.0, local linguistic/dialogue analysis, separate grammar v1/v2 frames, indexed Godot pack and strict portable v1 handoff |
+| KanaForge | 0.39.0, adaptive grammar and standalone pedagogy/assessment engine and isolated everyday scenarios, versioned contracts, host replay ledger and separate unified competence evidence |
 | Hikari | 4.0.0 frozen pending user validation; embeds KotobaBridge 0.4.0 and KanaForge 0.23.0 |
 | Nihongo Life | Standalone Godot development; native pack infrastructure exists in KotobaBridge but actual game integration is not validated |
 | Supabase | Hikari authentication and optional canonical history synchronization |
@@ -147,3 +147,14 @@ tokens in the editorial CLI and future-dated editorial preview requests,
 protect already mature independent probes awaiting quota. Fixed-horizon
 planning and explicit remediation opt-out are preserved. Pilot XII pins
 KotobaBridge bc690fc18c03094be09906e507d09ff6244577b4; no Studio migration or learner-data access.
+
+
+## Contextual passage and longitudinal recovery — 0.15.0 / 0.39.0
+
+A new separate passage contract binds source, speaker/order, review counters
+and conservative dialogue context to a digest. Explicit choices produce an
+unchanged minimal v1 reader handoff. A new longitudinal plan preserves the
+existing assessment/practice allocation, adds due stale recovery in unused
+slots and reports conditional preparation windows. Pilot XIII validates the
+standalone passage-to-preview and actual grade-to-recovery flow. No host
+migration, forecasting or application changes are authorized.

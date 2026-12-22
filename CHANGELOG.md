@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.39.0 — 2026-12-22
+
+- A new read-only longitudinal planner preserves the existing independent assessment and active-difficulty allocation, fills spare slots with explicitly due stale ordinary observations, and exposes conditional 1/7/30-day preparation windows. No forecast grades, schedule writes or automatic credit.
+- Add separate v1 schemas, bounded regression tests and prior-commit differential checks.
+- Existing consumer manifest, wire contracts, curriculum and prior APIs are unchanged apart from version metadata. No application migration.
+
 ## 0.38.1 — 2026-12-22
 
 - Progressive planning protects prepared first probes waiting for an assessment slot as well as those below the minimum time horizon. Editorial preview refuses requests dated after the explicit host clock. Fixed-horizon plans and explicit opt-out remain compatible.

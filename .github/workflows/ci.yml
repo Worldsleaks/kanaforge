@@ -227,3 +227,31 @@ jobs:
         if: matrix.node-version == 22
       - run: node examples/stack-pilot-v12/run.cjs .pilot-kotobabridge-v12 .pilot-kotobabridge-v11
         if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/kanaforge
+          ref: d5d1abb5485f80122c83abfaba027d2e01022315
+          path: .longitudinal-baseline
+          persist-credentials: false
+      - run: test "$(git -C .longitudinal-baseline rev-parse HEAD)" = d5d1abb5485f80122c83abfaba027d2e01022315
+        if: matrix.node-version == 22
+      - run: node test-session-parity.cjs .longitudinal-baseline
+        if: matrix.node-version == 22
+      - run: node test-longitudinal-parity.cjs .longitudinal-baseline
+        if: matrix.node-version == 22
+      - run: python scripts/build-longitudinal-schema.py --check
+        if: matrix.node-version == 22
+      - run: python scripts/check-longitudinal-schema.py
+        if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/KotobaBridge
+          ref: 3fb1b57f3453638b853cd8af03dc764626e59f1c
+          path: .pilot-kotobabridge-v13
+          persist-credentials: false
+      - run: test "$(git -C .pilot-kotobabridge-v13 rev-parse HEAD)" = 3fb1b57f3453638b853cd8af03dc764626e59f1c
+        if: matrix.node-version == 22
+      - run: node examples/stack-pilot-v13/run.cjs .pilot-kotobabridge-v13 .pilot-kotobabridge-v12
+        if: matrix.node-version == 22
