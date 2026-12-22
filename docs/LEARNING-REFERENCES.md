@@ -15,4 +15,12 @@ See the [revision ledger and source links](AUDIT-0.25.0.md) for additional
 Japan Foundation, TUFS and Japan Forum grammar references. These inform original
 examples and explicit teaching boundaries; no textbook exercises were copied.
 
+## Targeted 0.26.0 review
+
+See the [revision ledger and source references](AUDIT-0.26.0.md), especially
+the original contextual vocabulary contrasts and Tokyo University of Foreign
+Studies nominalization and result-state references. Japanese nonpast forms
+may express present habits/states or future actions with context; historical
+exercise labels are retained to preserve old banks.
+
 Reference review: 2026-12-22.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.26.0 — 2026-12-22
+
+- Thirteen contextual vocabulary and grammar replacements in `p260`: disambiguate homophones, lend/borrow direction, state of knowledge, nominalization, full/contracted explanatory forms and requested reading/form.
+- Three additional accepted answers across existing learning targets. Current bank `cf-260` retains active totals, historical scoring and immutable course anchors.
+- Complete independently specified golden vectors (24 verbs × 8 forms); 184 shared forms verified directly with KotobaBridge 0.5.2 and frozen as an offline interoperability fixture.
+- Hotfix: reject retirement of an existing contextual variant or linked source until explicit migration exists; structural audit detects invalid retired relationships.
+- [Editorial and technical deep scan](docs/AUDIT-0.26.0.md).
+
 ## 0.25.0 — 2026-12-22
 
 - Focused Japanese editorial review: ten append-only revisions (seven text, three choice), including two additional valid accepted answers.

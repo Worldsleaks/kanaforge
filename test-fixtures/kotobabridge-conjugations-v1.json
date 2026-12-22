@@ -1,0 +1,341 @@
+{
+  "engineVersion": "0.5.2",
+  "sourceCommit": "a9824004703d64a5861f0d3905d8603e6ac88d47",
+  "mapping": {
+    "polite": "polite-nonpast",
+    "polite-negative": "polite-negative",
+    "polite-past": "polite-past",
+    "polite-past-negative": "polite-past-negative",
+    "te": "te",
+    "negative": "plain-negative",
+    "past": "plain-past",
+    "past-negative": "plain-past-negative"
+  },
+  "excluded": [
+    "motsu"
+  ],
+  "rows": [
+    {
+      "id": "kaku",
+      "kbId": "kb.lex.kaku",
+      "readings": {
+        "polite": "かきます",
+        "polite-negative": "かきません",
+        "polite-past": "かきました",
+        "polite-past-negative": "かきませんでした",
+        "te": "かいて",
+        "negative": "かかない",
+        "past": "かいた",
+        "past-negative": "かかなかった"
+      }
+    },
+    {
+      "id": "kiku",
+      "kbId": "kb.lex.kiku",
+      "readings": {
+        "polite": "ききます",
+        "polite-negative": "ききません",
+        "polite-past": "ききました",
+        "polite-past-negative": "ききませんでした",
+        "te": "きいて",
+        "negative": "きかない",
+        "past": "きいた",
+        "past-negative": "きかなかった"
+      }
+    },
+    {
+      "id": "iku",
+      "kbId": "kb.lex.iku",
+      "readings": {
+        "polite": "いきます",
+        "polite-negative": "いきません",
+        "polite-past": "いきました",
+        "polite-past-negative": "いきませんでした",
+        "te": "いって",
+        "negative": "いかない",
+        "past": "いった",
+        "past-negative": "いかなかった"
+      }
+    },
+    {
+      "id": "oyogu",
+      "kbId": "kb.lex.oyogu",
+      "readings": {
+        "polite": "およぎます",
+        "polite-negative": "およぎません",
+        "polite-past": "およぎました",
+        "polite-past-negative": "およぎませんでした",
+        "te": "およいで",
+        "negative": "およがない",
+        "past": "およいだ",
+        "past-negative": "およがなかった"
+      }
+    },
+    {
+      "id": "hanasu",
+      "kbId": "kb.lex.hanasu",
+      "readings": {
+        "polite": "はなします",
+        "polite-negative": "はなしません",
+        "polite-past": "はなしました",
+        "polite-past-negative": "はなしませんでした",
+        "te": "はなして",
+        "negative": "はなさない",
+        "past": "はなした",
+        "past-negative": "はなさなかった"
+      }
+    },
+    {
+      "id": "matsu",
+      "kbId": "kb.lex.matsu",
+      "readings": {
+        "polite": "まちます",
+        "polite-negative": "まちません",
+        "polite-past": "まちました",
+        "polite-past-negative": "まちませんでした",
+        "te": "まって",
+        "negative": "またない",
+        "past": "まった",
+        "past-negative": "またなかった"
+      }
+    },
+    {
+      "id": "shinu",
+      "kbId": "kb.lex.shinu",
+      "readings": {
+        "polite": "しにます",
+        "polite-negative": "しにません",
+        "polite-past": "しにました",
+        "polite-past-negative": "しにませんでした",
+        "te": "しんで",
+        "negative": "しなない",
+        "past": "しんだ",
+        "past-negative": "しななかった"
+      }
+    },
+    {
+      "id": "yomu",
+      "kbId": "kb.lex.yomu",
+      "readings": {
+        "polite": "よみます",
+        "polite-negative": "よみません",
+        "polite-past": "よみました",
+        "polite-past-negative": "よみませんでした",
+        "te": "よんで",
+        "negative": "よまない",
+        "past": "よんだ",
+        "past-negative": "よまなかった"
+      }
+    },
+    {
+      "id": "nomu",
+      "kbId": "kb.lex.nomu",
+      "readings": {
+        "polite": "のみます",
+        "polite-negative": "のみません",
+        "polite-past": "のみました",
+        "polite-past-negative": "のみませんでした",
+        "te": "のんで",
+        "negative": "のまない",
+        "past": "のんだ",
+        "past-negative": "のまなかった"
+      }
+    },
+    {
+      "id": "asobu",
+      "kbId": "kb.lex.asobu",
+      "readings": {
+        "polite": "あそびます",
+        "polite-negative": "あそびません",
+        "polite-past": "あそびました",
+        "polite-past-negative": "あそびませんでした",
+        "te": "あそんで",
+        "negative": "あそばない",
+        "past": "あそんだ",
+        "past-negative": "あそばなかった"
+      }
+    },
+    {
+      "id": "kau",
+      "kbId": "kb.lex.kau",
+      "readings": {
+        "polite": "かいます",
+        "polite-negative": "かいません",
+        "polite-past": "かいました",
+        "polite-past-negative": "かいませんでした",
+        "te": "かって",
+        "negative": "かわない",
+        "past": "かった",
+        "past-negative": "かわなかった"
+      }
+    },
+    {
+      "id": "au",
+      "kbId": "kb.lex.au",
+      "readings": {
+        "polite": "あいます",
+        "polite-negative": "あいません",
+        "polite-past": "あいました",
+        "polite-past-negative": "あいませんでした",
+        "te": "あって",
+        "negative": "あわない",
+        "past": "あった",
+        "past-negative": "あわなかった"
+      }
+    },
+    {
+      "id": "toru",
+      "kbId": "kb.lex.toru-take",
+      "readings": {
+        "polite": "とります",
+        "polite-negative": "とりません",
+        "polite-past": "とりました",
+        "polite-past-negative": "とりませんでした",
+        "te": "とって",
+        "negative": "とらない",
+        "past": "とった",
+        "past-negative": "とらなかった"
+      }
+    },
+    {
+      "id": "hairu",
+      "kbId": "kb.lex.hairu",
+      "readings": {
+        "polite": "はいります",
+        "polite-negative": "はいりません",
+        "polite-past": "はいりました",
+        "polite-past-negative": "はいりませんでした",
+        "te": "はいって",
+        "negative": "はいらない",
+        "past": "はいった",
+        "past-negative": "はいらなかった"
+      }
+    },
+    {
+      "id": "kaeru",
+      "kbId": "kb.lex.kaeru-return",
+      "readings": {
+        "polite": "かえります",
+        "polite-negative": "かえりません",
+        "polite-past": "かえりました",
+        "polite-past-negative": "かえりませんでした",
+        "te": "かえって",
+        "negative": "かえらない",
+        "past": "かえった",
+        "past-negative": "かえらなかった"
+      }
+    },
+    {
+      "id": "aru",
+      "kbId": "kb.lex.aru",
+      "readings": {
+        "polite": "あります",
+        "polite-negative": "ありません",
+        "polite-past": "ありました",
+        "polite-past-negative": "ありませんでした",
+        "te": "あって",
+        "negative": "ない",
+        "past": "あった",
+        "past-negative": "なかった"
+      }
+    },
+    {
+      "id": "taberu",
+      "kbId": "kb.lex.taberu",
+      "readings": {
+        "polite": "たべます",
+        "polite-negative": "たべません",
+        "polite-past": "たべました",
+        "polite-past-negative": "たべませんでした",
+        "te": "たべて",
+        "negative": "たべない",
+        "past": "たべた",
+        "past-negative": "たべなかった"
+      }
+    },
+    {
+      "id": "miru",
+      "kbId": "kb.lex.miru",
+      "readings": {
+        "polite": "みます",
+        "polite-negative": "みません",
+        "polite-past": "みました",
+        "polite-past-negative": "みませんでした",
+        "te": "みて",
+        "negative": "みない",
+        "past": "みた",
+        "past-negative": "みなかった"
+      }
+    },
+    {
+      "id": "okiru",
+      "kbId": "kb.lex.okiru",
+      "readings": {
+        "polite": "おきます",
+        "polite-negative": "おきません",
+        "polite-past": "おきました",
+        "polite-past-negative": "おきませんでした",
+        "te": "おきて",
+        "negative": "おきない",
+        "past": "おきた",
+        "past-negative": "おきなかった"
+      }
+    },
+    {
+      "id": "neru",
+      "kbId": "kb.lex.neru",
+      "readings": {
+        "polite": "ねます",
+        "polite-negative": "ねません",
+        "polite-past": "ねました",
+        "polite-past-negative": "ねませんでした",
+        "te": "ねて",
+        "negative": "ねない",
+        "past": "ねた",
+        "past-negative": "ねなかった"
+      }
+    },
+    {
+      "id": "deru",
+      "kbId": "kb.lex.deru",
+      "readings": {
+        "polite": "でます",
+        "polite-negative": "でません",
+        "polite-past": "でました",
+        "polite-past-negative": "でませんでした",
+        "te": "でて",
+        "negative": "でない",
+        "past": "でた",
+        "past-negative": "でなかった"
+      }
+    },
+    {
+      "id": "suru",
+      "kbId": "kb.lex.suru",
+      "readings": {
+        "polite": "します",
+        "polite-negative": "しません",
+        "polite-past": "しました",
+        "polite-past-negative": "しませんでした",
+        "te": "して",
+        "negative": "しない",
+        "past": "した",
+        "past-negative": "しなかった"
+      }
+    },
+    {
+      "id": "kuru",
+      "kbId": "kb.lex.kuru",
+      "readings": {
+        "polite": "きます",
+        "polite-negative": "きません",
+        "polite-past": "きました",
+        "polite-past-negative": "きませんでした",
+        "te": "きて",
+        "negative": "こない",
+        "past": "きた",
+        "past-negative": "こなかった"
+      }
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "id": "p260",
+  "title": "Content Factory · Contexto léxico y precisión gramatical",
+  "revisions": [
+    {
+      "id": "return-context",
+      "lesson": 3,
+      "replaces": "@kf:cf.p100.word.return.meaning",
+      "reason": "La lectura aislada かえる también corresponde a otros significados y clases verbales.",
+      "prompt": "Termina la jornada y dice うちに かえる。 ¿Qué acción expresa el verbo en esa situación?",
+      "hint": "La casa es el destino de la acción.",
+      "explanation": "かえる con destino a casa significa regresar. Existe otro verbo que se lee かえる y significa cambiar algo; no tiene la misma conjugación. Regresar da かえります y cambiar da かえます.",
+      "correct": "Volver a casa",
+      "distractors": [
+        "Cambiar algo",
+        "Salir de casa",
+        "Ir de compras"
+      ]
+    },
+    {
+      "id": "listen-ask-context",
+      "lesson": 3,
+      "replaces": "@kf:cf.p100.word.listen.meaning",
+      "reason": "Evaluar escuchar y preguntar con sus contextos, no solo una lectura aislada.",
+      "prompt": "Compara おんがくを きく y せんせいに きく para pedir información. ¿Cuál es la interpretación de las dos acciones, en ese orden?",
+      "hint": "Fíjate en lo que se escucha y a quién se dirige una pregunta.",
+      "explanation": "きく puede ser escuchar algo o preguntar a alguien. Con música y を es escuchar; con una persona como destinataria de una pregunta, に indica a quién se pregunta.",
+      "correct": "Escuchar música y preguntar al profesor",
+      "distractors": [
+        "Preguntar por la música y enseñar al profesor",
+        "Escuchar música y prestar algo al profesor",
+        "Cantar y mirar al profesor"
+      ]
+    },
+    {
+      "id": "photo-context",
+      "lesson": 6,
+      "replaces": "@kf:cf.p100.word.take-photo.meaning",
+      "reason": "El verbo とる tiene varios homófonos; el objeto fija el sentido.",
+      "prompt": "En un mirador, alguien usa su cámara y dice やまの しゃしんを とる。 ¿Qué significa aquí?",
+      "hint": "Observa que el objeto es una fotografía.",
+      "explanation": "しゃしんをとる significa fotografiar. とる aislado también puede corresponder a tomar o recoger algo; el objeto y la situación ayudan a elegir el significado.",
+      "correct": "Sacar una foto de la montaña",
+      "distractors": [
+        "Recoger un objeto de la montaña",
+        "Mirar una foto de la montaña",
+        "Dibujar la montaña"
+      ]
+    },
+    {
+      "id": "wear-context",
+      "lesson": 7,
+      "replaces": "@kf:cf.p100.word.wear-upper.meaning",
+      "reason": "Evitar presentar los homófonos vestir y cortar como un único sentido.",
+      "prompt": "Vas a salir y te preparas para el frío. Alguien dice うわぎを きる。 ¿Qué acción realiza?",
+      "hint": "うわぎ es una prenda exterior que se lleva sobre el cuerpo.",
+      "explanation": "きる con una prenda y este contexto significa ponérsela; otro verbo homófono significa cortar. Para pantalones o zapatos se usa habitualmente はく. Vestir da きます y cortar da きります.",
+      "correct": "Ponerse una chaqueta",
+      "distractors": [
+        "Cortar la chaqueta",
+        "Quitarse la chaqueta",
+        "Ponerse los zapatos"
+      ]
+    },
+    {
+      "id": "lend-direction",
+      "lesson": 6,
+      "replaces": "@kf:cf.p100.word.lend.meaning",
+      "reason": "Evaluar a quién va dirigido el préstamo con distractores semánticos.",
+      "prompt": "Tienes un libro y dices ともだちに ほんを かす。 ¿Quién recibe temporalmente el libro?",
+      "hint": "Con かす, quien realiza la acción presta algo a otra persona.",
+      "explanation": "かす significa prestar; ともだちに marca al destinatario. Quien habla conserva la propiedad y su amigo recibe el libro temporalmente.",
+      "correct": "El amigo recibe el libro prestado",
+      "distractors": [
+        "El hablante recibe el libro prestado",
+        "El amigo compra el libro",
+        "El hablante regala el libro"
+      ]
+    },
+    {
+      "id": "borrow-direction",
+      "lesson": 6,
+      "replaces": "@kf:cf.p100.word.borrow.meaning",
+      "reason": "Contrastar la dirección de recibir un préstamo con かす.",
+      "prompt": "Necesitas un libro y dices ともだちに ほんを かりる。 ¿Quién recibe temporalmente el libro?",
+      "hint": "かりる expresa recibir algo prestado, no darlo.",
+      "explanation": "かりる significa tomar prestado. En esta frase el amigo es la fuente y el hablante recibe el libro. También se puede señalar la fuente con から.",
+      "correct": "El hablante recibe el libro de su amigo",
+      "distractors": [
+        "El amigo recibe el libro del hablante",
+        "El hablante vende el libro",
+        "El amigo regala el libro"
+      ]
+    },
+    {
+      "id": "know-state",
+      "lesson": 7,
+      "replaces": "@kf:cf.p100.word.know.meaning",
+      "reason": "Distinguir adquirir conocimiento de un estado de conocimiento.",
+      "prompt": "Te preguntan si conoces a una persona y respondes しっています。 ¿Qué significa la respuesta?",
+      "hint": "La forma ている expresa aquí un estado que continúa.",
+      "explanation": "しる significa enterarse o llegar a saber. Para expresar que ya se conoce a alguien se usa しっています; la respuesta negativa habitual es しりません.",
+      "correct": "Sí, la conozco",
+      "distractors": [
+        "Voy a conocerla ahora",
+        "No la conozco",
+        "Quiero enseñarle algo"
+      ]
+    },
+    {
+      "id": "know-lemma",
+      "lesson": 7,
+      "replaces": "@kf:cf.p100.word.know.recall",
+      "reason": "El verbo de diccionario no equivale automáticamente al estado de saber.",
+      "prompt": "Escribe en hiragana la forma de diccionario del verbo que expresa enterarse o llegar a saber algo, no el estado de saber.",
+      "hint": "Es el verbo del que procede しっています.",
+      "explanation": "しる es la forma de diccionario. しっている describe el estado de conocer; en una respuesta cortés negativa se dice habitualmente しりません.",
+      "answers": [
+        "しる"
+      ]
+    },
+    {
+      "id": "nominalizer-running",
+      "lesson": 8,
+      "replaces": "@kf:cf.p140.grammar.nominalized-activity.p1",
+      "reason": "Ambos nominalizadores pueden expresar una actividad que gusta.",
+      "prompt": "Completa solo el nominalizador de «Me gusta correr»: はしる ___ が すきです。 Se admite la construcción habitual y otra válida.",
+      "hint": "Convierte la acción de correr en un elemento nominal.",
+      "explanation": "はしるのがすきです es una forma natural para expresar un gusto. はしることがすきです también es posible; ambos nominalizadores convierten la actividad en un elemento nominal.",
+      "answers": [
+        "の",
+        "こと"
+      ]
+    },
+    {
+      "id": "nominalizer-cooking",
+      "lesson": 8,
+      "replaces": "@kf:cf.p140.grammar.nominalized-activity.p2",
+      "reason": "No llamar partículas a ambos nominalizadores; aceptar la alternativa válida.",
+      "prompt": "Completa «Me gusta cocinar» con un nominalizador y el marcador neutro が: りょうりする ___ すきです。",
+      "hint": "El primer elemento nominaliza el verbo y el segundo marca la actividad.",
+      "explanation": "りょうりするのがすきです emplea の; りょうりすることがすきです emplea こと. Las dos construcciones son válidas aquí.",
+      "answers": [
+        "のが",
+        "ことが"
+      ]
+    },
+    {
+      "id": "explanatory-variants",
+      "lesson": 12,
+      "replaces": "@kf:cf.p100.grammar.n-desu-question.p",
+      "reason": "Aceptar la forma completa y la contracción conversacional de la terminación explicativa.",
+      "prompt": "Llegas a un edificio cerrado y quieres confirmar el motivo. Completa con la terminación explicativa cortés, completa o contraída: きょうはやすみ ___ か。",
+      "hint": "Después de un sustantivo afirmativo aparece な antes del elemento explicativo.",
+      "explanation": "なんですか es la variante conversacional de なのですか. Las dos expresan una petición de confirmación con matiz explicativo; ですか es una pregunta simple sin ese matiz.",
+      "answers": [
+        "なんです",
+        "なのです"
+      ]
+    },
+    {
+      "id": "occupation-reading",
+      "lesson": 1,
+      "replaces": "@kf:cf.p100.grammar.occupation-question.p",
+      "reason": "Explicar explícitamente la lectura de 何 antes de です y con partículas.",
+      "prompt": "Completa «¿A qué se dedica?» con la lectura de qué que corresponde a ですか: おしごとは ___ ですか。",
+      "hint": "Antes de ですか, la lectura habitual del interrogativo es corta.",
+      "explanation": "なん se usa en おしごとはなんですか. En construcciones como なにをよみますか, la lectura habitual es なに. No es una regla universal para todos los compuestos.",
+      "answers": [
+        "なん"
+      ]
+    },
+    {
+      "id": "prohibition-target",
+      "lesson": 6,
+      "replaces": "@kf:cf.p100.grammar.te-prohibition.p",
+      "reason": "Delimitar la construcción de prohibición evaluada sin invalidar otras expresiones.",
+      "prompt": "Completa la prohibición cortés «No se permite comer aquí» usando la construcción estudiada que termina en いけません: ここでたべて ___。",
+      "hint": "Tras la forma て se emplea は antes de いけません.",
+      "explanation": "てはいけません expresa prohibición; てはだめです también puede prohibir, pero aquí se pide la construcción con いけません. La forma てください, en cambio, expresa una petición.",
+      "answers": [
+        "はいけません"
+      ]
+    }
+  ]
+}

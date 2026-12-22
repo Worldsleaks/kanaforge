@@ -26,7 +26,7 @@
   }
   function compileContent(packs){
     if(!cfArray(packs,100))cfFail('packs','expected at most 100 packs');
-    const packMeta=[],packIds=new Set(),lexemeKeys=new Set(),glossKeys=new Set(),conceptIds=new Map(curriculumIndex.map(c=>[c.id,c.lesson])),records=new Set(),items=[],words=[],concepts=[],passages=[],dialogs=[],audio=[],sounds=[],kanji=[],guides=[],guideAnchors=new Set(),guideExamples=new Set(),labels=new Map(),origins=new Map(),promptKeys=new Set(),retired=new Map(),itemIndex=new Map(),variantMeta=new Map();
+    const packMeta=[],packIds=new Set(),lexemeKeys=new Set(),glossKeys=new Set(),conceptIds=new Map(curriculumIndex.map(c=>[c.id,c.lesson])),records=new Set(),items=[],words=[],concepts=[],passages=[],dialogs=[],audio=[],sounds=[],kanji=[],guides=[],guideAnchors=new Set(),guideExamples=new Set(),labels=new Map(),origins=new Map(),promptKeys=new Set(),retired=new Map(),itemIndex=new Map(),variantMeta=new Map(),variantSources=new Set();
     const reserve=(pack,row,kind)=>{const path=pack.id+'/'+kind+'/'+(row?.id||'?');if(!row||!cfSlug(row.id)||!cfLesson(row.lesson))cfFail(path,'invalid stable ID or lesson');const id=pack.id+'.'+kind+'.'+row.id;if(records.has(id))cfFail(path,'duplicate ID');records.add(id);return {id,path};};
     const put=(spec,origin)=>{const e=defineExercise(spec);const key=cfKey(e.prompt);if(promptKeys.has(key))cfFail(e.id,'duplicate exercise prompt');promptKeys.add(key);items.push(e);itemIndex.set(e.id,e);origins.set(e.id,origin);return e;};
     for(const pack of packs){
@@ -136,7 +136,7 @@
         const {id,path}=reserve(pack,row,'revision');
         cfFields(row,['id','lesson','replaces','reason','prompt','hint','explanation','correct','distractors','answers'],path);
         const old=itemIndex.get(row.replaces);
-        if(!old||retired.has(old.id)||old.lesson!==row.lesson||!['choice','text'].includes(old.format)||!cfText(row.reason,240)||!cfText(row.prompt,480)||!cfText(row.hint,240)||!cfText(row.explanation,400))cfFail(path,'invalid revision or target');
+        if(!old||retired.has(old.id)||variantMeta.has(old.id)||variantSources.has(old.id)||old.lesson!==row.lesson||!['choice','text'].includes(old.format)||!cfText(row.reason,240)||!cfText(row.prompt,480)||!cfText(row.hint,240)||!cfText(row.explanation,400))cfFail(path,'invalid revision or target');
         const exerciseId='@kf:cf.'+id;
         let answer;
         if(old.format==='choice'){
@@ -169,6 +169,7 @@
         cfStage([row.prompt,row.hint,row.explanation,...(answer.options||[]).map(o=>o.label),...answer.answers],old.stage,path);
         put({...old,id:exerciseId,prompt:row.prompt,hint:row.hint,explanation:row.explanation,...answer},origins.get(old.id));
         variantMeta.set(exerciseId,Object.freeze({id:exerciseId,of:old.id,concept:old.concept,lesson:old.lesson,stage:old.stage,skill:old.skill}));
+        variantSources.add(old.id);
       }
     }
     // Validate all learner-facing exercise fields after append-only revisions.

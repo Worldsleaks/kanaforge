@@ -2,6 +2,23 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — emblem of an anvil, notebook and vermilion brushstroke" width="220"></p>
 
+## 0.26.0 — Contextual vocabulary and grammar precision
+
+Thirteen existing beginner exercises receive append-only corrections:
+homophonous verbs in meaningful contexts, direction of borrowing/lending,
+knowledge as a continuing state, valid nominalizer and explanatory-ending
+alternatives, and explicit reading/form constraints. The `cf-260` current
+exam bank replaces exactly those thirteen rows.
+
+The active catalogue remains **2,173 beginner / 2,543 expanded**. All 192
+conjugation forms have independently specified expected answers; an
+additional fixture checks 184 shared forms against KotobaBridge 0.5.2.
+Content revisions cannot retire an active contextual-transfer variant or
+its source without an explicit migration. Historical grades, banks,
+144 canonical anchors and context mapping v1 remain unchanged.
+
+[Editorial ledger and deep scan](docs/AUDIT-0.26.0.md)
+
 ## 0.25.0 — Linguistic precision and fairer assessment
 
 Ten original beginner prompts are revised in the append-only `p250` pack: accept polite location alternatives and conversational permission forms, clarify neutral particle contexts and explicitly requested verb forms, distinguish selection from type and ambient cold from touch, and disambiguate price versus height. The new `cf-250` bank replaces exactly those ten rows; past exercise IDs, grades and exam-bank snapshots are preserved.

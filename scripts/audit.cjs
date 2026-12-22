@@ -37,7 +37,7 @@ function runAudit(engine=k){
  for(const e of active)if(e.type==='listening'&&e.id.startsWith('@kf:cf.')&&examIds.has(e.id))issue('optional-audio-exam',e.id,'Optional host-dependent listening appears in cached-audio exam.');
  for(const r of engine.content.revisions())if(!byId.has(r.from)||!byId.has(r.to)||!retired(r.from)||engine.content.origin(r.from)!==engine.content.origin(r.to))issue('invalid-revision',r.from,'Revision linkage is incomplete.');
  for(const v of engine.content.variants({stage:'expanded'})){
-  const a=byId.get(v.of),b=byId.get(v.id);if(!a||!b||a.concept!==b.concept||a.stage!==b.stage||a.lesson!==b.lesson||a.skill!==b.skill||a.format!==b.format)issue('invalid-variant',v.id,'Variant no longer matches its frozen source.');
+  const a=byId.get(v.of),b=byId.get(v.id);if(!a||!b||retired(v.of)||retired(v.id)||a.concept!==b.concept||a.stage!==b.stage||a.lesson!==b.lesson||a.skill!==b.skill||a.format!==b.format)issue('invalid-variant',v.id,'Variant no longer matches its frozen source.');
  }
  const scope=stage=>{const rows=full(stage),current=rows.filter(e=>!retired(e.id));return {active:current.length,historical:rows.length-current.length,exam:engine.exam.catalogue({stage}).length,recognition:current.filter(e=>e.skill==='recognition').length,production:current.filter(e=>e.skill==='production').length};};
  const lessons=Array.from({length:12},(_,i)=>{const lesson=i+1,rows=active.filter(e=>e.lesson===lesson);return {lesson,active:rows.length,recognition:rows.filter(e=>e.skill==='recognition').length,production:rows.filter(e=>e.skill==='production').length,domains:Object.fromEntries(engine.exam.domains().map(d=>[d,rows.filter(e=>e.domain===d).length]))};});
