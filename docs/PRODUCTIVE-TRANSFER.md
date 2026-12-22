@@ -1,0 +1,9 @@
+# Productive contextual transfer v1
+
+`productiveAssessment.catalogue()`, `question(id)`, `grade(id,response,{assisted:false})`, `review(ledger,{now,lesson,minimumHorizon,routes})` and `plan(ledger,{now,lesson,minimumHorizon,routes,reserved,limit})`.
+
+Eight isolated p470 text-production probes, two per route: polite nonpast negative, polite past negative, む→んで, and progressive て+います. Every prompt supplies the dictionary form and Spanish gloss; no options, keys, hints, explanations or prerequisite identifiers are included in question/catalogue payloads. Grade using the current exercise normalizer and explicit assistance flag; accepted kana and reviewed kanji are authored. No exam/practice inclusion. Host must record an answer as the first encounter if answered, or exposure/skip when viewed but not answered; never silently omit an encounter. Do not call grade before the learner answers.
+
+Reviews use only canonical ledger events, with exact same-skill prerequisite records and 1/7/30-day family quiet gaps, including new and older holdout generations. Exposure, assistance, conflicts, simultaneous cues and premature answers consume novelty without qualifying. First wrong answers remain wrong even after repeats. New probe events and reservations protect old related assessments and practice; old denominators, ordinary/exam bank and wire shapes are unchanged. Plan suggests at most four unseen candidates, one per family; not automatic scheduling or reservation.
+
+Schemas: `productive-context-transfer-v1.schema.json`, `productive-context-transfer-plan-v1.schema.json`. These contexts compare bounded authored tasks, not calibrated proficiency; unrecorded exposure is unknown. A client on older engine versions will reject new IDs: upgrade consumers before writing p470 events to a shared ledger. No other ecosystem components are updated here.

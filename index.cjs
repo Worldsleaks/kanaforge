@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.46.1';
+  const version = '0.47.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -1868,6 +1868,29 @@ const KanaForge = (() => {
     // old-probe denominators. Histories without new IDs behave identically.
     novelKnown.set(id,{exercise,kind:'probe'});
   }
+  // New productive probes live in a separate catalogue; no ordinary/exam
+  // enrollment and no addition to older assessment denominators.
+  const productionDefinitions=[
+    ['routine-negative','breakfast','En el desayuno dices que hoy no comes pan. Escribe solo el verbo cortés negativo no pasado de たべる (comer): きょうは パンを ___。',['たべません','食べません'],'たべる es ichidan: たべ + ません.','ichidan','negative-nonpast'],
+    ['routine-negative','post-office','En correos dices que hoy no escribes una carta. Escribe solo el verbo cortés negativo no pasado de かく (escribir): きょうは てがみを ___。',['かきません','書きません'],'かく es godan: かき + ません.','godan-k','negative-nonpast'],
+    ['past-negative','holiday-morning','Hablas de ayer: no te levantaste a las seis. Escribe solo el verbo cortés negativo pasado de おきる (levantarse): きのうは ろくじに ___。',['おきませんでした','起きませんでした'],'おきる es ichidan: おき + ませんでした.','ichidan','negative-past'],
+    ['past-negative','music-yesterday','Cuentas que ayer no escuchaste música. Escribe solo el verbo cortés negativo pasado de きく (escuchar): きのうは おんがくを ___。',['ききませんでした','聞きませんでした'],'きく es godan: きき + ませんでした.','godan-k','negative-past'],
+    ['te-mu','letter','Pides a alguien que lea esta carta. Escribe solo la forma て de よむ (leer): この てがみを ___ ください。',['よんで','読んで'],'よむ termina en む y forma て con んで.','godan-m','te-mu'],
+    ['te-mu','directions','Indicas a un visitante que avance recto. Escribe solo la forma て de すすむ (avanzar): まっすぐ ___ ください。',['すすんで','進んで'],'すすむ termina en む y forma て con んで.','godan-m','te-mu'],
+    ['ongoing-production','bus-stop','Te llaman mientras esperas el autobús. Escribe solo la forma cortés て + います de まつ (esperar): いま バスを ___。',['まっています','待っています'],'まつ forma て como まって; まっています expresa aquí una acción en curso.','godan-t','progressive'],
+    ['ongoing-production','shower','Estás duchándote en este momento. Escribe solo la forma cortés て + います de あびる (ducharse): いま シャワーを ___。',['あびています','浴びています'],'あびる es ichidan: あびて + います.','ichidan','progressive']
+  ];
+  const productiveProbes=new Map();
+  for(const [routeId,scene,prompt,answers,explanation,verbClass,target] of productionDefinitions){
+    const base=novelProbes.get('@kf:probe.p300.'+routeId),id='@kf:probe.p470.'+routeId+'.'+scene;
+    if(!base||base.skill!=='production'||exam.item(id)||novelProbes.has(id)||scenarioProbes.has(id)||productiveProbes.has(id))throw Error('Invalid productive probe: '+id);
+    const exercise=defineExercise({id,concept:base.exercise.concept,lesson:base.lesson,stage:'beginner',skill:'production',type:'conjugation',domain:'conjugation',difficulty:2,prompt,format:'text',normalizer:'ja',answers,hint:'Solo después de la primera respuesta: revisa la clase verbal y la terminación.',explanation});
+    const item=cfFreeze({id,routeId,family:base.family,scene,lesson:base.lesson,skill:'production',foundation:base.foundation,context:base.context,verbClass,target,exercise});
+    productiveProbes.set(id,item);
+    novelKnown.set(id,{exercise,kind:'probe'});
+  }
+  const allHoldoutProbes=()=>[...novelProbes.values(),...scenarioProbes.values(),...productiveProbes.values()];
+  const findHoldout=id=>novelProbes.get(id)??scenarioProbes.get(id)??productiveProbes.get(id);
   const novelLimitations=Object.freeze([
     'Eight held-out editorial probes, not a standardized transfer test or JLPT score.',
     'A qualifying first recorded independent answer needs clean same-skill prerequisites and a recorded family-wide exposure gap; unlogged exposure is unknown.',
@@ -1905,7 +1928,7 @@ const KanaForge = (() => {
     for(const probe of novelProbes.values()){
       if(probe.lesson>lesson)continue;
       const familyRoutes=reinforcementRows.filter(r=>novelFamily(r.id)===probe.family),times=new Map(),states=new Map();
-      const familyIds=[...familyRoutes.flatMap(r=>[...r.foundations,...r.contexts]),...[...novelProbes.values(),...scenarioProbes.values()].filter(p=>p.family===probe.family).map(p=>p.id)];
+      const familyIds=[...familyRoutes.flatMap(r=>[...r.foundations,...r.contexts]),...allHoldoutProbes().filter(p=>p.family===probe.family).map(p=>p.id)];
       if(strictConceptCues)for(const id of strictCueIds.get(competencyRouteConcept[probe.routeId])||[])if(!familyIds.includes(id))familyIds.push(id);
       for(const id of familyIds){
         for(const [time,outcomes] of timeline.byItem.get(id)||[]){
@@ -2073,7 +2096,7 @@ const KanaForge = (() => {
     const event=interopOptions(e.event,['id','kind','x','time','ok','rate','assisted']);
     if(!stackId(event.id)||!['answer','exposure','skip'].includes(event.kind)||typeof event.x!=='string'||!stackTime(event.time)||event.time>now)
       throw new TypeError('Invalid outcome identity or clock');
-    const probe=novelProbes.get(event.x)??scenarioProbes.get(event.x),q=probe?.exercise??portableOrdinary.get(event.x);
+    const probe=findHoldout(event.x),q=probe?.exercise??portableOrdinary.get(event.x);
     if(!q||Boolean(probe)!==(e.purpose==='holdout')||(e.purpose==='exam'&&!currentExamIds.has(q.id))||
       (q.lesson??1)>e.lesson||e.stage==='beginner'&&q.stage!=='beginner')throw new TypeError('Outcome target outside declared scope or purpose');
     const base={id:event.id,kind:event.kind,x:event.x,time:event.time===0?0:event.time};
@@ -2241,7 +2264,7 @@ const KanaForge = (() => {
     const states=new Map(rows.map(r=>[r.id,r]));
     const relevant=new Set([...states.keys(),...c.routeIds.flatMap(id=>{
       const r=reinforcementRows.find(x=>x.id===id);return [...r.foundations,...r.contexts];
-    }),...c.holdouts.map(h=>h.id),...[...scenarioProbes.values()].filter(p=>c.routeIds.includes(p.routeId)).map(p=>p.id)]);
+    }),...c.holdouts.map(h=>h.id),...[...scenarioProbes.values(),...productiveProbes.values()].filter(p=>c.routeIds.includes(p.routeId)).map(p=>p.id)]);
     if(strictConceptCues)for(const id of strictCueIds.get(c.id)||[])relevant.add(id);
     const times=new Map();let last=null,ambiguous=0;
     for(const id of relevant)for(const [time,outcomes] of timeline.byItem.get(id)||[]){
@@ -2337,11 +2360,11 @@ const KanaForge = (() => {
   const scenarioKnown=new Map([...portableOrdinary].map(([id,exercise])=>[id,{exercise}]));
   for(const [id,value] of novelKnown)scenarioKnown.set(id,value);
   const holdoutFamilyIds=new Map();
-  for(const probe of [...novelProbes.values(),...scenarioProbes.values()]){
+  for(const probe of allHoldoutProbes()){
     const concept=competencyRouteConcept[probe.routeId],ids=new Set();
     for(const [id,q] of portableOrdinary)if(q.concept===concept)ids.add(id);
     for(const route of reinforcementRows)if(novelFamily(route.id)===probe.family)for(const id of [...route.foundations,...route.contexts])ids.add(id);
-    for(const p of [...novelProbes.values(),...scenarioProbes.values()])if(p.family===probe.family)ids.add(p.id);
+    for(const p of allHoldoutProbes())if(p.family===probe.family)ids.add(p.id);
     const family=holdoutFamilyIds.get(probe.family)??new Set();
     for(const id of ids)family.add(id);
     holdoutFamilyIds.set(probe.family,family);
@@ -2452,7 +2475,7 @@ const KanaForge = (() => {
   const grammarAdaptiveKnown=new Map();
   function grammarAdaptiveAdd(concept,id,kind){
     const group=grammarAdaptiveConcepts.get(concept),q=portableOrdinary.get(id);
-    if(!group||!q||q.lesson!==group.lesson||q.stage!=='beginner'||!['recognition','production'].includes(q.skill)||novelProbes.has(id)||scenarioProbes.has(id))throw Error('Invalid adaptive grammar target: '+id);
+    if(!group||!q||q.lesson!==group.lesson||q.stage!=='beginner'||!['recognition','production'].includes(q.skill)||novelProbes.has(id)||scenarioProbes.has(id)||productiveProbes.has(id))throw Error('Invalid adaptive grammar target: '+id);
     const prior=grammarAdaptiveKnown.get(id);
     if(prior&&prior.concept!==concept)throw Error('Conflicting adaptive grammar target: '+id);
     if(!prior){const item=Object.freeze({id,concept,lesson:group.lesson,skill:q.skill,kind});group.items.set(id,item);grammarAdaptiveKnown.set(id,{...item,exercise:q});}
@@ -2532,7 +2555,7 @@ const KanaForge = (() => {
       return d?.enumerable&&Object.hasOwn(d,'value')&&stackTime(d.value)&&d.value<=now?{reason:'due',due:d.value}:null;
   }
   function grammarAdaptivePlanFromRows(rows,{stage,lesson,now,reviews,limit,newLimit,blocked}){
-    const holdoutConcepts=new Set();for(const id of blocked){const probe=novelProbes.get(id)??scenarioProbes.get(id);if(probe)holdoutConcepts.add(competencyRouteConcept[probe.routeId]);}
+    const holdoutConcepts=new Set();for(const id of blocked){const probe=findHoldout(id);if(probe)holdoutConcepts.add(competencyRouteConcept[probe.routeId]);}
     const cmp=(a,b)=>a<b?-1:a>b?1:0;
     const pool=[];
     for(const row of rows){
@@ -2576,10 +2599,10 @@ const KanaForge = (() => {
   const strictCueIds=new Map(curriculumIndex.map(c=>[c.id,new Set(grammarAdaptiveConcepts.get(c.id).items.keys())]));
   for(const [id,q] of portableOrdinary)strictCueIds.get(q.concept)?.add(id);
   for(const route of reinforcementRows)for(const id of [...route.foundations,...route.contexts])strictCueIds.get(competencyRouteConcept[route.id]).add(id);
-  for(const p of [...novelProbes.values(),...scenarioProbes.values()])strictCueIds.get(competencyRouteConcept[p.routeId]).add(p.id);
+  for(const p of allHoldoutProbes())strictCueIds.get(competencyRouteConcept[p.routeId]).add(p.id);
   const strictScenarioFamilies=new Map();
-  for(const p of scenarioProbes.values()){
-    const ids=strictScenarioFamilies.get(p.family)??new Set(scenarioFamilyIds.get(p.family));
+  for(const p of [...scenarioProbes.values(),...productiveProbes.values()]){
+    const ids=strictScenarioFamilies.get(p.family)??new Set(holdoutFamilyIds.get(p.family));
     for(const id of strictCueIds.get(competencyRouteConcept[p.routeId]))ids.add(id);
     strictScenarioFamilies.set(p.family,ids);
   }
@@ -2647,7 +2670,7 @@ const KanaForge = (() => {
     // A held-out reservation protects the full related concept/family even
     // when it is not eligible or selected by the current planner.
     for(const id of [...blocked]){
-      const p=novelProbes.get(id)??scenarioProbes.get(id);
+      const p=findHoldout(id);
       if(p)for(const cue of risk(p))blocked.add(cue);
     }
     const compare=(a,b)=>a.lesson-b.lesson||(a.id<b.id?-1:a.id>b.id?1:0);
@@ -3035,7 +3058,7 @@ const KanaForge = (() => {
     const protectedConcepts=[...new Set([review.item.concept,...(review.contrast?.relatedPrerequisite?[review.contrast.relatedPrerequisite]:[])])];
     // The just-reviewed item (and explicit antecedent mentioned in feedback)
     // can cue independent probes even if the answer is not yet committed.
-    const probes=[...novelProbes.values(),...scenarioProbes.values()].filter(p=>protectedConcepts.includes(competencyRouteConcept[p.routeId])||
+    const probes=allHoldoutProbes().filter(p=>protectedConcepts.includes(competencyRouteConcept[p.routeId])||
       [...(holdoutFamilyIds.get(p.family)||[]),...(strictCueIds.get(competencyRouteConcept[p.routeId])||[]),...(strictScenarioFamilies.get(p.family)||[])].includes(review.item.id));
     const exclusions=[...new Set([...reserved,review.item.id,...probes.map(p=>p.id)])];
     const session=cumulativeTutorPlan(ledger,{...sessionInput,now:review.asOf,lesson:review.lesson,stage:'beginner',protectWaiting:true,reserved:exclusions});
@@ -3068,7 +3091,7 @@ const KanaForge = (() => {
     const cues=new Map();
     for(const id of targets)for(const x of strictCueIds.get(id)||[]){if(!cues.has(x))cues.set(x,new Set());cues.get(x).add(id);}
     for(const {envelope} of records){
-      const e=envelope.event,known=grammarAdaptiveKnown.get(e.x),probe=novelProbes.get(e.x)??scenarioProbes.get(e.x),concept=known?.concept??(probe?competencyRouteConcept[probe.routeId]:portableOrdinary.get(e.x)?.concept);
+      const e=envelope.event,known=grammarAdaptiveKnown.get(e.x),probe=findHoldout(e.x),concept=known?.concept??(probe?competencyRouteConcept[probe.routeId]:portableOrdinary.get(e.x)?.concept);
       const associations=new Set(cues.get(e.x)||[]);if(selected.has(concept))associations.add(concept);
       for(const id of associations){
         const times=byConcept.get(id);if(!times.has(e.time))times.set(e.time,[]);
@@ -3158,11 +3181,11 @@ const KanaForge = (() => {
     'Two qualifying clean first responses constitute limited paired-context evidence, not broad generalization, mastery, JLPT readiness, or a score. Repeated answers never upgrade novelty.',
     'Read-only ledger review; no persisted data, automatic grades, reservations, or teaching credit.'
   ];
-  function reviewContextTransfer(ledger,options){
+  function reviewPairedTransfer(ledger,options,pairs,maxRoutes){
     const o=interopOptions(options,['now','lesson','minimumHorizon','routes']),{now,lesson=12,minimumHorizon=7}=o;
     contextScope('beginner',lesson,now);
     if(!assessmentHorizons.includes(minimumHorizon))throw new TypeError('Invalid transfer horizon');
-    const scope=transferPairs.filter(p=>p.lesson<=lesson),routes=o.routes===undefined?scope.map(p=>p.routeId):interopDenseArray(o.routes,6);
+    const scope=pairs.filter(p=>p.lesson<=lesson),routes=o.routes===undefined?scope.map(p=>p.routeId):interopDenseArray(o.routes,maxRoutes);
     if(o.routes!==undefined&&!routes.length||new Set(routes).size!==routes.length||routes.some(r=>typeof r!=='string'||!scope.some(p=>p.routeId===r)))throw new TypeError('Invalid transfer routes');
     const records=[...readOutcomeLedger(ledger,now).values()].sort(compareOutcomeRecords),rows=[],interval=minimumHorizon*DAY_MS;
     for(const p of scope.filter(p=>routes.includes(p.routeId))){
@@ -3204,8 +3227,11 @@ const KanaForge = (() => {
       const waitingMs=prepared()&&lastCueAt!==null?Math.max(0,interval-(now-lastCueAt)):null;
       rows.push({routeId:p.routeId,concept:p.concept,family:p.family,lesson:p.lesson,skill:p.skill,prerequisites:{foundation:p.foundation,context:p.context,prepared:prepared()},lastCueAt,waitingMs,probes,status,qualified:qualified.length,passed});
     }
-    const unpaired=unpairedTransfer.filter(id=>reinforcementRows.find(r=>r.id===id).lesson<=lesson);
-    return {schemaVersion:'1.0.0',kind:'paired-context-transfer-review',curriculum:interopCurriculum,lesson,asOf:now,ledgerEvents:records.length,minimumHorizon,rows,unpairedRoutes:unpaired,limitations:[...transferLimitations]};
+    return {lesson,asOf:now,ledgerEvents:records.length,minimumHorizon,rows};
+  }
+  function reviewContextTransfer(ledger,options){
+    const review=reviewPairedTransfer(ledger,options,transferPairs,6),unpaired=unpairedTransfer.filter(id=>reinforcementRows.find(r=>r.id===id).lesson<=review.lesson);
+    return {schemaVersion:'1.0.0',kind:'paired-context-transfer-review',curriculum:interopCurriculum,...review,unpairedRoutes:unpaired,limitations:[...transferLimitations]};
   }
   // Editorial contrast inventory: describe what actually varies, not
   // a psychometric estimate of generalization or memory.
@@ -3252,8 +3278,43 @@ const KanaForge = (() => {
     }
     return {schemaVersion:'1.0.0',kind:'paired-context-transfer-audit',review,limit,rows,selected,limitations:[...transferAuditLimitations]};
   }
+  const productivePairs=[...new Set([...productiveProbes.values()].map(q=>q.routeId))].map(routeId=>{
+    const candidates=[...productiveProbes.values()].filter(p=>p.routeId===routeId),[a,b]=candidates;
+    if(candidates.length!==2||a.foundation!==b.foundation||a.context!==b.context||a.target!==b.target||a.scene===b.scene)throw Error('Invalid productive pair');
+    return Object.freeze({routeId,concept:competencyRouteConcept[routeId],family:a.family,lesson:a.lesson,skill:'production',foundation:a.foundation,context:a.context,probes:Object.freeze(candidates.map(q=>q.id))});
+  });
+  const productiveLimitations=[
+    'Eight isolated authored text-production probes in four new pairs; familiar procedures in distinct contexts, not a standardized proficiency test.',
+    'First recorded encounter only, same-skill prerequisites and quiet intervals use all known mapped cues, including earlier probe generations. Unrecorded exposure is unknown.',
+    'No options or accepted answers in question/catalogue payloads. Grade only after response; record exposure if a question is viewed without an answer. Host is responsible for preserving novelty.',
+    'No automatic learning credit or actual reservation. Old assessment denominators and ordinary/exam banks are unchanged. Recompute plan against current ledger before delivery.'
+  ];
+  function productiveCatalogue(){return [...productiveProbes.values()].map(({id,routeId,family,scene,lesson,skill})=>({id,routeId,family,scene,lesson,skill}));}
+  function productiveQuestion(id){
+    const p=productiveProbes.get(id);if(!p)return null;
+    const {exercise:e}=p;return {id:e.id,lesson:e.lesson,skill:e.skill,format:e.format,prompt:e.prompt};
+  }
+  function productiveGrade(id,response,options){
+    const p=productiveProbes.get(id),{assisted}=interopOptions(options,['assisted']);
+    if(!p||typeof assisted!=='boolean')throw new TypeError('Known productive probe and explicit assistance flag required');
+    return gradeExercise(p.exercise,response,{assisted});
+  }
+  function productiveReview(ledger,options){
+    return {schemaVersion:'1.0.0',kind:'productive-context-transfer-review',curriculum:interopCurriculum,...reviewPairedTransfer(ledger,options,productivePairs,4),limitations:[...productiveLimitations]};
+  }
+  function productivePlan(ledger,options){
+    const o=interopOptions(options,['now','lesson','minimumHorizon','routes','reserved','limit']),{reserved=[],limit=4,...reviewOptions}=o;
+    if(!Number.isInteger(limit)||limit<1||limit>4)throw new TypeError('Invalid productive limit');
+    const ids=interopDenseArray(reserved,10000);if(ids.some(id=>!identifier(id)))throw new TypeError('Invalid productive reservations');
+    const review=productiveReview(ledger,reviewOptions),blocked=new Set(ids),families=new Set(),selected=[];
+    const pool=review.rows.filter(r=>r.prerequisites.prepared&&r.waitingMs===0&&r.probes.some(p=>p.observations===0)&&![...strictScenarioFamilies.get(r.family)].some(id=>blocked.has(id)));
+    pool.sort((a,b)=>b.passed-a.passed||b.qualified-a.qualified||a.lesson-b.lesson||(a.routeId<b.routeId?-1:1));
+    for(const row of pool){if(selected.length===limit)break;if(families.has(row.family))continue;families.add(row.family);selected.push({id:row.probes.find(p=>p.observations===0).id,routeId:row.routeId,family:row.family,skill:'production'});}
+    return {schemaVersion:'1.0.0',kind:'productive-context-transfer-plan',review,limit,selected,limitations:[...productiveLimitations]};
+  }
+  const productiveAssessment=Object.freeze({catalogue:productiveCatalogue,question:productiveQuestion,grade:productiveGrade,review:productiveReview,plan:productivePlan});
   const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan,planItinerary:cumulativeItineraryPlan,planTutor:cumulativeTutorPlan,planStudyCycle:cumulativeStudyCyclePlan,prerequisiteGraph,reviewPrerequisites,diagnoseConceptualResponse,planConceptualReinforcement,reviewConceptualRecovery,planConceptualRecoveryReview,reviewContextTransfer,auditContextTransfer});
   const stackIntegration=Object.freeze({contractInfo,checkBridgeManifest,planCompatibleHandoff,planEditorialHandoff,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch,historyFromLedger});
-  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency,scenarioAssessment,grammarAdaptive,cumulativeEvidence});
+  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency,scenarioAssessment,productiveAssessment,grammarAdaptive,cumulativeEvidence});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;

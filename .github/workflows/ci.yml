@@ -564,3 +564,20 @@ jobs:
         if: matrix.node-version == 22
       - run: node examples/stack-pilot-v20/run.cjs .pilot-kotobabridge-v20
         if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/kanaforge
+          ref: 92de25ac7420d5ad9588ab199c47a2b76a900eec
+          path: .productive-baseline
+          persist-credentials: false
+      - run: test "$(git -C .productive-baseline rev-parse HEAD)" = 92de25ac7420d5ad9588ab199c47a2b76a900eec
+        if: matrix.node-version == 22
+      - run: node test-productive-legacy-parity.cjs .productive-baseline
+        if: matrix.node-version == 22
+      - run: python scripts/build-productive-schema.py --check
+        if: matrix.node-version == 22
+      - run: python scripts/build-productive-plan-schema.py --check
+        if: matrix.node-version == 22
+      - run: python scripts/check-productive-schema.py
+        if: matrix.node-version == 22
