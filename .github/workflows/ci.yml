@@ -312,3 +312,29 @@ jobs:
         if: matrix.node-version == 22
       - run: node test-itinerary-parity.cjs .itinerary-regression-baseline
         if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/kanaforge
+          ref: b0e55dccc7eab58efd684a16aa993e24f634e1ea
+          path: .tutor-baseline
+          persist-credentials: false
+      - run: test "$(git -C .tutor-baseline rev-parse HEAD)" = b0e55dccc7eab58efd684a16aa993e24f634e1ea
+        if: matrix.node-version == 22
+      - run: node test-itinerary-parity.cjs .tutor-baseline
+        if: matrix.node-version == 22
+      - run: python scripts/build-tutor-schema.py --check
+        if: matrix.node-version == 22
+      - run: python scripts/check-tutor-schema.py
+        if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/KotobaBridge
+          ref: 0aa8695ff9fa5b52ce1c885d8c5a657cfb7a3ae0
+          path: .pilot-kotobabridge-v15
+          persist-credentials: false
+      - run: test "$(git -C .pilot-kotobabridge-v15 rev-parse HEAD)" = 0aa8695ff9fa5b52ce1c885d8c5a657cfb7a3ae0
+        if: matrix.node-version == 22
+      - run: node examples/stack-pilot-v15/run.cjs .pilot-kotobabridge-v15
+        if: matrix.node-version == 22

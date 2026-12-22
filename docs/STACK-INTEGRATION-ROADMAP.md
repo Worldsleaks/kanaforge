@@ -1,6 +1,6 @@
 # Proposed Japanese learning stack integration roadmap
 
-Status: Gate A engine contracts consolidated in KotobaBridge 0.16.0 and KanaForge 0.40.0. Host integration still requires separate approval.
+Status: Gate A engine contracts consolidated in KotobaBridge 0.17.0 and KanaForge 0.41.0. Host integration still requires separate approval.
 No application deployment or migration is authorized by this document.
 
 ## Current baseline
@@ -8,7 +8,7 @@ No application deployment or migration is authorized by this document.
 | Component | State |
 | --- | --- |
 | KotobaBridge | 0.16.0, local linguistic/dialogue analysis, separate grammar v1/v2 frames, indexed Godot pack and strict portable v1 handoff |
-| KanaForge | 0.40.0, adaptive grammar and standalone pedagogy/assessment engine and isolated everyday scenarios, versioned contracts, host replay ledger and separate unified competence evidence |
+| KanaForge | 0.41.0, adaptive grammar and standalone pedagogy/assessment engine and isolated everyday scenarios, versioned contracts, host replay ledger and separate unified competence evidence |
 | Hikari | 4.0.0 frozen pending user validation; embeds KotobaBridge 0.4.0 and KanaForge 0.23.0 |
 | Nihongo Life | Standalone Godot development; native pack infrastructure exists in KotobaBridge but actual game integration is not validated |
 | Supabase | Hikari authentication and optional canonical history synchronization |
@@ -167,3 +167,7 @@ observations from becoming recovery candidates. A separate local corpus review
 report and cold-start-capable curriculum itinerary extend the standalone
 engines. Audit flags are not approval or a handoff; real host encounters remain
 necessary before evidence changes. No app migration is authorized.
+
+## Coverage map and weekly tutor — 0.17.0 / 0.41.0
+
+Editorial coverage remains source-only and separate from canonical learner outcomes. Weekly targets use actual distinct ordinary anchor observations with a host clock; gap recovery protects independent evidence and never writes state. Host adoption requires separate validation.

@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.41.0 — Weekly adaptive tutor
+
+Read-only tutor with explicit weekly targets for distinct unambiguous ordinary anchor observations by skill. Recover encountered but unobserved/unconfirmed anchors in spare slots, while preserving assessment, active reinforcement and stale recovery priority, due reviews and cue protection. No predictive grades or automatic credit. [Contract](docs/TUTOR.md).
+
 ## 0.40.1 — Longitudinal itinerary simulation
 
 Six deterministic 84-day synthetic profiles cover exposure-only, recognition and production difficulty, assistance, interruptions, and conflicting observations. Verify coverage, quotas, replay, reservations and immutable deterministic planning. No scheduling behavior change; exact itinerary regression against 0.40.0.
