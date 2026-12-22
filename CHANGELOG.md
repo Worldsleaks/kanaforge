@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.44.1 — 2026-12-22
+
+- Use the unchanged tutor to annotate conceptual follow-up suggestions, reserve the just-reviewed item and cued assessment families, and distinguish observed difficulty, conflicting, stale and missing evidence. 240 synthetic differential histories and pilot 18.
+
 ## 0.44.0 — 2026-12-22
 
 - Grade a scoped canonical anchor, identify exact reviewed distractor contrasts and report independently recorded prerequisite evidence by skill. Advisory focus only, no causal diagnosis or automatic learning credit.

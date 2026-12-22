@@ -1,0 +1,14 @@
+'use strict';
+const a=require('node:assert/strict'),path=require('node:path'),k=require('../../index.cjs'),S=k.stackIntegration,E=k.cumulativeEvidence,T=60*86400000;
+const kb=require(path.resolve(process.argv[2],'src','bridge.cjs'));a.equal(k.version,'0.44.1');a.equal(kb.VERSION,'0.20.1');
+const source={schemaVersion:'1.0.0',passageId:'studio.'+'a'.repeat(48),turns:[{id:'a',speaker:'a',text:'写真をとります。 はしです。'}]},report=kb.disambiguateContext(source);
+a.equal(report.turns[0].sentences[0].reviews[0].preferredId,'kb.lex.toru-photo');a.equal(report.turns[0].sentences[1].reviews[0].preferredId,null);
+a.deepEqual(kb.consumerManifest().mapping,S.contractInfo().mapping);a.equal(S.planEditorialHandoff(report,kb.consumerManifest(),{engineVersion:kb.VERSION,now:T,lesson:12}).reason,'invalid-handoff');
+const empty=S.emptyOutcomeLedger(),itemId='@kf:g1.l03.object-place.1',exercise=k.exam.item(itemId),response=exercise.options.find(o=>!exercise.answers.includes(o.id)).id,grade=k.exercises.grade(exercise,response,{assisted:false});
+const opts={now:T,lesson:3,itemId,response,sessionOptions:{limit:4,weeklyGoal:{weekStart:T,recognition:2,production:1}}};
+const before=E.planConceptualReinforcement(empty,opts);a.equal(grade.correct,false);a.equal(before.review.result,'incorrect');a.equal(before.review.ledgerEvents,0);a.equal(before.session.weekly.recognition.observed,0);a.equal(empty.outcomes.length,0);
+const event={schemaVersion:'1.0.0',kind:'learning-outcome',curriculum:'kanaforge-genki-aligned-g1',curriculumVersion:'1.0.0',stage:'beginner',lesson:3,purpose:'practice',event:{id:'4b000000-0000-4000-8000-000000000001',kind:'answer',x:itemId,time:T,ok:grade.correct,rate:grade.rate,assisted:grade.assisted}};
+const actual=S.reconcileOutcomeBatch(empty,[event],{now:T}).ledger,after=E.planConceptualReinforcement(actual,opts);
+a.equal(after.review.ledgerEvents,1);a.equal(after.session.weekly.recognition.observed,1);a.equal(actual.outcomes[0].event.ok,false);a.equal(empty.outcomes.length,0);
+a.ok(![...after.session.assessment,...after.session.practice,...after.session.recovery,...after.session.gaps,...after.session.introductions].some(x=>x.id===itemId));
+console.log(JSON.stringify({bridge:kb.VERSION,kanaforge:k.version,lexicalPreferenceNotHandoff:true,ambiguousHashiUnresolved:true,explicitGradeRequired:true,actualDistinctObservation:1,correct:false,automaticCredit:false}));

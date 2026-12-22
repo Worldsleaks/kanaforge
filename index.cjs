@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.44.0';
+  const version = '0.44.1';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -3021,7 +3021,34 @@ const KanaForge = (() => {
     }
     return {schemaVersion:'1.0.0',kind:'conceptual-response-review',curriculum:interopCurriculum,lesson,asOf:now,ledgerEvents:review.ledgerEvents,item:{id:itemId,concept:item.concept,lesson:item.lesson,skill:item.skill},result,contrast,prerequisites:review.rows,limit,focus,limitations:[...conceptualLimitations]};
   }
-  const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan,planItinerary:cumulativeItineraryPlan,planTutor:cumulativeTutorPlan,planStudyCycle:cumulativeStudyCyclePlan,prerequisiteGraph,reviewPrerequisites,diagnoseConceptualResponse});
+  const reinforcementLimitations=[
+    'Advisory follow-up uses the unchanged protected tutor, not a second exercise scheduler. No new credit, grades, forecasts or ledger changes.',
+    'The reviewed item and potentially cued assessment families are reserved before planning; deferred priorities remain advisory, never forced into a session.',
+    'Current answer feedback is not committed evidence. A host must reconcile real outcomes and replan for subsequent sessions.'
+  ];
+  function planConceptualReinforcement(ledger,options){
+    const o=interopOptions(options,['now','lesson','itemId','response','assisted','limit','sessionOptions']);
+    const {sessionOptions,...diagnosticOptions}=o,review=diagnoseConceptualResponse(ledger,diagnosticOptions);
+    const sessionInput=interopOptions(sessionOptions,['limit','assessmentLimit','newLimit','reviews','reserved','minimumHorizon','recoveryLimit','introductionLimit','gapLimit','weeklyGoal']);
+    const reserved=interopDenseArray(sessionInput.reserved===undefined?[]:sessionInput.reserved,10000);
+    if(reserved.some(id=>!identifier(id)||/[^A-Za-z0-9_@.:-]/u.test(id)))throw new TypeError('Invalid conceptual reinforcement reservations');
+    const protectedConcepts=[...new Set([review.item.concept,...(review.contrast?.relatedPrerequisite?[review.contrast.relatedPrerequisite]:[])])];
+    // The just-reviewed item (and explicit antecedent mentioned in feedback)
+    // can cue independent probes even if the answer is not yet committed.
+    const probes=[...novelProbes.values(),...scenarioProbes.values()].filter(p=>protectedConcepts.includes(competencyRouteConcept[p.routeId])||
+      [...(holdoutFamilyIds.get(p.family)||[]),...(strictCueIds.get(competencyRouteConcept[p.routeId])||[]),...(strictScenarioFamilies.get(p.family)||[])].includes(review.item.id));
+    const exclusions=[...new Set([...reserved,review.item.id,...probes.map(p=>p.id)])];
+    const session=cumulativeTutorPlan(ledger,{...sessionInput,now:review.asOf,lesson:review.lesson,stage:'beginner',protectWaiting:true,reserved:exclusions});
+    const selected=[...session.practice,...session.recovery,...session.gaps,...session.introductions];
+    const recommendations=review.focus.map(f=>{
+      const row=review.prerequisites.find(r=>r.id===f.id&&r.skill===f.skill);
+      const action=f.reason==='current-incorrect'?(review.contrast?'review-current-contrast':'review-current-response'):f.reason==='current-assisted'?'practice-without-help':f.reason==='prior-observed-difficulty'?'reinforce-observed-prerequisite':row?.status==='unconfirmed'?'clarify-conflicting-evidence':row?.status==='stale-evidence'?'refresh-stale-evidence':'check-missing-evidence';
+      const plannedIds=selected.filter(q=>q.concept===f.id&&q.skill===f.skill).map(q=>q.id);
+      return {id:f.id,skill:f.skill,action,disposition:plannedIds.length?'included-by-tutor':'deferred-by-tutor',plannedIds};
+    });
+    return {schemaVersion:'1.0.0',kind:'conceptual-reinforcement-plan',review,protectedConcepts,session,recommendations,limitations:[...reinforcementLimitations]};
+  }
+  const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan,planItinerary:cumulativeItineraryPlan,planTutor:cumulativeTutorPlan,planStudyCycle:cumulativeStudyCyclePlan,prerequisiteGraph,reviewPrerequisites,diagnoseConceptualResponse,planConceptualReinforcement});
   const stackIntegration=Object.freeze({contractInfo,checkBridgeManifest,planCompatibleHandoff,planEditorialHandoff,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch,historyFromLedger});
   return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency,scenarioAssessment,grammarAdaptive,cumulativeEvidence});
 })();

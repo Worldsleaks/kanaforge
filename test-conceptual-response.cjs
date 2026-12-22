@@ -27,3 +27,28 @@ t('0.44 every canonical anchor agrees with existing grading and rejects invented
  for(const opts of [{itemId:'unknown'},{lesson:2},{now:NaN},{limit:0},{limit:9},{assisted:1},{response:{id:'c1'}},{extra:1}])a.throws(()=>E.diagnoseConceptualResponse(S.emptyOutcomeLedger(),{...base,...opts}),TypeError);
  const obj={...base};Object.defineProperty(obj,'response',{enumerable:true,get(){throw Error('getter executed')}});a.throws(()=>E.diagnoseConceptualResponse(S.emptyOutcomeLedger(),obj),TypeError);
 });
+t('0.44.1 follow-up uses protected tutor, reserves just-reviewed anchor, and never selects a forced exercise',()=>{
+ const empty=S.emptyOutcomeLedger(),sessionOptions={limit:4,weeklyGoal:{weekStart:T,recognition:1,production:1}},raw={...base,itemId:'@kf:g1.l01.identity.1',sessionOptions},p=E.planConceptualReinforcement(empty,raw);
+ a.equal(p.session.protectWaiting,true);a.equal(p.review.result,'incorrect');a.equal(p.recommendations[0].action,'review-current-contrast');a.equal(p.recommendations[0].disposition,'included-by-tutor');a.ok(p.recommendations[0].plannedIds.length>0);
+ const all=[...p.session.assessment,...p.session.practice,...p.session.recovery,...p.session.gaps,...p.session.introductions];a.ok(all.length<=4);a.ok(!all.some(x=>x.id===raw.itemId));a.ok(p.recommendations[0].plannedIds.every(id=>all.some(q=>q.id===id)));
+ a.deepEqual(p,E.planConceptualReinforcement(empty,raw));a.equal(empty.outcomes.length,0);
+ const wrong=E.planConceptualReinforcement(empty,{...raw,itemId:'@kf:g1.l01.identity.3',response:'違う答え'});a.equal(wrong.recommendations[0].action,'review-current-response');a.equal(wrong.review.contrast,null);
+ const correct=E.planConceptualReinforcement(empty,{...raw,response:'c0'});a.deepEqual(correct.recommendations,[]);
+ for(const sessionOptions of [null,{}, {...raw.sessionOptions,protectWaiting:false},{...raw.sessionOptions,reserved:null},{...raw.sessionOptions,now:T-1},{...raw.sessionOptions,lesson:1},{...raw.sessionOptions,reserved:[{}]}])a.throws(()=>E.planConceptualReinforcement(empty,{...raw,sessionOptions}),TypeError);
+});
+t('0.44.1 observed earlier weakness, conflicts, stale and missing evidence lead to different advisory actions',()=>{
+ const r=anchors.filter(q=>q.concept==='g1.l03.polite-verbs'&&q.skill==='recognition'),sessionOptions={limit:4,weeklyGoal:{weekStart:T,recognition:1,production:1}};
+ const plan=events=>E.planConceptualReinforcement(ledger(events),{...base,sessionOptions}),get=p=>p.recommendations.find(x=>x.id==='g1.l03.polite-verbs');
+ a.equal(get(plan([])).action,'check-missing-evidence');
+ a.equal(get(plan([evt(r[0],1,T,{ok:false,rate:'again',assisted:false})])).action,'reinforce-observed-prerequisite');
+ a.equal(get(plan([evt(r[0],1,T),evt(r[0],2,T,{ok:false,rate:'again',assisted:false}),evt(r[1],3,T)])).action,'clarify-conflicting-evidence');
+ a.equal(get(plan([evt(r[0],1,T-31*D),evt(r[1],2,T)])).action,'refresh-stale-evidence');
+ const correct=plan([evt(r[0],1,T),evt(r[1],2,T)]);a.ok(!get(correct));a.ok(correct.protectedConcepts.includes('g1.l03.polite-verbs'));
+});
+t('0.44.1 current feedback excludes even eligible independent probes in the reviewed concept',()=>{
+ const probe=k.novelAssessment.catalogue().find(p=>p.routeId==='distance'),scenario=k.scenarioAssessment.catalogue().find(p=>p.routeId==='distance'),q=anchors.find(q=>q.concept==='g1.l02.location'&&q.skill==='recognition'),spec=item(q.id);
+ const l=ledger([evt({id:probe.foundation},1,T-9*D),evt({id:probe.context},2,T-9*D)]),sessionOptions={limit:4,assessmentLimit:2,minimumHorizon:7,weeklyGoal:{weekStart:T-6*D,recognition:1,production:1}};
+ const baseline=E.planTutor(l,{...sessionOptions,now:T,lesson:2});a.ok(baseline.assessment.some(x=>x.id===probe.id||x.id===scenario.id));
+ const out=E.planConceptualReinforcement(l,{now:T,lesson:2,itemId:q.id,response:spec.options.find(o=>!spec.answers.includes(o.id)).id,sessionOptions});
+ a.ok(!out.session.assessment.some(x=>x.id===probe.id||x.id===scenario.id));a.ok(![...out.session.practice,...out.session.recovery,...out.session.gaps,...out.session.introductions].some(x=>x.concept==='g1.l02.location'));a.equal(out.recommendations[0].disposition,'deferred-by-tutor');a.equal(out.review.ledgerEvents,2);a.equal(l.outcomes.length,2);
+});

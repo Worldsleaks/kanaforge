@@ -1,6 +1,6 @@
 'use strict';
 const a=require('node:assert/strict'),path=require('node:path'),k=require('../../index.cjs'),S=k.stackIntegration,E=k.cumulativeEvidence,D=86400000,T=60*D;
-const kb=require(path.resolve(process.argv[2],'src','bridge.cjs'));a.equal(k.version,'0.44.0');a.equal(kb.VERSION,'0.18.1');
+const kb=require(path.resolve(process.argv[2],'src','bridge.cjs'));a.equal(k.version,'0.44.1');a.equal(kb.VERSION,'0.18.1');
 const source={schemaVersion:'2.0.0',corpusId:'example',entries:[{id:'e',lesson:11,expectedConceptIds:['g1.l11.examples'],source:{schemaVersion:'1.0.0',passageId:'studio.'+'a'.repeat(48),turns:[{id:'q',speaker:'a',text:'本を読んだり、音楽を聞いたりします。'}]}}]};
 const map=kb.mapEditorialCoverage(source),mapping=kb.editorialCoverageMapping(),known=new Set(k.grammarAdaptive.catalogue().map(c=>c.concept));
 a.equal(mapping.conceptIds.length,22);a.ok(mapping.conceptIds.every(id=>known.has(id)));a.deepEqual(kb.consumerManifest().mapping,S.contractInfo().mapping);

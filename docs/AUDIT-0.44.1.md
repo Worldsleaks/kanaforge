@@ -1,0 +1,9 @@
+# 0.44.1 — Protected personalized reinforcement
+
+Use the unchanged tutor to annotate conceptual follow-up suggestions, reserve the just-reviewed item and cued assessment families, and distinguish observed difficulty, conflicting, stale and missing evidence. 240 synthetic differential histories and pilot 18.
+
+0.44.1: `cumulativeEvidence.planConceptualReinforcement(ledger,{now,lesson,itemId,response,assisted,limit,sessionOptions:{limit:4,weeklyGoal:{weekStart:now,recognition:1,production:1}}})` creates the existing review plus a protected tutor session. Session options accept the original tutor quotas, review timing, reservations, minimum horizon and explicit weekly goal, but force waiting protection and beginner scope. Reserve the reviewed ordinary anchor, all held-out/scenario probes in the reviewed or explicitly contrasted antecedent concepts, and any family whose cue set includes the item. Existing host reservations remain intact. Recommendations refer only to concept/skill pairs, with planned IDs exclusively drawn from already-selected ordinary tutor items. Distinguish current contrast vs unspecified response error, assisted practice, independently observed prerequisite difficulty, conflict, staleness and missing evidence. If the tutor does not select a matching item, mark deferred rather than force a new slot. No actual response is recorded by the planner; replan following host reconciliation.
+
+The reinforcement schema uses local relative references to the bundled conceptual response and cumulative tutor schemas. Register those resources locally (see `scripts/check-conceptual-reinforcement-schema.py`); no network fetch is required. In 240 synthetic histories there were 34 recommendation rows included and 394 deferred, reflecting intentionally protected allocation, not measured learning effectiveness.
+
+Synthetic validation only; no human linguistic or learning effectiveness review, no external host changes.

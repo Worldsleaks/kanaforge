@@ -3,7 +3,7 @@
 const a=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),k=require('../../index.cjs'),S=k.stackIntegration,E=k.cumulativeEvidence,D=86400000,T=40*D;
 if(process.argv.length!==4)throw Error('Usage: node examples/stack-pilot-v7/run.cjs KB-0.11.1 KB-0.12.0');
 const old=require(path.resolve(process.argv[2],'src','bridge.cjs')),kb=require(path.resolve(process.argv[3],'src','bridge.cjs'));
-a.equal(k.version,'0.44.0');a.equal(old.VERSION,'0.11.1');a.equal(kb.VERSION,'0.12.0');
+a.equal(k.version,'0.44.1');a.equal(old.VERSION,'0.11.1');a.equal(kb.VERSION,'0.12.0');
 a.equal(fs.readFileSync(path.resolve(process.argv[3],'schemas/consumer-manifest-v1.schema.json'),'utf8'),fs.readFileSync(path.join(__dirname,'../../schemas/bridge-consumer-manifest-v1.schema.json'),'utf8'));
 const manifest=kb.consumerManifest();
 for(const transport of ['reader','game']){

@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.44.1 — Protected personalized reinforcement
+
+Use the unchanged tutor to annotate conceptual follow-up suggestions, reserve the just-reviewed item and cued assessment families, and distinguish observed difficulty, conflicting, stale and missing evidence. 240 synthetic differential histories and pilot 18.
+
 ## 0.44.0 — Conceptual response review
 
 Grade a scoped canonical anchor, identify exact reviewed distractor contrasts and report independently recorded prerequisite evidence by skill. Advisory focus only, no causal diagnosis or automatic learning credit. [Contract](docs/CONCEPTUAL-REVIEW.md).
