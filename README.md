@@ -2,6 +2,17 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — emblem of an anvil, notebook and vermilion brushstroke" width="220"></p>
 
+## 0.31.0 — Portable stack integration contracts
+
+Opt-in `stackIntegration` validates versioned KotobaBridge 0.8.0
+reader/game handoffs, emits a correlated proposal from the existing
+planner, and validates separate explicitly graded learning outcomes.
+Bounded outcome batches coalesce identical event IDs and reject conflicts.
+No automatic credit, network, cross-host learner identity or scheduling change.
+The ordinary catalogue, cf-270 bank and 0.30.1 grading remain unchanged.
+
+[Contracts](docs/STACK-CONTRACTS.md) · [Deep scan](docs/AUDIT-0.31.0.md) · [Stack roadmap](docs/STACK-INTEGRATION-ROADMAP.md).
+
 ## 0.30.1 — Retention evidence hardening
 
 Deterministic synthetic history audits across every routed context and

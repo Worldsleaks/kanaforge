@@ -1,0 +1,677 @@
+{
+  "engineVersion": "0.8.0",
+  "sourceCommit": "726085723d5fa49b354b1246a722f6ac84013af7",
+  "requests": [
+    {
+      "handoff": {
+        "context": {
+          "conceptIds": [],
+          "limitations": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ],
+          "mappingVersion": "1.0.0",
+          "schemaVersion": "1.0.0",
+          "selectionCount": 0
+        },
+        "createdAt": 1700000000000,
+        "curriculum": "kanaforge-genki-aligned-g1",
+        "curriculumVersion": "1.0.0",
+        "kind": "practice-context",
+        "requestId": "00000000-0000-4000-8000-000000000000",
+        "schemaVersion": "1.0.0",
+        "source": "game"
+      },
+      "line": "station.question",
+      "pack": "pack"
+    },
+    {
+      "handoff": {
+        "context": {
+          "conceptIds": [
+            "g1.l02.location"
+          ],
+          "limitations": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ],
+          "mappingVersion": "1.0.0",
+          "schemaVersion": "1.0.0",
+          "selectionCount": 1
+        },
+        "createdAt": 1700000000001,
+        "curriculum": "kanaforge-genki-aligned-g1",
+        "curriculumVersion": "1.0.0",
+        "kind": "practice-context",
+        "requestId": "00000000-0000-4000-8000-000000000001",
+        "schemaVersion": "1.0.0",
+        "source": "game"
+      },
+      "line": "station.question",
+      "pack": "pack"
+    },
+    {
+      "handoff": {
+        "context": {
+          "conceptIds": [
+            "g1.l01.identity"
+          ],
+          "limitations": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ],
+          "mappingVersion": "1.0.0",
+          "schemaVersion": "1.0.0",
+          "selectionCount": 1
+        },
+        "createdAt": 1700000000002,
+        "curriculum": "kanaforge-genki-aligned-g1",
+        "curriculumVersion": "1.0.0",
+        "kind": "practice-context",
+        "requestId": "00000000-0000-4000-8000-000000000002",
+        "schemaVersion": "1.0.0",
+        "source": "game"
+      },
+      "line": "station.question",
+      "pack": "pack"
+    },
+    {
+      "handoff": {
+        "context": {
+          "conceptIds": [],
+          "limitations": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ],
+          "mappingVersion": "1.0.0",
+          "schemaVersion": "1.0.0",
+          "selectionCount": 0
+        },
+        "createdAt": 1700000000003,
+        "curriculum": "kanaforge-genki-aligned-g1",
+        "curriculumVersion": "1.0.0",
+        "kind": "practice-context",
+        "requestId": "00000000-0000-4000-8000-000000000003",
+        "schemaVersion": "1.0.0",
+        "source": "game"
+      },
+      "line": "station.answer",
+      "pack": "pack"
+    },
+    {
+      "handoff": {
+        "context": {
+          "conceptIds": [
+            "g1.l02.location"
+          ],
+          "limitations": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ],
+          "mappingVersion": "1.0.0",
+          "schemaVersion": "1.0.0",
+          "selectionCount": 1
+        },
+        "createdAt": 1700000000004,
+        "curriculum": "kanaforge-genki-aligned-g1",
+        "curriculumVersion": "1.0.0",
+        "kind": "practice-context",
+        "requestId": "00000000-0000-4000-8000-000000000004",
+        "schemaVersion": "1.0.0",
+        "source": "game"
+      },
+      "line": "station.answer",
+      "pack": "pack"
+    },
+    {
+      "handoff": {
+        "context": {
+          "conceptIds": [
+            "g1.l01.identity"
+          ],
+          "limitations": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ],
+          "mappingVersion": "1.0.0",
+          "schemaVersion": "1.0.0",
+          "selectionCount": 1
+        },
+        "createdAt": 1700000000005,
+        "curriculum": "kanaforge-genki-aligned-g1",
+        "curriculumVersion": "1.0.0",
+        "kind": "practice-context",
+        "requestId": "00000000-0000-4000-8000-000000000005",
+        "schemaVersion": "1.0.0",
+        "source": "game"
+      },
+      "line": "station.answer",
+      "pack": "pack"
+    },
+    {
+      "handoff": {
+        "context": {
+          "conceptIds": [],
+          "limitations": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ],
+          "mappingVersion": "1.0.0",
+          "schemaVersion": "1.0.0",
+          "selectionCount": 0
+        },
+        "createdAt": 1700000000006,
+        "curriculum": "kanaforge-genki-aligned-g1",
+        "curriculumVersion": "1.0.0",
+        "kind": "practice-context",
+        "requestId": "00000000-0000-4000-8000-000000000006",
+        "schemaVersion": "1.0.0",
+        "source": "game"
+      },
+      "line": "station.thanks",
+      "pack": "pack"
+    },
+    {
+      "handoff": {
+        "context": {
+          "conceptIds": [],
+          "limitations": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ],
+          "mappingVersion": "1.0.0",
+          "schemaVersion": "1.0.0",
+          "selectionCount": 0
+        },
+        "createdAt": 1700000000007,
+        "curriculum": "kanaforge-genki-aligned-g1",
+        "curriculumVersion": "1.0.0",
+        "kind": "practice-context",
+        "requestId": "00000000-0000-4000-8000-000000000007",
+        "schemaVersion": "1.0.0",
+        "source": "game"
+      },
+      "line": "school.routine",
+      "pack": "pack"
+    },
+    {
+      "handoff": {
+        "context": {
+          "conceptIds": [
+            "g1.l03.polite-verbs"
+          ],
+          "limitations": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ],
+          "mappingVersion": "1.0.0",
+          "schemaVersion": "1.0.0",
+          "selectionCount": 1
+        },
+        "createdAt": 1700000000008,
+        "curriculum": "kanaforge-genki-aligned-g1",
+        "curriculumVersion": "1.0.0",
+        "kind": "practice-context",
+        "requestId": "00000000-0000-4000-8000-000000000008",
+        "schemaVersion": "1.0.0",
+        "source": "game"
+      },
+      "line": "school.routine",
+      "pack": "pack"
+    },
+    {
+      "handoff": {
+        "context": {
+          "conceptIds": [],
+          "limitations": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ],
+          "mappingVersion": "1.0.0",
+          "schemaVersion": "1.0.0",
+          "selectionCount": 0
+        },
+        "createdAt": 1700000000009,
+        "curriculum": "kanaforge-genki-aligned-g1",
+        "curriculumVersion": "1.0.0",
+        "kind": "practice-context",
+        "requestId": "00000000-0000-4000-8000-000000000009",
+        "schemaVersion": "1.0.0",
+        "source": "game"
+      },
+      "line": "cafe.tea",
+      "pack": "pack"
+    },
+    {
+      "handoff": {
+        "context": {
+          "conceptIds": [
+            "g1.l03.polite-verbs"
+          ],
+          "limitations": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ],
+          "mappingVersion": "1.0.0",
+          "schemaVersion": "1.0.0",
+          "selectionCount": 1
+        },
+        "createdAt": 1700000000010,
+        "curriculum": "kanaforge-genki-aligned-g1",
+        "curriculumVersion": "1.0.0",
+        "kind": "practice-context",
+        "requestId": "00000000-0000-4000-8000-00000000000a",
+        "schemaVersion": "1.0.0",
+        "source": "game"
+      },
+      "line": "cafe.tea",
+      "pack": "pack"
+    },
+    {
+      "handoff": {
+        "context": {
+          "conceptIds": [
+            "g1.l03.polite-verbs"
+          ],
+          "limitations": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ],
+          "mappingVersion": "1.0.0",
+          "schemaVersion": "1.0.0",
+          "selectionCount": 1
+        },
+        "createdAt": 1700000000011,
+        "curriculum": "kanaforge-genki-aligned-g1",
+        "curriculumVersion": "1.0.0",
+        "kind": "practice-context",
+        "requestId": "00000000-0000-4000-8000-00000000000b",
+        "schemaVersion": "1.0.0",
+        "source": "game"
+      },
+      "line": "cafe.tea",
+      "pack": "pack"
+    },
+    {
+      "handoff": {
+        "context": {
+          "conceptIds": [],
+          "limitations": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ],
+          "mappingVersion": "1.0.0",
+          "schemaVersion": "1.0.0",
+          "selectionCount": 0
+        },
+        "createdAt": 1700000000012,
+        "curriculum": "kanaforge-genki-aligned-g1",
+        "curriculumVersion": "1.0.0",
+        "kind": "practice-context",
+        "requestId": "00000000-0000-4000-8000-00000000000c",
+        "schemaVersion": "1.0.0",
+        "source": "game"
+      },
+      "line": "reading.ambiguous",
+      "pack": "pack"
+    },
+    {
+      "handoff": {
+        "context": {
+          "conceptIds": [
+            "g1.l01.identity"
+          ],
+          "limitations": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ],
+          "mappingVersion": "1.0.0",
+          "schemaVersion": "1.0.0",
+          "selectionCount": 1
+        },
+        "createdAt": 1700000000013,
+        "curriculum": "kanaforge-genki-aligned-g1",
+        "curriculumVersion": "1.0.0",
+        "kind": "practice-context",
+        "requestId": "00000000-0000-4000-8000-00000000000d",
+        "schemaVersion": "1.0.0",
+        "source": "game"
+      },
+      "line": "reading.ambiguous",
+      "pack": "pack"
+    },
+    {
+      "handoff": {
+        "context": {
+          "conceptIds": [],
+          "limitations": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ],
+          "mappingVersion": "1.0.0",
+          "schemaVersion": "1.0.0",
+          "selectionCount": 0
+        },
+        "createdAt": 1700000000014,
+        "curriculum": "kanaforge-genki-aligned-g1",
+        "curriculumVersion": "1.0.0",
+        "kind": "practice-context",
+        "requestId": "00000000-0000-4000-8000-00000000000e",
+        "schemaVersion": "1.0.0",
+        "source": "game"
+      },
+      "line": "reading.multiline",
+      "pack": "pack"
+    },
+    {
+      "handoff": {
+        "context": {
+          "conceptIds": [],
+          "limitations": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ],
+          "mappingVersion": "1.0.0",
+          "schemaVersion": "1.0.0",
+          "selectionCount": 0
+        },
+        "createdAt": 1700000000015,
+        "curriculum": "kanaforge-genki-aligned-g1",
+        "curriculumVersion": "1.0.0",
+        "kind": "practice-context",
+        "requestId": "00000000-0000-4000-8000-00000000000f",
+        "schemaVersion": "1.0.0",
+        "source": "game"
+      },
+      "line": "library.past",
+      "pack": "edge"
+    },
+    {
+      "handoff": {
+        "context": {
+          "conceptIds": [
+            "g1.l03.polite-verbs"
+          ],
+          "limitations": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ],
+          "mappingVersion": "1.0.0",
+          "schemaVersion": "1.0.0",
+          "selectionCount": 1
+        },
+        "createdAt": 1700000000016,
+        "curriculum": "kanaforge-genki-aligned-g1",
+        "curriculumVersion": "1.0.0",
+        "kind": "practice-context",
+        "requestId": "00000000-0000-4000-8000-000000000010",
+        "schemaVersion": "1.0.0",
+        "source": "game"
+      },
+      "line": "library.past",
+      "pack": "edge"
+    },
+    {
+      "handoff": {
+        "context": {
+          "conceptIds": [
+            "g1.l04.past-polite"
+          ],
+          "limitations": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ],
+          "mappingVersion": "1.0.0",
+          "schemaVersion": "1.0.0",
+          "selectionCount": 1
+        },
+        "createdAt": 1700000000017,
+        "curriculum": "kanaforge-genki-aligned-g1",
+        "curriculumVersion": "1.0.0",
+        "kind": "practice-context",
+        "requestId": "00000000-0000-4000-8000-000000000011",
+        "schemaVersion": "1.0.0",
+        "source": "game"
+      },
+      "line": "library.past",
+      "pack": "edge"
+    },
+    {
+      "handoff": {
+        "context": {
+          "conceptIds": [
+            "g1.l09.short-past"
+          ],
+          "limitations": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ],
+          "mappingVersion": "1.0.0",
+          "schemaVersion": "1.0.0",
+          "selectionCount": 1
+        },
+        "createdAt": 1700000000018,
+        "curriculum": "kanaforge-genki-aligned-g1",
+        "curriculumVersion": "1.0.0",
+        "kind": "practice-context",
+        "requestId": "00000000-0000-4000-8000-000000000012",
+        "schemaVersion": "1.0.0",
+        "source": "game"
+      },
+      "line": "library.past",
+      "pack": "edge"
+    },
+    {
+      "handoff": {
+        "context": {
+          "conceptIds": [],
+          "limitations": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ],
+          "mappingVersion": "1.0.0",
+          "schemaVersion": "1.0.0",
+          "selectionCount": 0
+        },
+        "createdAt": 1700000000019,
+        "curriculum": "kanaforge-genki-aligned-g1",
+        "curriculumVersion": "1.0.0",
+        "kind": "practice-context",
+        "requestId": "00000000-0000-4000-8000-000000000013",
+        "schemaVersion": "1.0.0",
+        "source": "game"
+      },
+      "line": "tea.request",
+      "pack": "edge"
+    },
+    {
+      "handoff": {
+        "context": {
+          "conceptIds": [
+            "g1.l06.te-form"
+          ],
+          "limitations": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ],
+          "mappingVersion": "1.0.0",
+          "schemaVersion": "1.0.0",
+          "selectionCount": 1
+        },
+        "createdAt": 1700000000020,
+        "curriculum": "kanaforge-genki-aligned-g1",
+        "curriculumVersion": "1.0.0",
+        "kind": "practice-context",
+        "requestId": "00000000-0000-4000-8000-000000000014",
+        "schemaVersion": "1.0.0",
+        "source": "game"
+      },
+      "line": "tea.request",
+      "pack": "edge"
+    },
+    {
+      "handoff": {
+        "context": {
+          "conceptIds": [],
+          "limitations": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ],
+          "mappingVersion": "1.0.0",
+          "schemaVersion": "1.0.0",
+          "selectionCount": 0
+        },
+        "createdAt": 1700000000021,
+        "curriculum": "kanaforge-genki-aligned-g1",
+        "curriculumVersion": "1.0.0",
+        "kind": "practice-context",
+        "requestId": "00000000-0000-4000-8000-000000000015",
+        "schemaVersion": "1.0.0",
+        "source": "game"
+      },
+      "line": "school.past",
+      "pack": "edge"
+    },
+    {
+      "handoff": {
+        "context": {
+          "conceptIds": [
+            "g1.l04.past-polite"
+          ],
+          "limitations": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ],
+          "mappingVersion": "1.0.0",
+          "schemaVersion": "1.0.0",
+          "selectionCount": 1
+        },
+        "createdAt": 1700000000022,
+        "curriculum": "kanaforge-genki-aligned-g1",
+        "curriculumVersion": "1.0.0",
+        "kind": "practice-context",
+        "requestId": "00000000-0000-4000-8000-000000000016",
+        "schemaVersion": "1.0.0",
+        "source": "game"
+      },
+      "line": "school.past",
+      "pack": "edge"
+    },
+    {
+      "handoff": {
+        "context": {
+          "conceptIds": [
+            "g1.l09.short-past"
+          ],
+          "limitations": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ],
+          "mappingVersion": "1.0.0",
+          "schemaVersion": "1.0.0",
+          "selectionCount": 1
+        },
+        "createdAt": 1700000000023,
+        "curriculum": "kanaforge-genki-aligned-g1",
+        "curriculumVersion": "1.0.0",
+        "kind": "practice-context",
+        "requestId": "00000000-0000-4000-8000-000000000017",
+        "schemaVersion": "1.0.0",
+        "source": "game"
+      },
+      "line": "school.past",
+      "pack": "edge"
+    },
+    {
+      "handoff": {
+        "context": {
+          "conceptIds": [],
+          "limitations": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ],
+          "mappingVersion": "1.0.0",
+          "schemaVersion": "1.0.0",
+          "selectionCount": 0
+        },
+        "createdAt": 1700000000024,
+        "curriculum": "kanaforge-genki-aligned-g1",
+        "curriculumVersion": "1.0.0",
+        "kind": "practice-context",
+        "requestId": "00000000-0000-4000-8000-000000000018",
+        "schemaVersion": "1.0.0",
+        "source": "game"
+      },
+      "line": "lexical.ambiguity",
+      "pack": "edge"
+    },
+    {
+      "handoff": {
+        "context": {
+          "conceptIds": [],
+          "limitations": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ],
+          "mappingVersion": "1.0.0",
+          "schemaVersion": "1.0.0",
+          "selectionCount": 0
+        },
+        "createdAt": 1700000000025,
+        "curriculum": "kanaforge-genki-aligned-g1",
+        "curriculumVersion": "1.0.0",
+        "kind": "practice-context",
+        "requestId": "00000000-0000-4000-8000-000000000019",
+        "schemaVersion": "1.0.0",
+        "source": "game"
+      },
+      "line": "unicode.escape",
+      "pack": "edge"
+    },
+    {
+      "handoff": {
+        "context": {
+          "conceptIds": [
+            "g1.l01.identity",
+            "g1.l02.location"
+          ],
+          "limitations": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ],
+          "mappingVersion": "1.0.0",
+          "schemaVersion": "1.0.0",
+          "selectionCount": 2
+        },
+        "createdAt": 1700000000026,
+        "curriculum": "kanaforge-genki-aligned-g1",
+        "curriculumVersion": "1.0.0",
+        "kind": "practice-context",
+        "requestId": "00000000-0000-4000-8000-00000000001a",
+        "schemaVersion": "1.0.0",
+        "source": "game"
+      },
+      "line": "station.question",
+      "pack": "pack"
+    }
+  ],
+  "mapping": {
+    "mappingVersion": "1.0.0",
+    "curriculum": "kanaforge-genki-aligned-g1",
+    "conceptIds": [
+      "g1.l01.identity",
+      "g1.l02.demonstratives",
+      "g1.l02.location",
+      "g1.l03.polite-verbs",
+      "g1.l04.existence",
+      "g1.l04.past-polite",
+      "g1.l05.i-adjectives",
+      "g1.l05.na-adjectives",
+      "g1.l06.te-form",
+      "g1.l07.adjective-link",
+      "g1.l08.dictionary",
+      "g1.l08.short-negative",
+      "g1.l09.short-past"
+    ]
+  }
+}

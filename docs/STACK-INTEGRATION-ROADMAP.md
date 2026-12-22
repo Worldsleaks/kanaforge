@@ -1,14 +1,14 @@
 # Proposed Japanese learning stack integration roadmap
 
-Status: proposal following KotobaBridge 0.7.2 and KanaForge 0.30.1.
+Status: Gate A engine contracts implemented in KotobaBridge 0.8.0 and KanaForge 0.31.0. Host integration still requires separate approval.
 No application deployment or migration is authorized by this document.
 
 ## Current baseline
 
 | Component | State |
 | --- | --- |
-| KotobaBridge | 0.7.2, local linguistic analysis, versioned v1 context request and Godot pack, indexed native lookup |
-| KanaForge | 0.30.1, standalone pedagogy/assessment engine, curriculum manifest and v1 APIs |
+| KotobaBridge | 0.8.0, local linguistic analysis, indexed Godot pack and portable v1 handoff |
+| KanaForge | 0.31.0, standalone pedagogy/assessment engine, versioned handoff/proposal and outcome contracts |
 | Hikari | 4.0.0 frozen pending user validation; embeds KotobaBridge 0.4.0 and KanaForge 0.23.0 |
 | Nihongo Life | Standalone Godot development; native pack infrastructure exists in KotobaBridge but actual game integration is not validated |
 | Supabase | Hikari authentication and optional canonical history synchronization |
@@ -20,7 +20,9 @@ and reservations. Hikari owns presentation, learner actions and its
 history. Godot can consume generated JSON without Node at runtime. There
 is no shared live cross-host mastery database today.
 
-## Gate A — freeze interoperable contracts (engines only)
+## Gate A — interoperable contracts (engines only; implemented)
+
+See [contracts](STACK-CONTRACTS.md) and [audit](AUDIT-0.31.0.md). Portable transport shapes and engine-level fixtures are complete. Host-side durability, authenticity and real app validation remain open.
 
 - Pin exact source commits, mapping v1, curriculum v1 and context request
   v1. Keep concept/exercise IDs immutable; version extensions separately.

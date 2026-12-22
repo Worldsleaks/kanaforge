@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.30.1';
+  const version = '0.31.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -1927,6 +1927,146 @@ const KanaForge = (() => {
       selected,skills,limitations:[...novelLimitations]};
   }
   const novelAssessment=Object.freeze({catalogue:novelCatalog,item:novelItem,question:novelQuestion,grade:novelGrade,profile:novelProfile,plan:novelPlan});
-  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment});
+  // New opt-in portable contracts. The existing interop API and old histories
+  // are intentionally untouched. These are validators, not authentication.
+  const stackUuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  const stackId=x=>typeof x==='string'&&x.length===36&&stackUuid.test(x);
+  const stackTime=x=>Number.isSafeInteger(x)&&x>=0;
+  function stackExact(raw,keys){
+    const value=interopOptions(raw,keys);
+    if(Object.keys(value).length!==keys.length||keys.some(k=>!Object.hasOwn(value,k)))throw new TypeError('Missing portable contract fields');
+    return value;
+  }
+  function validateHandoff(raw){
+    const e=stackExact(raw,['schemaVersion','kind','requestId','createdAt','source','curriculum','curriculumVersion','context']);
+    if(e.schemaVersion!=='1.0.0'||e.kind!=='practice-context'||!stackId(e.requestId)||!stackTime(e.createdAt)||
+      !['reader','game'].includes(e.source)||e.curriculum!==interopCurriculum||e.curriculumVersion!=='1.0.0')throw new TypeError('Invalid practice handoff');
+    return {schemaVersion:'1.0.0',kind:'practice-context',requestId:e.requestId,createdAt:e.createdAt,source:e.source,
+      curriculum:interopCurriculum,curriculumVersion:'1.0.0',context:interopValidateContext(e.context)};
+  }
+  // Snapshot only fields that the existing planner reads. Reject incompatible
+  // copies before its historical first-copy behavior can pick an arbitrary one.
+  function handoffHistory(history,now){
+    const anchors=new Map(curriculumCatalogue({stage:'expanded'}).map(q=>[q.id,q]));
+    const keys=['id','kind','x','time','ok','rate','assisted','exam','method'],byId=new Map(),rows=[];
+    for(const raw of interopDenseArray(history,50000)){
+      if(raw===null)continue;
+      if(!interopPlain(raw))throw new TypeError('Invalid host history record');
+      const e={};
+      for(const key of keys){
+        const d=Object.getOwnPropertyDescriptor(raw,key);
+        if(!d)continue;
+        if(!d.enumerable||!Object.hasOwn(d,'value')||
+          (d.value!==null&&!['undefined','string','number','boolean'].includes(typeof d.value)))throw new TypeError('Invalid host history data property');
+        e[key]=d.value;
+      }
+      if(e.kind==='skip')e.kind='exposure'; // no answer, but logged exposure
+      const anchor=anchors.get(e.x);
+      if(anchor&&['answer','exposure'].includes(e.kind)){
+        if(!identifier(e.id)||!stackTime(e.time)||e.time>now||
+          e.kind==='answer'&&(typeof e.ok!=='boolean'||(e.method!==undefined&&e.method!=='kf-'+anchor.skill)||
+          (e.assisted!==undefined&&typeof e.assisted!=='boolean')||(e.exam!==undefined&&typeof e.exam!=='boolean')||
+          (e.rate!==undefined&&(!['again','hard','good','easy'].includes(e.rate)||e.ok===(e.rate==='again')))))
+          throw new TypeError('Unreconciled anchor history');
+      }
+      if(typeof e.id==='string'&&e.id.length){
+        // Fixed key order; undefined and missing fields have the same legacy
+        // meaning. No JSON coercion of nonfinite numbers.
+        const f=keys.map(k=>e[k]),prior=byId.get(e.id);
+        if(prior){
+          if(!f.every((x,i)=>Object.is(x,prior[i])))throw new TypeError('Conflicting host history identity');
+          continue;
+        }
+        byId.set(e.id,f);
+      }
+      rows.push(e);
+    }
+    return rows;
+  }
+  function handoffOptions(options){
+    const o=interopOptions(options,['stage','lesson','now','reviews','reserved','limit','newLimit']);
+    if(Object.hasOwn(o,'now')&&!stackTime(o.now))throw new TypeError('Invalid host clock');
+    if(Object.hasOwn(o,'reserved'))o.reserved=interopDenseArray(o.reserved,10000);
+    if(Object.hasOwn(o,'reviews')){
+      const reviews=o.reviews;
+      if(!(reviews instanceof Map||interopPlain(reviews)))throw new TypeError('Invalid host reviews');
+      // Only canonical anchor reviews affect this planner. Do not enumerate
+      // or read other host values (including free text or accessors).
+      const copy=Object.create(null);
+      for(const q of curriculumCatalogue({stage:'expanded'})){
+        let r,has=false;
+        if(reviews instanceof Map){has=Map.prototype.has.call(reviews,q.id);if(has)r=Map.prototype.get.call(reviews,q.id);}
+        else{
+          const d=Object.getOwnPropertyDescriptor(reviews,q.id);
+          if(d){if(!d.enumerable||!Object.hasOwn(d,'value'))throw new TypeError('Invalid host review property');has=true;r=d.value;}
+        }
+        if(!has)continue;
+        if(!interopPlain(r)){copy[q.id]=null;continue;}
+        const due=Object.getOwnPropertyDescriptor(r,'due');
+        if(due&&(!due.enumerable||!Object.hasOwn(due,'value')))throw new TypeError('Invalid review due property');
+        copy[q.id]={due:due?.value};
+      }
+      o.reviews=copy;
+    }
+    return o;
+  }
+  function planHandoff(history,raw,options={}){
+    const e=validateHandoff(raw),opts=handoffOptions(options);
+    opts.now=opts.now??Date.now();
+    const proposal=interopPlanContext(handoffHistory(history,opts.now),e.context,opts);
+    return {schemaVersion:'1.0.0',kind:'practice-proposal',requestId:e.requestId,proposal};
+  }
+  // New event envelopes only: do not reinterpret, migrate or reject legacy
+  // stored histories. Active ordinary targets and separate holdouts are pinned.
+  const portableOrdinary=new Map([...starterExercises('expanded'),...curriculumCatalogue({stage:'expanded'}),...advanced.catalogue({stage:'expanded'})]
+    .filter(q=>!content.isRetired(q.id)).map(q=>[q.id,q]));
+  const portableLimits=Object.freeze({handoffHistory:50000,outcomeBatch:2048});
+  function canonicalOutcome(raw,now){
+    const e=stackExact(raw,['schemaVersion','kind','curriculum','curriculumVersion','stage','lesson','purpose','event']);
+    if(e.schemaVersion!=='1.0.0'||e.kind!=='learning-outcome'||e.curriculum!==interopCurriculum||e.curriculumVersion!=='1.0.0'||
+      !['beginner','expanded'].includes(e.stage)||!cfLesson(e.lesson)||!['practice','exam','holdout'].includes(e.purpose))throw new TypeError('Invalid outcome envelope');
+    const event=interopOptions(e.event,['id','kind','x','time','ok','rate','assisted']);
+    if(!stackId(event.id)||!['answer','exposure','skip'].includes(event.kind)||typeof event.x!=='string'||!stackTime(event.time)||event.time>now)
+      throw new TypeError('Invalid outcome identity or clock');
+    const probe=novelProbes.get(event.x),q=probe?.exercise??portableOrdinary.get(event.x);
+    if(!q||Boolean(probe)!==(e.purpose==='holdout')||(e.purpose==='exam'&&!currentExamIds.has(q.id))||
+      (q.lesson??1)>e.lesson||e.stage==='beginner'&&q.stage!=='beginner')throw new TypeError('Outcome target outside declared scope or purpose');
+    const base={id:event.id,kind:event.kind,x:event.x,time:event.time};
+    if(event.kind==='answer'){
+      if(Object.keys(event).length!==7||typeof event.ok!=='boolean'||typeof event.assisted!=='boolean'||
+         !(event.ok?(event.assisted?event.rate==='hard':['good','easy'].includes(event.rate)):event.rate==='again'))
+        throw new TypeError('Inconsistent outcome grade or assistance');
+      Object.assign(base,{ok:event.ok,rate:event.rate,assisted:event.assisted});
+    }else if(Object.keys(event).length!==4)throw new TypeError('Exposure or skip must not include a grade');
+    return {envelope:{schemaVersion:'1.0.0',kind:'learning-outcome',curriculum:interopCurriculum,curriculumVersion:'1.0.0',
+      stage:e.stage,lesson:e.lesson,purpose:e.purpose,event:base},
+      historyEvent:base.kind==='answer'?{...base,method:'kf-'+q.skill,exam:e.purpose==='exam'}:{...base,kind:'exposure'}};
+  }
+  function validateOutcome(raw,options={}){
+    const {now=Date.now()}=interopOptions(options,['now']);
+    if(!stackTime(now))throw new TypeError('Invalid host clock');
+    return canonicalOutcome(raw,now).envelope;
+  }
+  function normalizeOutcomeBatch(batch,options={}){
+    const {now=Date.now()}=interopOptions(options,['now']);
+    if(!stackTime(now))throw new TypeError('Invalid host clock');
+    const records=new Map();let duplicates=0;
+    for(const raw of interopDenseArray(batch,portableLimits.outcomeBatch)){
+      const item=canonicalOutcome(raw,now),id=item.envelope.event.id,prior=records.get(id);
+      if(prior){
+        if(JSON.stringify(prior.envelope)!==JSON.stringify(item.envelope))throw new TypeError('Conflicting portable outcome identity');
+        duplicates++;continue;
+      }
+      records.set(id,item);
+    }
+    const sorted=[...records.values()].sort((a,b)=>a.historyEvent.time-b.historyEvent.time||(a.historyEvent.id<b.historyEvent.id?-1:a.historyEvent.id>b.historyEvent.id?1:0));
+    return {schemaVersion:'1.0.0',events:sorted.map(r=>r.historyEvent),duplicates};
+  }
+  function contractInfo(){
+    return {schemaVersion:'1.0.0',curriculum:interopCurriculum,curriculumVersion:'1.0.0',mapping:interopContextMapping(),
+      handoffVersion:'1.0.0',outcomeVersion:'1.0.0',currentExamBank:currentBank,limits:{...portableLimits}};
+  }
+  const stackIntegration=Object.freeze({contractInfo,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch});
+  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;

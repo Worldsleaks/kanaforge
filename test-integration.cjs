@@ -1,0 +1,99 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),k=require('./index.cjs'),S=k.stackIntegration;
+const D=86400000,now=40*D,uuid=n=>'00000000-0000-4000-8000-'+n.toString(16).padStart(12,'0'),
+ context=ids=>({schemaVersion:'1.0.0',mappingVersion:'1.0.0',selectionCount:ids.length,conceptIds:ids,
+ limitations:['Explicit candidate associations only, not a diagnosis of a difficulty.','No text, candidate identity, spans, learner history or practice credit is included.']}),
+ handoff=(ids=['g1.l02.location'],extra={})=>({schemaVersion:'1.0.0',kind:'practice-context',requestId:uuid(1),createdAt:0,source:'game',curriculum:'kanaforge-genki-aligned-g1',curriculumVersion:'1.0.0',context:context(ids),...extra}),
+ outcome=(x,n,extra={},top={})=>({schemaVersion:'1.0.0',kind:'learning-outcome',curriculum:'kanaforge-genki-aligned-g1',curriculumVersion:'1.0.0',stage:'beginner',lesson:12,purpose:'practice',event:{id:uuid(n),kind:'answer',x,time:n,ok:true,rate:'good',assisted:false,...extra},...top});
+const target='@kf:g1.l02.location.2',opts={now,lesson:2,limit:4,newLimit:2};
+test('0.31 strict handoff validation, old planner parity, empty selection and no credit',()=>{
+ const e=handoff(),h=[],r=S.planHandoff(h,e,opts);
+ assert.deepEqual(r,{schemaVersion:'1.0.0',kind:'practice-proposal',requestId:e.requestId,proposal:k.interop.planContext(h,e.context,opts)});
+ assert.ok(r.proposal.selected.length);assert.equal(r.proposal.newCount,2);assert.deepEqual(h,[]);
+ assert.deepEqual(S.planHandoff(h,handoff([]),opts).proposal.selected,[]);
+ assert.deepEqual(S.validateHandoff(handoff(['g1.l03.polite-verbs','g1.l02.location'])).context.conceptIds,['g1.l02.location','g1.l03.polite-verbs']);
+ assert.deepEqual(S.planHandoff(h,handoff(undefined,{createdAt:Number.MAX_SAFE_INTEGER}),opts).proposal,r.proposal);
+ for(const bad of [{...e,schemaVersion:'2.0.0'},{...e,source:'other'},{...e,requestId:'private-id'},{...e,createdAt:-1},{...e,history:[]},
+    {...e,context:{...e.context,conceptIds:['g1.l99.fake']}},{...e,context:{...e.context,selectionCount:0}},{...e,curriculumVersion:'2.0.0'}])
+   assert.throws(()=>S.validateHandoff(bad),TypeError);
+ assert.equal(k.contextAssessment.profile(h,optsSubset()).contexts.observed,0);
+ assert.equal(k.novelAssessment.profile(h,optsSubset()).totals.seen,0);
+});
+function optsSubset(){return {now,lesson:2};}
+test('0.31 plan uses host time, review due and reservations; snapshots history without raw answer or review getters',()=>{
+ const e=handoff(),event={id:'legacy',kind:'answer',x:target,time:D,ok:true,rate:'good',assisted:false},history=[event];
+ let touched=0;Object.defineProperty(event,'response',{get(){touched++;throw Error('private');}});
+ const reviews={[target]:{due:now}},o={...opts,reviews,reserved:[]};
+ const p=S.planHandoff(history,e,o).proposal;
+ assert.deepEqual(p,k.interop.planContext(history,e.context,o));assert.ok(p.selected.some(x=>x.id===target));assert.equal(touched,0);
+ assert.ok(!S.planHandoff(history,e,{...o,reserved:[target]}).proposal.selected.some(x=>x.id===target));
+ assert.ok(!S.planHandoff(history,e,{...o,reviews:new Map([[target,{due:now+1}]])}).proposal.selected.some(x=>x.id===target));
+ assert.deepEqual(S.planHandoff([event,event],e,o).proposal,p);
+ const bad={...event,ok:false,rate:'again'};assert.throws(()=>S.planHandoff([event,bad],e,o),/Conflicting/);
+ assert.throws(()=>S.planHandoff([{...event,rate:'bad'}],e,o),/Unreconciled/);
+ assert.throws(()=>S.planHandoff([{...event,time:now+1}],e,o),/Unreconciled/);
+ const due={};Object.defineProperty(due,'due',{enumerable:true,get(){touched++;return now;}});
+ assert.throws(()=>S.planHandoff(history,e,{...o,reviews:{[target]:due}}));assert.equal(touched,0);
+ const m={...e};Object.defineProperty(m,'source',{enumerable:true,get(){touched++;return 'game';}});
+ assert.throws(()=>S.validateHandoff(m));assert.equal(touched,0);
+});
+test('0.31 canonical practice, exam, holdout and exposure outcomes are purpose-bound',()=>{
+ const probe=k.novelAssessment.catalogue()[0].id,a=outcome(target,1),b=outcome(target,2,{ok:false,rate:'again',assisted:true}),
+  c=outcome(target,3,{}, {purpose:'exam'}),d=outcome(probe,4,{}, {purpose:'holdout'}),
+  skip=outcome(target,5,{}, {event:{id:uuid(5),kind:'skip',x:target,time:5}});
+ assert.deepEqual(S.validateOutcome(a,{now}),a);
+ const batch=S.normalizeOutcomeBatch([skip,c,a,d,b,a],{now});assert.equal(batch.duplicates,1);assert.equal(batch.events.length,5);
+ assert.equal(batch.events[0].method,'kf-recognition');assert.equal(batch.events[0].exam,false);
+ assert.equal(batch.events[1].assisted,true);assert.equal(batch.events[2].exam,true);assert.equal(batch.events[3].x,probe);
+ assert.deepEqual(batch.events[4],{id:uuid(5),kind:'exposure',x:target,time:5});
+ assert.deepEqual(S.normalizeOutcomeBatch([a,b,c,d,skip,a],{now}),batch);
+ assert.equal(k.contextAssessment.profile(batch.events,{now}).contexts.clean,0);
+ assert.equal(k.novelAssessment.profile(batch.events,{now}).totals.seen,1);
+});
+test('0.31 rejects forged grades, out-of-scope targets, purpose mismatch and duplicate conflicts',()=>{
+ const a=outcome(target,1),probe=k.novelAssessment.catalogue()[0].id;
+ for(const bad of [
+  outcome(target,1,{ok:false,rate:'good'}),outcome(target,1,{assisted:true,rate:'good'}),outcome(target,1,{rate:'hard'}),
+  outcome(target,1,{time:now+1}),outcome(target,1,{id:'malformed'}),outcome(target,1,{}, {lesson:1}),
+  outcome(probe,1),outcome(target,1,{}, {purpose:'holdout'}),outcome('@kf:nonexistent',1),outcome(target,1,{kind:'skip'}),
+  {...a,kind:'practice-context'},{...a,event:{...a.event,response:'secret'}},{...a,history:[]}
+ ])assert.throws(()=>S.validateOutcome(bad,{now}),TypeError,JSON.stringify(bad));
+ assert.throws(()=>S.normalizeOutcomeBatch([a,outcome(target,1,{ok:false,rate:'again'})],{now}),/Conflicting/);
+ assert.throws(()=>S.normalizeOutcomeBatch([a,{...a,purpose:'exam'}],{now}),/Conflicting/);
+ assert.throws(()=>S.normalizeOutcomeBatch(Array(2049).fill(a),{now}));
+ assert.equal(S.normalizeOutcomeBatch(Array(2048).fill(a),{now}).duplicates,2047);
+});
+test('0.31 actual cross-engine output can be converted only after an explicit grade',()=>{
+ const hand=handoff(),p=S.planHandoff([],hand,opts).proposal;
+ const chosen=p.selected[0],e=k.exam.item(chosen.id);
+ assert.ok(e);const grade=k.exercises.grade(e,e.answers[0]);
+ assert.equal(grade.correct,true);
+ const answer=outcome(chosen.id,1,{ok:grade.correct,rate:grade.rate,assisted:grade.assisted});
+ const batch=S.normalizeOutcomeBatch([answer],{now});
+ const old=k.assessment.profile(batch.events,optsSubset());assert.equal(old.total.practiced,1);
+ assert.equal(k.assessment.profile([],optsSubset()).total.practiced,0);
+});
+test('0.31 preserves frozen ordinary catalogue, exam, route, holdout and empty profiles',()=>{
+ const old=require('./test-fixtures/quality-baseline-v8.json'),hash=x=>require('crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex');
+ for(const stage of ['beginner','expanded']){
+  assert.equal(hash([...k.exercises.starter(stage),...k.curriculum.catalogue({stage}),...k.advanced.catalogue({stage})]),old.exerciseCatalogues[stage]);
+  assert.equal(hash(k.exam.catalogue({stage,bank:'cf-270'})),old.examCatalogues[stage]);
+ }
+ assert.equal(hash(k.reinforcement.catalogue()),old.routes);assert.equal(hash(k.novelAssessment.catalogue().map(r=>[r,k.novelAssessment.item(r.id)])),old.probes);
+ assert.equal(hash(k.contextAssessment.profile([],{now:0})),old.assessment);assert.equal(hash(k.novelAssessment.profile([],{now:0})),old.novel);
+});
+test('0.31 all 27 actual indexed Godot 0.8.0 handoffs preserve exact proposal and separation of evidence',()=>{
+ const f=require('./test-fixtures/kotobabridge-handoff-native-v1.json');
+ assert.equal(f.engineVersion,'0.8.0');assert.equal(f.requests.length,27);
+ assert.deepEqual(S.contractInfo().mapping,f.mapping);
+ const ids=new Set(),h=[],o={now,lesson:12,limit:4,newLimit:2};
+ for(const {handoff:e} of f.requests){
+   assert.equal(e.source,'game');assert.ok(!ids.has(e.requestId));ids.add(e.requestId);
+   assert.deepEqual(S.validateHandoff(e),e);
+   const p=S.planHandoff(h,e,o);
+   assert.equal(p.requestId,e.requestId);assert.deepEqual(p.proposal,k.interop.planContext(h,e.context,o));
+   if(!e.context.conceptIds.length)assert.equal(p.proposal.selected.length,0);
+   for(const q of p.proposal.selected)assert.ok(e.context.conceptIds.includes(q.concept));
+ }
+ assert.deepEqual(h,[]);assert.equal(k.assessment.profile(h,{now}).total.practiced,0);
+});

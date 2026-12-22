@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Japanese learning stack practice handoff v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "kind": {
+      "const": "practice-context"
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "createdAt": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "source": {
+      "enum": [
+        "reader",
+        "game"
+      ]
+    },
+    "curriculum": {
+      "const": "kanaforge-genki-aligned-g1"
+    },
+    "curriculumVersion": {
+      "const": "1.0.0"
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "mappingVersion",
+        "selectionCount",
+        "conceptIds",
+        "limitations"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "1.0.0"
+        },
+        "mappingVersion": {
+          "const": "1.0.0"
+        },
+        "selectionCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "conceptIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 13,
+          "items": {
+            "enum": [
+              "g1.l01.identity",
+              "g1.l02.demonstratives",
+              "g1.l02.location",
+              "g1.l03.polite-verbs",
+              "g1.l04.existence",
+              "g1.l04.past-polite",
+              "g1.l05.i-adjectives",
+              "g1.l05.na-adjectives",
+              "g1.l06.te-form",
+              "g1.l07.adjective-link",
+              "g1.l08.dictionary",
+              "g1.l08.short-negative",
+              "g1.l09.short-past"
+            ]
+          }
+        },
+        "limitations": {
+          "const": [
+            "Explicit candidate associations only, not a diagnosis of a difficulty.",
+            "No text, candidate identity, spans, learner history or practice credit is included."
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "selectionCount": {
+                "const": 0
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "conceptIds": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "conceptIds": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "selectionCount": {
+                "const": 1
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "conceptIds": {
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "selectionCount": {
+                "const": 2
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "conceptIds": {
+                "maxItems": 4
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "selectionCount": {
+                "const": 3
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "conceptIds": {
+                "maxItems": 6
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "selectionCount": {
+                "const": 4
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "conceptIds": {
+                "maxItems": 8
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "selectionCount": {
+                "const": 5
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "conceptIds": {
+                "maxItems": 10
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "selectionCount": {
+                "const": 6
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "conceptIds": {
+                "maxItems": 12
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "kind",
+    "requestId",
+    "createdAt",
+    "source",
+    "curriculum",
+    "curriculumVersion",
+    "context"
+  ],
+  "additionalProperties": false
+}

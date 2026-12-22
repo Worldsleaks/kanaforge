@@ -30,6 +30,8 @@ jobs:
         if: matrix.node-version == 22
       - run: python scripts/check-novel-assessment-schema.py
         if: matrix.node-version == 22
+      - run: python scripts/check-integration-schema.py
+        if: matrix.node-version == 22
       - run: node cli.cjs export-curriculum 12 expanded
       - run: node cli.cjs check ぎょ gyo
       - run: node cli.cjs coverage

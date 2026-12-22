@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.31.0 — 2026-12-22
+
+- Add opt-in portable v1 handoff, proposal and explicit learning outcome contracts, compatible with the indexed native KotobaBridge 0.8.0 adapter.
+- Bound history and outcome batches, reject conflicting identities and unreconciled anchor observations, distinguish ordinary practice/exam/holdout and ungraded exposure.
+- Freeze complete 0.30.1 catalogue, bank and assessments; add real native fixtures and strict JSON schemas. No app modifications, persistence or automatic credit. [Audit](docs/AUDIT-0.31.0.md).
+
 ## 0.30.1 — 2026-12-22
 
 - Deterministic synthetic history boundary/outcome matrices (1,188 contextual and 792 held-out histories), 128 mixed seeded histories and 50,000-event duplicate stress.

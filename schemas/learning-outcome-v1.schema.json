@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Japanese learning stack outcome v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "curriculum",
+    "curriculumVersion",
+    "stage",
+    "lesson",
+    "purpose",
+    "event"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "kind": {
+      "const": "learning-outcome"
+    },
+    "curriculum": {
+      "const": "kanaforge-genki-aligned-g1"
+    },
+    "curriculumVersion": {
+      "const": "1.0.0"
+    },
+    "stage": {
+      "enum": [
+        "beginner",
+        "expanded"
+      ]
+    },
+    "lesson": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12
+    },
+    "purpose": {
+      "enum": [
+        "practice",
+        "exam",
+        "holdout"
+      ]
+    },
+    "event": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "x",
+            "time",
+            "ok",
+            "rate",
+            "assisted"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 36,
+              "maxLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "kind": {
+              "const": "answer"
+            },
+            "x": {
+              "type": "string",
+              "pattern": "^@kf:"
+            },
+            "time": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "ok": {
+              "type": "boolean"
+            },
+            "rate": {
+              "enum": [
+                "again",
+                "hard",
+                "good",
+                "easy"
+              ]
+            },
+            "assisted": {
+              "type": "boolean"
+            }
+          },
+          "oneOf": [
+            {
+              "properties": {
+                "ok": {
+                  "const": true
+                },
+                "assisted": {
+                  "const": false
+                },
+                "rate": {
+                  "enum": [
+                    "good",
+                    "easy"
+                  ]
+                }
+              }
+            },
+            {
+              "properties": {
+                "ok": {
+                  "const": true
+                },
+                "assisted": {
+                  "const": true
+                },
+                "rate": {
+                  "const": "hard"
+                }
+              }
+            },
+            {
+              "properties": {
+                "ok": {
+                  "const": false
+                },
+                "rate": {
+                  "const": "again"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "x",
+            "time"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 36,
+              "maxLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "kind": {
+              "enum": [
+                "exposure",
+                "skip"
+              ]
+            },
+            "x": {
+              "type": "string",
+              "pattern": "^@kf:"
+            },
+            "time": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        }
+      ]
+    }
+  }
+}
