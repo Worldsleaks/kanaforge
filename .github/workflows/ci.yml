@@ -349,3 +349,18 @@ jobs:
         if: matrix.node-version == 22
       - run: node test-itinerary-parity.cjs .weekly-tutor-baseline
         if: matrix.node-version == 22
+      - run: python scripts/build-cycle-schema.py --check
+        if: matrix.node-version == 22
+      - run: python scripts/check-cycle-schema.py
+        if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/kanaforge
+          ref: 0a2c7c31aa0081f28c3b40dbdd752f71e5021c7f
+          path: .study-cycle-baseline
+          persist-credentials: false
+      - run: test "$(git -C .study-cycle-baseline rev-parse HEAD)" = 0a2c7c31aa0081f28c3b40dbdd752f71e5021c7f
+        if: matrix.node-version == 22
+      - run: node test-itinerary-parity.cjs .study-cycle-baseline
+        if: matrix.node-version == 22

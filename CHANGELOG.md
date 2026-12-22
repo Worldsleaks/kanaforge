@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.42.0 — 2026-12-22
+
+- Add read-only planStudyCycle over 2–6 host-defined weeks, distinct recognition/production observations, weekly capped effort targets, elapsed-week evidence and existing tutor allocation.
+- Preserve weekly tutor and prior planners; add standalone generated report schema.
+
 ## 0.41.1 — 2026-12-22
 
 - Six synthetic 84-day tutor profiles with independent weekly observation oracle, schedule interruptions, conflicting events and replay. Strengthen schema ledger event bounds; retain exact planner behavior.

@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.42.0 — Adaptive 2–6 week study cycles
+
+Explicit host start, scoped distinct-anchor goals and weekly effort caps. Report elapsed-week coverage, unique cycle progress, repeat observations, current-week target and shortfall at week start; use the existing protected tutor for actual session suggestions. No predictions or automatic credit. [Contract](docs/STUDY-CYCLE.md).
+
 ## 0.41.1 — Weekly tutor longitudinal validation
 
 Six synthetic 84-day tutor profiles with independent weekly observation oracle, schedule interruptions, conflicting events and replay. Strengthen schema ledger event bounds; retain exact planner behavior.

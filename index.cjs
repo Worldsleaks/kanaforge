@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.41.1';
+  const version = '0.42.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -2615,9 +2615,10 @@ const KanaForge = (() => {
   function cumulativeLongitudinalPlan(ledger,options){return coordinatedPlan(ledger,options,true,true);}
   function cumulativeItineraryPlan(ledger,options){return coordinatedPlan(ledger,options,true,true,true);}
   function cumulativeTutorPlan(ledger,options){return coordinatedPlan(ledger,options,true,true,true,true);}
-  function coordinatedPlan(ledger,options,progressive,longitudinal=false,itinerary=false,tutor=false){
+  function cumulativeStudyCyclePlan(ledger,options){return coordinatedPlan(ledger,options,true,true,true,true,true);}
+  function coordinatedPlan(ledger,options,progressive,longitudinal=false,itinerary=false,tutor=false,cycle=false){
     const common=['stage','lesson','now','limit','assessmentLimit','newLimit','reviews','reserved'];
-    const o=interopOptions(options,tutor?[...common,'minimumHorizon','protectWaiting','recoveryLimit','introductionLimit','gapLimit','weeklyGoal']:itinerary?[...common,'minimumHorizon','protectWaiting','recoveryLimit','introductionLimit']:longitudinal?[...common,'minimumHorizon','protectWaiting','recoveryLimit']:progressive?[...common,'minimumHorizon','protectWaiting']:[...common,'horizon']);
+    const o=interopOptions(options,cycle?[...common,'minimumHorizon','protectWaiting','recoveryLimit','introductionLimit','gapLimit','cycleGoal']:tutor?[...common,'minimumHorizon','protectWaiting','recoveryLimit','introductionLimit','gapLimit','weeklyGoal']:itinerary?[...common,'minimumHorizon','protectWaiting','recoveryLimit','introductionLimit']:longitudinal?[...common,'minimumHorizon','protectWaiting','recoveryLimit']:progressive?[...common,'minimumHorizon','protectWaiting']:[...common,'horizon']);
     if(longitudinal&&!stackTime(o.now))throw new TypeError('Explicit longitudinal host clock required');
     const {stage='beginner',lesson=12,now=Date.now(),limit=6,assessmentLimit:givenAssessment,newLimit:givenNew,reviews={},reserved=[]}=o;
     const horizon=progressive?(o.minimumHorizon===undefined?7:o.minimumHorizon):(o.horizon===undefined?7:o.horizon);
@@ -2633,8 +2634,11 @@ const KanaForge = (() => {
     if(!Number.isInteger(introductionLimit)||introductionLimit<0||introductionLimit>newLimit)throw new TypeError('Invalid itinerary introduction quota');
     const gapLimit=tutor?(o.gapLimit===undefined?Math.min(limit,2):o.gapLimit):0;
     if(!Number.isInteger(gapLimit)||gapLimit<0||gapLimit>limit)throw new TypeError('Invalid tutor gap quota');
-    const goal=tutor?interopOptions(o.weeklyGoal,['weekStart','recognition','production']):null;
-    if(tutor&&(!stackTime(goal.weekStart)||goal.weekStart>now||now-goal.weekStart>=7*DAY_MS||
+    let goal=tutor&&!cycle?interopOptions(o.weeklyGoal,['weekStart','recognition','production']):null;
+    const cycleGoal=cycle?interopOptions(o.cycleGoal,['start','weeks','recognition','production','recognitionWeeklyCap','productionWeeklyCap']):null;
+    if(cycle&&(!stackTime(cycleGoal.start)||cycleGoal.start>now||!Number.isInteger(cycleGoal.weeks)||cycleGoal.weeks<2||cycleGoal.weeks>6||
+      now-cycleGoal.start>=cycleGoal.weeks*7*DAY_MS||!['recognition','production','recognitionWeeklyCap','productionWeeklyCap'].every(k=>Number.isInteger(cycleGoal[k])&&cycleGoal[k]>=0&&cycleGoal[k]<=6*lesson)))throw new TypeError('Invalid study cycle goal or window');
+    if(tutor&&!cycle&&(!stackTime(goal.weekStart)||goal.weekStart>now||now-goal.weekStart>=7*DAY_MS||
       !['recognition','production'].every(skill=>Number.isInteger(goal[skill])&&goal[skill]>=0&&goal[skill]<=6*lesson)))throw new TypeError('Invalid tutor weekly goal or window');
     const reservations=interopDenseArray(reserved,10000);
     if(reservations.some(id=>!identifier(id)||/[^A-Za-z0-9_@.:-]/u.test(id)))throw new TypeError('Invalid cumulative reservations');
@@ -2714,14 +2718,21 @@ const KanaForge = (() => {
           nextInMs:below.length?Math.min(...below.map(p=>h*DAY_MS-p.preparedElapsedMs)):null};
       });
       if(itinerary){
+        const cycleProgress=cycle?studyCycleProgress(history,adaptiveRows,cycleGoal,now):null;
+        if(cycle)goal={weekStart:cycleProgress.weekStart,recognition:cycleProgress.recognition.weeklyTarget,production:cycleProgress.production.weeklyTarget};
         const weekly=tutor?weeklyAnchorProgress(history,adaptiveRows,goal):null;
         const gaps=tutor?tutorGaps(adaptiveRows,lastOutcomes,plan.selected,recovery,cues,reviews,now,weekly,Math.min(gapLimit,practiceSlots-plan.selected.length-recovery.length)):[];
         const {coverage,nextLesson,introductions}=itineraryAnchors(adaptiveRows,plan.selected,[...recovery,...gaps],cues,reviews,scope,Math.min(introductionLimit,newLimit-plan.newCount,practiceSlots-plan.selected.length-recovery.length-gaps.length));
-        if(tutor)return {schemaVersion:'1.0.0',kind:'cumulative-tutor-plan',stage,lesson,asOf:now,ledgerEvents:history.length,minimumHorizon:horizon,protectWaiting,
+        if(tutor){const session={schemaVersion:'1.0.0',kind:'cumulative-tutor-plan',stage,lesson,asOf:now,ledgerEvents:history.length,minimumHorizon:horizon,protectWaiting,
           limit,assessmentLimit,newLimit,recoveryLimit,introductionLimit,gapLimit,assessment,practice:plan.selected,newCount:plan.newCount,waiting,recovery,windows,coverage,nextLesson,introductions,totalNewCount:plan.newCount+introductions.length,gaps,weekly,
           limitations:['Weekly targets count distinct scoped anchors with at least one unambiguous ordinary answer in the explicit window, not correctness, mastery or JLPT readiness.',
             'Assessment, active reinforcement and credible stale recovery retain priority. Gaps fill spare slots before unseen introductions; no new quota is spent on encountered anchors.',
             'Suggestions never award weekly progress, schedule reviews or write learner state; host review timing, reservations and prepared-probe cue protection apply.']};
+        if(cycle)return {schemaVersion:'1.0.0',kind:'cumulative-study-cycle-plan',cycle:cycleProgress,session,
+          limitations:['Cycle progress counts distinct scoped anchors with unambiguous ordinary answers, not correctness or mastery. Weekly repeats do not add cycle credit.',
+            'Weekly effort targets divide the cycle shortfall at the start of the current week across remaining weeks, capped by explicit host limits. Repeats may satisfy effort but not distinct cycle coverage.',
+            'Only elapsed weeks are reported. No forecasts, automatic catch-up, grades, session schedule or learner-state writes.']};
+        return session;}
         return {schemaVersion:'1.0.0',kind:'cumulative-itinerary-plan',stage,lesson,asOf:now,ledgerEvents:history.length,minimumHorizon:horizon,protectWaiting,
           limit,assessmentLimit,newLimit,recoveryLimit,introductionLimit,assessment,practice:plan.selected,newCount:plan.newCount,waiting,recovery,windows,coverage,nextLesson,introductions,totalNewCount:plan.newCount+introductions.length,
           limitations:['Read-only scoped beginner curriculum itinerary; anchor encounters and observations are coverage, never mastery, readiness or JLPT certification.',
@@ -2790,18 +2801,48 @@ const KanaForge = (() => {
     }
     return {coverage,nextLesson,introductions};
   }
-  // Window uses elapsed milliseconds and an explicit host start, never local calendar or wall clock.
-  function weeklyAnchorProgress(history,rows,goal){
+  // Single canonical evidence projection shared by weekly and cycle views.
+  function anchorObservationTimes(history,rows,start){
     const anchors=new Map(rows.flatMap(r=>r.items.filter(q=>q.kind==='anchor').map(q=>[q.id,q]))),times=new Map();
     for(const e of history){
-      const q=anchors.get(e.x);if(!q||e.time<goal.weekStart)continue;
+      const q=anchors.get(e.x);if(!q||e.time<start)continue;
       if(!times.has(q.id))times.set(q.id,new Map());const byTime=times.get(q.id);
       if(!byTime.has(e.time))byTime.set(e.time,[]);byTime.get(e.time).push(grammarAdaptiveOutcome(e,q));
     }
-    const seen={recognition:0,production:0};
-    for(const [id,byTime] of times)if([...byTime.values()].some(events=>events.length===1&&['clean','incorrect','assisted'].includes(events[0])))seen[anchors.get(id).skill]++;
-    const measure=skill=>({target:goal[skill],observed:seen[skill],remaining:Math.max(0,goal[skill]-seen[skill])});
+    const result=[];
+    for(const [id,byTime] of times)for(const [time,events] of byTime)if(events.length===1&&['clean','incorrect','assisted'].includes(events[0]))result.push({id,time,skill:anchors.get(id).skill});
+    return result;
+  }
+  // Window uses elapsed milliseconds and an explicit host start, never local calendar or wall clock.
+  function weeklyAnchorProgress(history,rows,goal){
+    const seen={recognition:new Set(),production:new Set()};
+    for(const e of anchorObservationTimes(history,rows,goal.weekStart))seen[e.skill].add(e.id);
+    const measure=skill=>({target:goal[skill],observed:seen[skill].size,remaining:Math.max(0,goal[skill]-seen[skill].size)});
     return {weekStart:goal.weekStart,recognition:measure('recognition'),production:measure('production')};
+  }
+  function studyCycleProgress(history,rows,goal,now){
+    const duration=7*DAY_MS,weekIndex=Math.floor((now-goal.start)/duration),weekStart=goal.start+weekIndex*duration,weeksRemaining=goal.weeks-weekIndex;
+    const skills=['recognition','production'],observations=anchorObservationTimes(history,rows,goal.start);
+    const weekly=Array.from({length:weekIndex+1},()=>({recognition:new Set(),production:new Set()}));
+    for(const e of observations)weekly[Math.floor((e.time-goal.start)/duration)][e.skill].add(e.id);
+    const counts=[],seen={recognition:new Set(),production:new Set()};
+    for(const [index,week] of weekly.entries()){
+      const row={week:index+1};
+      for(const skill of skills){
+        const first=[...week[skill]].filter(id=>!seen[skill].has(id));
+        for(const id of week[skill])seen[skill].add(id);
+        row[skill]={observed:week[skill].size,firstObserved:first.length};
+      }
+      counts.push(row);
+    }
+    const measure=skill=>{
+      const observed=seen[skill].size,firstThisWeek=counts.at(-1)[skill].firstObserved,before=observed-firstThisWeek,
+        target=goal[skill],weeklyCap=goal[skill+'WeeklyCap'],remainingAtWeekStart=Math.max(0,target-before);
+      return {target,observed,remaining:Math.max(0,target-observed),observedBeforeWeek:before,firstObservedThisWeek:firstThisWeek,weeklyCap,
+        weeklyTarget:Math.min(weeklyCap,Math.ceil(remainingAtWeekStart/weeksRemaining)),
+        unallocatedAtWeekStart:Math.max(0,remainingAtWeekStart-weeklyCap*weeksRemaining)};
+    };
+    return {start:goal.start,weeks:goal.weeks,currentWeek:weekIndex+1,weekStart,weeksRemaining,recognition:measure('recognition'),production:measure('production'),elapsedWeeks:counts};
   }
   function tutorGaps(rows,lastOutcomes,practice,recovery,blocked,reviews,now,weekly,limit){
     if(!limit)return [];
@@ -2827,7 +2868,7 @@ const KanaForge = (() => {
     }
     return out;
   }
-  const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan,planItinerary:cumulativeItineraryPlan,planTutor:cumulativeTutorPlan});
+  const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan,planItinerary:cumulativeItineraryPlan,planTutor:cumulativeTutorPlan,planStudyCycle:cumulativeStudyCyclePlan});
   const stackIntegration=Object.freeze({contractInfo,checkBridgeManifest,planCompatibleHandoff,planEditorialHandoff,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch,historyFromLedger});
   return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency,scenarioAssessment,grammarAdaptive,cumulativeEvidence});
 })();
