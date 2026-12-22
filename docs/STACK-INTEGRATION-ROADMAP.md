@@ -1,14 +1,14 @@
 # Proposed Japanese learning stack integration roadmap
 
-Status: Gate A engine contracts implemented in KotobaBridge 0.8.0 and KanaForge 0.31.0. Host integration still requires separate approval.
+Status: Gate A engine contracts implemented in KotobaBridge 0.9.0 and KanaForge 0.32.0. Host integration still requires separate approval.
 No application deployment or migration is authorized by this document.
 
 ## Current baseline
 
 | Component | State |
 | --- | --- |
-| KotobaBridge | 0.8.0, local linguistic analysis, indexed Godot pack and portable v1 handoff |
-| KanaForge | 0.31.0, standalone pedagogy/assessment engine, versioned handoff/proposal and outcome contracts |
+| KotobaBridge | 0.9.0, local linguistic analysis, opt-in grammar frames, indexed Godot pack and strict portable v1 handoff |
+| KanaForge | 0.32.0, standalone pedagogy/assessment engine, versioned contracts, host replay ledger and separate unified competence evidence |
 | Hikari | 4.0.0 frozen pending user validation; embeds KotobaBridge 0.4.0 and KanaForge 0.23.0 |
 | Nihongo Life | Standalone Godot development; native pack infrastructure exists in KotobaBridge but actual game integration is not validated |
 | Supabase | Hikari authentication and optional canonical history synchronization |

@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.31.1';
+  const version = '0.32.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -1946,7 +1946,7 @@ const KanaForge = (() => {
   }
   // Snapshot only fields that the existing planner reads. Reject incompatible
   // copies before its historical first-copy behavior can pick an arbitrary one.
-  function handoffHistory(history,now){
+  function handoffHistory(history,now,strictAnchors=true){
     const anchors=new Map(curriculumCatalogue({stage:'expanded'}).map(q=>[q.id,q]));
     const keys=['id','kind','x','time','ok','rate','assisted','exam','method'],byId=new Map(),rows=[];
     for(const raw of interopDenseArray(history,50000)){
@@ -1962,7 +1962,7 @@ const KanaForge = (() => {
       }
       if(e.kind==='skip')e.kind='exposure'; // no answer, but logged exposure
       const anchor=anchors.get(e.x);
-      if(anchor&&['answer','exposure'].includes(e.kind)){
+      if(strictAnchors&&anchor&&['answer','exposure'].includes(e.kind)){
         if(!identifier(e.id)||!stackTime(e.time)||e.time>now||
           e.kind==='answer'&&(typeof e.ok!=='boolean'||(e.method!==undefined&&e.method!=='kf-'+anchor.skill)||
           (e.assisted!==undefined&&typeof e.assisted!=='boolean')||(e.exam!==undefined&&typeof e.exam!=='boolean')||
@@ -2096,7 +2096,104 @@ const KanaForge = (() => {
     return {schemaVersion:'1.0.0',curriculum:interopCurriculum,curriculumVersion:'1.0.0',mapping:interopContextMapping(),
       handoffVersion:'1.0.0',outcomeVersion:'1.0.0',currentExamBank:currentBank,limits:{...portableLimits,outcomeLedger:OUTCOME_LEDGER_LIMIT}};
   }
+  // Unified, read-only competence evidence. Stable curriculum anchors,
+  // curated routes and held-out probes are disjoint denominators, not one score.
+  const competencyRouteConcept=Object.freeze({
+    distance:'g1.l02.location','routine-nonpast':'g1.l03.polite-verbs','routine-negative':'g1.l03.polite-verbs',
+    'past-affirmative':'g1.l04.past-polite','past-negative':'g1.l04.past-polite',
+    'te-mu':'g1.l06.te-form','ongoing-recognition':'g1.l07.progressive','ongoing-production':'g1.l07.progressive'
+  });
+  const competencyAnchors=new Map(curriculumCatalogue({stage:'expanded'}).map(q=>[q.id,{exercise:q}]));
+  const competencyKnown=new Map([...reinforcementItems,...novelKnown,...competencyAnchors]);
+  for(const route of reinforcementRows){
+    const c=competencyRouteConcept[route.id];
+    if(!c||!curriculumIndex.some(q=>q.id===c&&q.lesson===route.lesson)||
+       !route.foundations.some(id=>competencyAnchors.get(id)?.exercise.concept===c)||
+       route.foundations.some(id=>competencyAnchors.has(id)&&competencyAnchors.get(id).exercise.concept!==c))
+      throw Error('Unreconciled competency route mapping: '+route.id);
+  }
+  function competencyCatalogue(options={}){
+    const {stage='beginner',lesson=12}=interopOptions(options,['stage','lesson']);
+    const anchors=assessmentScope(stage,lesson,0);
+    return curriculumIndex.filter(c=>c.lesson<=lesson).map(c=>{
+      const routes=reinforcementRows.filter(r=>competencyRouteConcept[r.id]===c.id);
+      const routeIds=routes.map(r=>r.id),a=anchors.filter(q=>q.concept===c.id);
+      return {id:c.id,lesson:c.lesson,label:c.label,anchors:a.map(q=>({id:q.id,skill:q.skill})),
+        routeIds,contexts:routes.flatMap(r=>r.contexts.map(id=>({id,skill:reinforcementItems.get(id).exercise.skill,routeId:r.id}))),
+        holdouts:[...novelProbes.values()].filter(p=>routeIds.includes(p.routeId)).map(p=>({id:p.id,skill:p.skill,routeId:p.routeId}))};
+    });
+  }
+  function competencyEvent(raw,known,now){
+    const e=retentionEvent(raw,known,now);
+    if(e&&competencyAnchors.has(e.x)&&['clean','incorrect'].includes(e.outcome)&&
+       Object.getOwnPropertyDescriptor(raw,'assisted')?.value!==false)e.outcome='unconfirmed';
+    return e;
+  }
+  function competencyAnchorState(c,timeline,now){
+    const rows=c.anchors.map(a=>({id:a.id,skill:a.skill,state:'unseen',attempts:0,observations:0,horizons:contextHorizonRows()}));
+    const states=new Map(rows.map(r=>[r.id,r]));
+    const relevant=new Set([...states.keys(),...c.routeIds.flatMap(id=>{
+      const r=reinforcementRows.find(x=>x.id===id);return [...r.foundations,...r.contexts];
+    }),...c.holdouts.map(h=>h.id)]);
+    const times=new Map();let last=null,ambiguous=0;
+    for(const id of relevant)for(const [time,outcomes] of timeline.byItem.get(id)||[]){
+      if(!times.has(time))times.set(time,new Map());times.get(time).set(id,outcomes);
+    }
+    for(const [time,group] of [...times].sort((a,b)=>a[0]-b[0])){
+      const interval=last===null||group.size>1?0:time-last;
+      for(const [id,outcomes] of group){
+        const row=states.get(id);if(!row)continue;
+        row.observations++;if(row.state==='unseen')row.state='exposed';
+        if(outcomes.size!==1||outcomes.has('conflict')){
+          ambiguous++;row.state='unconfirmed';for(const h of Object.values(row.horizons))h.current=false;continue;
+        }
+        const outcome=outcomes.values().next().value;
+        if(outcome==='exposure')continue;
+        if(outcome==='unconfirmed'||outcome==='exam-incorrect'){
+          row.state='unconfirmed';for(const h of Object.values(row.horizons))h.current=false;continue;
+        }
+        if(row.state==='clean'&&['clean','incorrect'].includes(outcome))for(const d of assessmentHorizons)if(interval>=d*DAY_MS){
+          const h=row.horizons[d];h.attempts++;
+          if(outcome==='clean'){h.successes++;h.current=true;}
+        }
+        row.attempts++;row.state=outcome;
+        if(outcome!=='clean')for(const h of Object.values(row.horizons))h.current=false;
+      }
+      last=time;
+    }
+    for(const row of rows)for(const d of assessmentHorizons)row.horizons[d].eligible=row.state==='clean'&&last!==null&&now-last>=d*DAY_MS;
+    return {rows,ambiguous};
+  }
+  function competencyProfile(history,options={}){
+    const {stage='beginner',lesson=12,now=Date.now()}=interopOptions(options,['stage','lesson','now']);
+    if(!stackTime(now))throw new TypeError('Invalid host clock');
+    const catalogue=competencyCatalogue({stage,lesson});
+    // A single data-only snapshot ensures identical source data for every
+    // dimension; replay conflicts fail the whole view rather than looking clean.
+    const snapshot=handoffHistory(history,now,false);
+    const timeline=contextTimeline(snapshot,now,competencyKnown,competencyEvent);
+    const contextual=contextAssessmentProfile(snapshot,{stage,lesson,now}),novel=novelProfile(snapshot,{stage,lesson,now});
+    const contextRows=contextual.rows.filter(r=>r.kind==='context');
+    const aggregate=(a,c,h)=>Object.fromEntries(['recognition','production'].map(skill=>[skill,{
+      foundation:summarizeContextAssessment(a.filter(r=>r.skill===skill)),
+      context:summarizeContextAssessment(c.filter(r=>r.skill===skill)),
+      holdout:novelSummary(h.filter(r=>r.skill===skill))
+    }]));
+    let ambiguousBuckets=0;const anchorRows=[];
+    const concepts=catalogue.map(c=>{
+      const {rows,ambiguous}=competencyAnchorState(c,timeline,now);ambiguousBuckets+=ambiguous;anchorRows.push(...rows);
+      const context=contextRows.filter(r=>c.routeIds.includes(r.routeId)),holdout=novel.rows.filter(r=>c.routeIds.includes(r.routeId));
+      return {id:c.id,lesson:c.lesson,label:c.label,routeIds:c.routeIds,skills:aggregate(rows,context,holdout)};
+    });
+    return {schemaVersion:'1.0.0',stage,lesson,horizons:[...assessmentHorizons],concepts,
+      skills:aggregate(anchorRows,contextRows,novel.rows),ambiguousAnchorBuckets:ambiguousBuckets,
+      limitations:['Foundation, context and held-out evidence have separate denominators; zero available means not assessed, not failed.',
+        'Recognition and production are separate; an observation is not proficiency or a JLPT score.',
+        'Foundation recall uses explicit unaided outcomes and concept-wide cue intervals; contextual and held-out evidence retains its existing route/family rules.',
+        'Read-only data from trusted host history; no grades, schedules, persistence or automatic credit are written.']};
+  }
+  const competency=Object.freeze({catalogue:competencyCatalogue,profile:competencyProfile});
   const stackIntegration=Object.freeze({contractInfo,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch});
-  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration});
+  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;

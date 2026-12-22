@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — emblem of an anvil, notebook and vermilion brushstroke" width="220"></p>
 
+## 0.32.0 — Unified competency evidence
+
+`competency.catalogue(options)` and `competency.profile(history, options)` join 36 stable concepts with explicit contextual routes and held-out probes. 144 foundation anchors, 12 context targets and 8 holdouts keep separate recognition/production denominators and 1/7/30-day evidence. No combined score, new grading, scheduling or persistence. [Model](docs/COMPETENCY.md) · [Audit](docs/AUDIT-0.32.0.md).
+
 ## 0.31.1 — Replay-safe host ledger
 
 `stackIntegration.emptyOutcomeLedger()` and `reconcileOutcomeBatch(ledger, batch, {now})` preserve canonical original outcomes and return only unseen history events. Conflicting identities fail atomically, including after reload. Host persistence and access control remain external. [Audit](docs/AUDIT-0.31.1.md).

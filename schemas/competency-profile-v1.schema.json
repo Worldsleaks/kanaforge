@@ -1,0 +1,450 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KanaForge unified competency evidence profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "stage",
+    "lesson",
+    "horizons",
+    "concepts",
+    "skills",
+    "ambiguousAnchorBuckets",
+    "limitations"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "stage": {
+      "enum": [
+        "beginner",
+        "expanded"
+      ]
+    },
+    "lesson": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12
+    },
+    "horizons": {
+      "const": [
+        1,
+        7,
+        30
+      ]
+    },
+    "concepts": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 36,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "lesson",
+          "label",
+          "routeIds",
+          "skills"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^g1\\.l(0[1-9]|1[0-2])\\.[a-z-]+$"
+          },
+          "lesson": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "routeIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 2,
+            "items": {
+              "enum": [
+                "distance",
+                "routine-nonpast",
+                "routine-negative",
+                "past-affirmative",
+                "past-negative",
+                "te-mu",
+                "ongoing-recognition",
+                "ongoing-production"
+              ]
+            }
+          },
+          "skills": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "recognition",
+              "production"
+            ],
+            "properties": {
+              "recognition": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "foundation",
+                  "context",
+                  "holdout"
+                ],
+                "properties": {
+                  "foundation": {
+                    "$ref": "#/$defs/retentionSummary"
+                  },
+                  "context": {
+                    "$ref": "#/$defs/retentionSummary"
+                  },
+                  "holdout": {
+                    "$ref": "#/$defs/holdoutSummary"
+                  }
+                }
+              },
+              "production": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "foundation",
+                  "context",
+                  "holdout"
+                ],
+                "properties": {
+                  "foundation": {
+                    "$ref": "#/$defs/retentionSummary"
+                  },
+                  "context": {
+                    "$ref": "#/$defs/retentionSummary"
+                  },
+                  "holdout": {
+                    "$ref": "#/$defs/holdoutSummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "skills": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recognition",
+        "production"
+      ],
+      "properties": {
+        "recognition": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "foundation",
+            "context",
+            "holdout"
+          ],
+          "properties": {
+            "foundation": {
+              "$ref": "#/$defs/retentionSummary"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionSummary"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutSummary"
+            }
+          }
+        },
+        "production": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "foundation",
+            "context",
+            "holdout"
+          ],
+          "properties": {
+            "foundation": {
+              "$ref": "#/$defs/retentionSummary"
+            },
+            "context": {
+              "$ref": "#/$defs/retentionSummary"
+            },
+            "holdout": {
+              "$ref": "#/$defs/holdoutSummary"
+            }
+          }
+        }
+      }
+    },
+    "ambiguousAnchorBuckets": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 50000
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "retentionSummary": {
+      "type": "object",
+      "properties": {
+        "available": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "observed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "practiced": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "clean": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "weak": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unconfirmed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "horizons": {
+          "type": "object",
+          "properties": {
+            "1": {
+              "type": "object",
+              "properties": {
+                "observed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "confirmed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "attempts": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "successes": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "observed",
+                "confirmed",
+                "eligible",
+                "attempts",
+                "successes"
+              ],
+              "additionalProperties": false
+            },
+            "7": {
+              "type": "object",
+              "properties": {
+                "observed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "confirmed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "attempts": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "successes": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "observed",
+                "confirmed",
+                "eligible",
+                "attempts",
+                "successes"
+              ],
+              "additionalProperties": false
+            },
+            "30": {
+              "type": "object",
+              "properties": {
+                "observed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "confirmed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "attempts": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "successes": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "observed",
+                "confirmed",
+                "eligible",
+                "attempts",
+                "successes"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "1",
+            "7",
+            "30"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "available",
+        "observed",
+        "practiced",
+        "clean",
+        "weak",
+        "unconfirmed",
+        "horizons"
+      ],
+      "additionalProperties": false
+    },
+    "holdoutSummary": {
+      "type": "object",
+      "properties": {
+        "available": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "seen": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "horizons": {
+          "type": "object",
+          "properties": {
+            "1": {
+              "type": "object",
+              "properties": {
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "attempted": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "passed": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "eligible",
+                "attempted",
+                "passed"
+              ],
+              "additionalProperties": false
+            },
+            "7": {
+              "type": "object",
+              "properties": {
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "attempted": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "passed": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "eligible",
+                "attempted",
+                "passed"
+              ],
+              "additionalProperties": false
+            },
+            "30": {
+              "type": "object",
+              "properties": {
+                "eligible": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "attempted": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "passed": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "eligible",
+                "attempted",
+                "passed"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "1",
+            "7",
+            "30"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "available",
+        "seen",
+        "horizons"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

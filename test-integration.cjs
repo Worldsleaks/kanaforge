@@ -128,3 +128,72 @@ test('0.31.1 ledger capacity is fail-closed and no older identity is evicted',()
  assert.throws(()=>S.reconcileOutcomeBatch(base,[outcome(target,50001)],{now}),RangeError);
  assert.throws(()=>S.reconcileOutcomeBatch({...base,outcomes:[...base.outcomes,a]},[],{now}));
 });
+test('0.32 competence topology covers 36 concepts and partitions existing distinct denominators',()=>{
+ const C=k.competency,all=C.catalogue(),p=C.profile([],{now:0});
+ assert.equal(all.length,36);assert.equal(p.concepts.length,36);
+ const a=all.flatMap(x=>x.anchors),c=all.flatMap(x=>x.contexts),h=all.flatMap(x=>x.holdouts);
+ assert.equal(a.length,144);assert.equal(c.length,12);assert.equal(h.length,8);
+ assert.equal(new Set([...a,...c,...h].map(x=>x.id)).size,164);
+ assert.equal(all.filter(x=>x.contexts.length).length,5);
+ for(const skill of ['recognition','production']){
+   for(const [name,rows] of [['foundation',a],['context',c],['holdout',h]]){
+     assert.equal(p.skills[skill][name].available,rows.filter(r=>r.skill===skill).length);
+     assert.equal(p.concepts.reduce((n,r)=>n+r.skills[skill][name].available,0),p.skills[skill][name].available);
+   }
+ }
+ assert.equal(p.skills.recognition.foundation.available,72);assert.equal(p.skills.production.foundation.available,72);
+ assert.equal(p.skills.recognition.context.available,8);assert.equal(p.skills.production.context.available,4);
+ assert.equal(p.skills.recognition.holdout.available,4);assert.equal(p.skills.production.holdout.available,4);
+ assert.equal(C.catalogue({lesson:1}).length,3);assert.equal(C.profile([],{lesson:1,now:0}).skills.recognition.context.available,0);
+ assert.deepEqual(C.catalogue({stage:'expanded'}).map(x=>x.id),all.map(x=>x.id));
+ assert.throws(()=>C.profile([],{lesson:13,now:0}),TypeError);
+ assert.throws(()=>C.profile([],{now:0.1}),TypeError);
+});
+const C=k.competency,route=k.reinforcement.catalogue()[0],foundation=route.foundations[0],ctx=route.contexts[0],probe=k.novelAssessment.catalogue()[0].id;
+const evt=(x,id,time,extra={})=>({id,x,time,kind:'answer',ok:true,rate:'good',assisted:false,...extra});
+const get=(h)=>C.profile(h,{now,lesson:2}).concepts.find(x=>x.id==='g1.l02.location').skills.recognition;
+test('0.32 foundation/context/held-out evidence cannot substitute for one another',()=>{
+ const h=[evt(foundation,'f',0),evt(ctx,'c',D),evt(probe,'p',8*D)];
+ const s=get(h);assert.equal(s.foundation.clean,1);assert.equal(s.context.clean,1);assert.equal(s.holdout.horizons[7].passed,1);
+ assert.equal(get([evt(foundation,'f',0)]).context.clean,0);
+ assert.equal(get([evt(foundation,'f',0)]).holdout.horizons[1].passed,0);
+ assert.equal(get([evt(ctx,'c',0),evt(probe,'p',8*D)]).foundation.clean,0);
+ const p=C.profile(h,{now,lesson:2});
+ assert.deepEqual(p.skills.recognition.context,k.contextAssessment.profile(h,{now,lesson:2}).contextSkills.recognition);
+ assert.deepEqual(p.skills.recognition.holdout,k.novelAssessment.profile(h,{now,lesson:2}).skills.recognition);
+ assert.equal(p.skills.production.foundation.clean,0);
+});
+test('0.32 anchor delayed recall conservative across concept cues, malformed and exam outcomes',()=>{
+ const f=evt(foundation,'f',0),again=evt(foundation,'r',7*D), cue=evt(ctx,'cue',6*D+1);
+ assert.equal(get([f,again]).foundation.horizons[7].confirmed,1);
+ assert.equal(get([f,cue,again]).foundation.horizons[7].confirmed,0);
+ assert.equal(get([f,again,evt(ctx,'same',7*D)]).foundation.horizons[1].confirmed,0);
+ const bad=evt(foundation,'bad',8*D,{rate:'bad'});
+ assert.equal(get([f,again,bad]).foundation.clean,0);
+ assert.equal(get([f,again,bad]).foundation.unconfirmed,1);
+ assert.equal(get([f,again,evt(foundation,'exam',8*D,{exam:true,ok:false,rate:'again'})]).foundation.clean,0);
+ assert.equal(get([evt(foundation,'legacy',0,{assisted:undefined})]).foundation.clean,0);
+ assert.equal(get([f,evt(foundation,'bad',0,{ok:false,rate:'again'})]).foundation.unconfirmed,1);
+ assert.equal(get([f,evt(foundation,'same-copy',0)]).foundation.practiced,1);
+});
+test('0.32 no raw responses are accessed; cross-dimension conflicts fail atomically and replay stable',()=>{
+ const f=evt(foundation,'f',0),c=evt(ctx,'c',D),p=evt(probe,'p',8*D);let touched=0;
+ Object.defineProperty(f,'response',{enumerable:true,get(){touched++;throw Error('private');}});
+ assert.deepEqual(C.profile([f,c,p,f],{now}),C.profile([p,c,f],{now}));assert.equal(touched,0);
+ assert.throws(()=>C.profile([f,{...c,id:'f'}],{now}),/Conflicting/);
+ const outcomeEvent=outcome(foundation,1,{}, {lesson:2});
+ const batch=S.reconcileOutcomeBatch(S.emptyOutcomeLedger(),[outcomeEvent],{now});
+ assert.equal(get(batch.events).foundation.clean,1);
+ const retry=S.reconcileOutcomeBatch(batch.ledger,[outcomeEvent],{now});
+ assert.equal(retry.events.length,0);assert.deepEqual(get([...batch.events,...retry.events]),get(batch.events));
+});
+test('0.32 concept-wide 1/7/30-day boundaries and synchronized duplicates',()=>{
+ for(const d of [1,7,30]){
+   const f=evt(foundation,'f',0);const before=evt(foundation,'b',d*D-1),exact=evt(foundation,'e',d*D);
+   assert.equal(get([f,before]).foundation.horizons[d].confirmed,0);
+   assert.equal(get([f,exact]).foundation.horizons[d].confirmed,1);
+ }
+ const f=evt(foundation,'one',0);
+ assert.deepEqual(C.profile(Array(50000).fill(f),{now}),C.profile([f],{now}));
+ assert.throws(()=>C.profile(Array(50001).fill(f),{now}),TypeError);
+});

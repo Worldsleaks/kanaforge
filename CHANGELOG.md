@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.32.0 — 2026-12-22
+
+- Add opt-in unified read-only competency catalogue/profile across 36 canonical concepts, 144 anchors, 12 contextual targets and 8 isolated holdouts. Split recognition and production, separate denominators and delayed evidence.
+- Foundation evidence conservatively invalidates contradictory/malformed/failed-exam outcomes and considers mapped concept-wide cue intervals. Previous evaluators and catalogue stay frozen. [Audit](docs/AUDIT-0.32.0.md).
+
 ## 0.31.1 — 2026-12-22
 
 - Add bounded, host-owned portable outcome ledger and pure reconciliation with cross-batch UUID conflict detection, deterministic replay, explicit capacity failure and only new history events. No I/O or migration. [Audit](docs/AUDIT-0.31.1.md).
