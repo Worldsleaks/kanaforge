@@ -1,7 +1,7 @@
-/* KanaForge 0.19.0 — dependency-free kana catalogue, checking and practice planning. */
+/* KanaForge 0.22.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.21.0';
+  const version = '0.22.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -1330,6 +1330,26 @@ const KanaForge = (() => {
     return {stage,lesson,horizon,eligible:profile.total.horizons[horizon].eligible,available:pool.length+selected.length,selected,coveredLessons:[...lessonCounts.keys()].sort((a,b)=>a-b),skills:skillCounts};
   }
   const assessment=Object.freeze({horizons:()=>assessmentHorizons.slice(),profile:assessmentProfile,plan:assessmentPlan});
-  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment});
+  // Read-only, aggregate projection for KotobaBridge and other readers.
+  // Never fabricates exposure or practice, and does not expose event or anchor IDs.
+  function readingBridgeProfile(history,{concepts,stage='beginner',lesson=12,now=Date.now()}={}){
+    if(!Array.isArray(concepts)||concepts.length>curriculumIndex.length||
+      new Set(concepts).size!==concepts.length||concepts.some(id=>typeof id!=='string'||!curriculumIndex.some(c=>c.id===id)))
+      throw new TypeError('Expected unique known curriculum concept IDs');
+    const profile=assessmentProfile(history,{stage,lesson,now});
+    const rowsById=new Map(profile.concepts.map(c=>[c.id,c]));
+    return {schemaVersion:'1.0.0',stage,lesson,concepts:concepts.map(id=>{
+      const c=curriculumIndex.find(x=>x.id===id),sum=rowsById.get(id);
+      if(!sum)return {id,lesson:c.lesson,label:c.label,status:'out-of-scope'};
+      const rows=profile.rows.filter(r=>r.concept===id);
+      return {id,lesson:c.lesson,label:c.label,status:'in-scope',available:sum.available,
+        practiced:sum.practiced,clean:sum.clean,weak:sum.weak,unconfirmed:sum.unconfirmed,
+        recognitionClean:sum.recognition,recognitionAvailable:rows.filter(r=>r.skill==='recognition').length,
+        productionClean:sum.production,productionAvailable:rows.filter(r=>r.skill==='production').length,
+        delayed7Confirmed:sum.horizons[7].confirmed};
+    })};
+  }
+  const readingBridge=Object.freeze({profile:readingBridgeProfile});
+  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;

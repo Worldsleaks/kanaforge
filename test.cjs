@@ -617,3 +617,26 @@ test('cumulative recall plan spreads across lessons and skills, respects due, sc
  assert.equal(A.profile(history,{now:t}).total.horizons[30].confirmed,0);
  assert.throws(()=>A.plan(history,{now:t,horizon:14}));
 });
+
+test('reading bridge: canonical read-only concept evidence and explicit scope',()=>{
+ const id='g1.l03.polite-verbs', later='g1.l08.dictionary';
+ const at=10*86400000;
+ const blank=k.readingBridge.profile([],{concepts:[id,later],lesson:3,now:at});
+ assert.equal(blank.schemaVersion,'1.0.0');
+ assert.equal(blank.concepts[0].clean,0);
+ assert.equal(blank.concepts[0].practiced,0);
+ assert.equal(blank.concepts[1].status,'out-of-scope');
+ const anchor=k.assessment.profile([],{now:at}).rows.find(r=>r.concept===id&&r.skill==='recognition');
+ const history=[{id:'reader-test-01',kind:'exposure',x:anchor.id,time:0},{id:'reader-test-02',kind:'answer',x:anchor.id,time:1,ok:true,assisted:false,rate:'good',method:'kf-recognition'},{id:'reader-test-03',kind:'answer',x:anchor.id,time:at,ok:true,assisted:false,rate:'good',method:'kf-recognition'}];
+ const before=JSON.stringify(history);
+ const row=k.readingBridge.profile(history,{concepts:[id],now:at}).concepts[0];
+ assert.equal(row.clean,1);assert.equal(row.recognitionClean,1);assert.equal(row.productionClean,0);
+ assert.equal(row.delayed7Confirmed,1);
+ assert.equal(JSON.stringify(history),before);
+ assert.ok(!JSON.stringify(row).includes(anchor.id));
+ assert.throws(()=>k.readingBridge.profile([],{concepts:[id,id]}),TypeError);
+ assert.throws(()=>k.readingBridge.profile([],{concepts:['__proto__']}),TypeError);
+ assert.throws(()=>k.readingBridge.profile([],{concepts:[id],now:NaN}),TypeError);
+ assert.deepEqual(k.readingBridge.profile([],{concepts:[],now:at}).concepts,[]);
+ row.clean=99;assert.equal(k.readingBridge.profile(history,{concepts:[id],now:at}).concepts[0].clean,1);
+});

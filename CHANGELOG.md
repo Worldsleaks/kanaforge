@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.22.0
+
+- Read-only concept evidence projection for KotobaBridge and Hikari; no change to exercises, event schema, progress or scheduler.
+- Reject unknown or duplicate concept IDs; show out-of-scope topics explicitly.
+
 ## 0.21.0 — Cumulative assessment and delayed recall
 
 `assessment.profile` projects all 144 immutable course anchors by scope, lesson, concept and skill. It separates practiced/clean/weak/unconfirmed targets from distinct delayed opportunities and current confirmations at 1, 7 and 30 days. A delayed opportunity requires a prior clean practice answer and enough time since the last recorded exposure; exams and skips interrupt the interval without awarding success. Incorrect, assisted, unconfirmed practice or a later failed exam interrupts current confirmation, while historical opportunities remain visible.
