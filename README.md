@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.42.1 — Cycle workload and evidence audit
+
+Six six-week synthetic profiles with independent distinct-observation oracle, interrupted study, repetition, unconfirmed evidence and weekly caps. Cross-link cycle targets and weekly observation counts with the nested tutor schema; preserve exact study-cycle runtime.
+
 ## 0.42.0 — Adaptive 2–6 week study cycles
 
 Explicit host start, scoped distinct-anchor goals and weekly effort caps. Report elapsed-week coverage, unique cycle progress, repeat observations, current-week target and shortfall at week start; use the existing protected tutor for actual session suggestions. No predictions or automatic credit. [Contract](docs/STUDY-CYCLE.md).

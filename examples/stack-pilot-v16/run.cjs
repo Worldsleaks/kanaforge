@@ -1,0 +1,14 @@
+'use strict';
+const a=require('node:assert/strict'),path=require('node:path'),k=require('../../index.cjs'),S=k.stackIntegration,E=k.cumulativeEvidence,D=86400000,T=60*D;
+const kb=require(path.resolve(process.argv[2],'src','bridge.cjs'));a.equal(k.version,'0.42.1');a.equal(kb.VERSION,'0.18.1');
+const source={schemaVersion:'2.0.0',corpusId:'example',entries:[{id:'e',lesson:11,expectedConceptIds:['g1.l11.examples'],source:{schemaVersion:'1.0.0',passageId:'studio.'+'a'.repeat(48),turns:[{id:'q',speaker:'a',text:'本を読んだり、音楽を聞いたりします。'}]}}]};
+const map=kb.mapEditorialCoverage(source),mapping=kb.editorialCoverageMapping(),known=new Set(k.grammarAdaptive.catalogue().map(c=>c.concept));
+a.equal(mapping.conceptIds.length,22);a.ok(mapping.conceptIds.every(id=>known.has(id)));a.deepEqual(kb.consumerManifest().mapping,S.contractInfo().mapping);
+a.equal(map.lessons[10].concepts.find(q=>q.conceptId==='g1.l11.examples').matchedExpectedEntries,1);
+a.equal(S.planEditorialHandoff(map,kb.consumerManifest(),{engineVersion:kb.VERSION,now:T,lesson:12}).reason,'invalid-handoff');
+const opts={now:T,lesson:12,limit:4,assessmentLimit:0,newLimit:3,cycleGoal:{start:T,weeks:4,recognition:8,production:8,recognitionWeeklyCap:2,productionWeeklyCap:2}},empty=S.emptyOutcomeLedger(),cold=E.planStudyCycle(empty,opts);a.equal(cold.cycle.recognition.observed+cold.cycle.production.observed,0);
+const first=cold.session.introductions[0],exercise=k.exam.item(first.id),grade=k.exercises.grade(exercise,exercise.answers[0],{assisted:false});a.equal(grade.correct,true);
+const event={schemaVersion:'1.0.0',kind:'learning-outcome',curriculum:map.curriculum,curriculumVersion:'1.0.0',stage:'beginner',lesson:12,purpose:'practice',event:{id:'45000000-0000-4000-8000-000000000001',kind:'answer',x:first.id,time:T,ok:grade.correct,rate:grade.rate,assisted:grade.assisted}};
+const actual=S.reconcileOutcomeBatch(empty,[event],{now:T}).ledger,plan=E.planStudyCycle(actual,opts);a.equal(plan.cycle[first.skill].observed,1);
+const time=T+7*D,repeat={...event,event:{...event.event,id:'45000000-0000-4000-8000-000000000002',time}},next=S.reconcileOutcomeBatch(actual,[repeat],{now:time}).ledger,r=E.planStudyCycle(next,{...opts,now:time});a.equal(r.cycle[first.skill].observed,1);a.equal(r.session.weekly[first.skill].observed,1);a.equal(r.cycle.elapsedWeeks[1][first.skill].firstObserved,0);
+console.log(JSON.stringify({bridge:kb.VERSION,kanaforge:k.version,editorialConcepts:22,portableMappingUnchanged:true,reportNotHandoff:true,actualDistinctCycleObservation:1,repeatedNotNew:true,automaticCredit:false}));

@@ -1,7 +1,7 @@
 'use strict';
 // Synthetic independent editor and learner contracts; neither creates activity in host.
 const a=require('node:assert/strict'),path=require('node:path'),k=require('../../index.cjs'),S=k.stackIntegration,E=k.cumulativeEvidence,D=86400000,T=60*D;
-const kb=require(path.resolve(process.argv[2],'src','bridge.cjs'));a.equal(k.version,'0.42.0');a.equal(kb.VERSION,'0.17.0');
+const kb=require(path.resolve(process.argv[2],'src','bridge.cjs'));a.equal(k.version,'0.42.1');a.equal(kb.VERSION,'0.17.0');
 const source={schemaVersion:'1.0.0',corpusId:'example',entries:[{id:'e',lesson:2,expectedConceptIds:['g1.l02.location'],source:{schemaVersion:'1.0.0',passageId:'studio.'+'a'.repeat(48),turns:[{id:'q',speaker:'a',text:'駅はどこですか。'},{id:'r',speaker:'b',text:'駅はあそこです。'}]}}]};
 const map=kb.mapCorpusCoverage(source);a.deepEqual(map.lessons.flatMap(l=>l.concepts.map(c=>c.conceptId)).sort(),S.contractInfo().mapping.conceptIds);
 a.equal(map.lessons[1].concepts.find(q=>q.conceptId==='g1.l02.location').matchedExpectedEntries,1);

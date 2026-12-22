@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.42.1 — 2026-12-22
+
+- Six six-week synthetic profiles with independent distinct-observation oracle, interrupted study, repetition, unconfirmed evidence and weekly caps. Cross-link cycle targets and weekly observation counts with the nested tutor schema; preserve exact study-cycle runtime.
+
 ## 0.42.0 — 2026-12-22
 
 - Add read-only planStudyCycle over 2–6 host-defined weeks, distinct recognition/production observations, weekly capped effort targets, elapsed-week evidence and existing tutor allocation.

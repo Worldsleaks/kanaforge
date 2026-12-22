@@ -364,3 +364,25 @@ jobs:
         if: matrix.node-version == 22
       - run: node test-itinerary-parity.cjs .study-cycle-baseline
         if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/kanaforge
+          ref: f9ba1ac9b7484b85059fb617314ce9e484a1c6ad
+          path: .study-cycle-regression-baseline
+          persist-credentials: false
+      - run: test "$(git -C .study-cycle-regression-baseline rev-parse HEAD)" = f9ba1ac9b7484b85059fb617314ce9e484a1c6ad
+        if: matrix.node-version == 22
+      - run: node test-itinerary-parity.cjs .study-cycle-regression-baseline
+        if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/KotobaBridge
+          ref: c448d71bc72e69a9cede5137f4e0ecba82a29650
+          path: .pilot-kotobabridge-v16
+          persist-credentials: false
+      - run: test "$(git -C .pilot-kotobabridge-v16 rev-parse HEAD)" = c448d71bc72e69a9cede5137f4e0ecba82a29650
+        if: matrix.node-version == 22
+      - run: node examples/stack-pilot-v16/run.cjs .pilot-kotobabridge-v16
+        if: matrix.node-version == 22

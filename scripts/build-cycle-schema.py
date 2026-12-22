@@ -28,6 +28,15 @@ cycle['allOf'] += [{'if':{'properties':{'weeks':{'const':w},'currentWeek':{'cons
 s={'$schema':'https://json-schema.org/draft/2020-12/schema','title':'KanaForge cumulative study cycle plan v1',**record({'schemaVersion':{'const':'1.0.0'},'kind':{'const':'cumulative-study-cycle-plan'},'cycle':cycle,'session':session,'limitations':{'type':'array','minItems':3,'maxItems':3,'items':{'type':'string','maxLength':512}}}),'$defs':defs}
 # Scope bounds across the nested session and cycle; temporal and history proof remain runtime checks.
 s['allOf']=[{'if':prop('session',prop('lesson',{'const':n})),'then':prop('cycle',{'properties':{**{skill:{'properties':{k:integer(0,6*n) for k in m['properties']}} for skill in skills},'elapsedWeeks':{'items':{'properties':{skill:{'properties':{k:integer(0,6*n) for k in w['properties']}} for skill in skills}}}}})} for n in range(1,13)]
+# Weekly effort target and actual observation count must agree with the
+# nested tutor view. Cross-link target and current week's observation row.
+for skill in skills:
+ for n in range(73):
+  s['allOf'].append({'if':prop('cycle',prop(skill,prop('weeklyTarget',{'const':n}))),'then':prop('session',prop('weekly',prop(skill,prop('target',{'const':n}))))})
+ for week in range(1,7):
+  for n in range(73):
+   s['allOf'].append({'if':{'properties':{'cycle':prop('currentWeek',{'const':week}),'session':prop('weekly',prop(skill,prop('observed',{'const':n})))}},
+    'then':prop('cycle',prop('elapsedWeeks',{'prefixItems':[{}]*(week-1)+[prop(skill,prop('observed',{'const':n}))]}))})
 out=root/'schemas/cumulative-study-cycle-plan-v1.schema.json';encoded=json.dumps(s,ensure_ascii=False,separators=(',',':'))+'\n'
 if '--check' in sys.argv:assert out.read_text()==encoded,'cycle schema drift'
 else:out.write_text(encoded)

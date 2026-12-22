@@ -1,6 +1,6 @@
 # Proposed Japanese learning stack integration roadmap
 
-Status: Gate A engine contracts consolidated in KotobaBridge 0.17.0 and KanaForge 0.41.0. Host integration still requires separate approval.
+Status: Gate A engine contracts consolidated in KotobaBridge 0.18.1 and KanaForge 0.42.1. Host integration still requires separate approval.
 No application deployment or migration is authorized by this document.
 
 ## Current baseline
@@ -8,7 +8,7 @@ No application deployment or migration is authorized by this document.
 | Component | State |
 | --- | --- |
 | KotobaBridge | 0.16.0, local linguistic/dialogue analysis, separate grammar v1/v2 frames, indexed Godot pack and strict portable v1 handoff |
-| KanaForge | 0.41.0, adaptive grammar and standalone pedagogy/assessment engine and isolated everyday scenarios, versioned contracts, host replay ledger and separate unified competence evidence |
+| KanaForge | 0.42.1, adaptive grammar and standalone pedagogy/assessment engine and isolated everyday scenarios, versioned contracts, host replay ledger and separate unified competence evidence |
 | Hikari | 4.0.0 frozen pending user validation; embeds KotobaBridge 0.4.0 and KanaForge 0.23.0 |
 | Nihongo Life | Standalone Godot development; native pack infrastructure exists in KotobaBridge but actual game integration is not validated |
 | Supabase | Hikari authentication and optional canonical history synchronization |
@@ -171,3 +171,7 @@ necessary before evidence changes. No app migration is authorized.
 ## Coverage map and weekly tutor — 0.17.0 / 0.41.0
 
 Editorial coverage remains source-only and separate from canonical learner outcomes. Weekly targets use actual distinct ordinary anchor observations with a host clock; gap recovery protects independent evidence and never writes state. Host adoption requires separate validation.
+
+## Independent editorial coverage and bounded study cycles — 0.18.1 / 0.42.1
+
+Editorial v2 adds nine associations for lessons 10–12; the 13-concept portable mapping and handoff remain v1. Study cycles count distinct actual ordinary observations and use bounded weekly effort targets through the tutor. Host integration is not approved by these engine releases.

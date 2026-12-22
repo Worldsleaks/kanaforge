@@ -19,3 +19,5 @@ The nested session is the same weekly tutor given the derived targets and origin
 The self-contained schema is schemas/cumulative-study-cycle-plan-v1.schema.json. Timing, cross-row sums and actual history provenance are runtime checks.
 
 No real learner data or host-app changes.
+
+0.42.1: the generated schema additionally binds weekly effort targets and current-week actual observation counts to the nested tutor. Six synthetic six-week profiles compare cycle reports with an independent oracle and explicit tutor calls. Runtime still establishes exact cross-week sums and clock/provenance.
