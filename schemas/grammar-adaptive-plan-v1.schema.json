@@ -1,0 +1,2422 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KanaForge grammar adaptive plan v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "stage": {
+      "enum": [
+        "beginner",
+        "expanded"
+      ]
+    },
+    "lesson": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12
+    },
+    "lookbackDays": {
+      "const": 30
+    },
+    "available": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 162
+    },
+    "newCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 8
+    },
+    "selected": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/selection"
+      },
+      "minItems": 0,
+      "maxItems": 8
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 3,
+      "maxItems": 3
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "stage",
+    "lesson",
+    "lookbackDays",
+    "available",
+    "newCount",
+    "selected",
+    "limitations"
+  ],
+  "$defs": {
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^@kf:",
+          "minLength": 1
+        },
+        "concept": {
+          "enum": [
+            "g1.l01.identity",
+            "g1.l01.questions",
+            "g1.l01.possession",
+            "g1.l02.demonstratives",
+            "g1.l02.negation",
+            "g1.l02.location",
+            "g1.l03.polite-verbs",
+            "g1.l03.object-place",
+            "g1.l03.time-destination",
+            "g1.l04.existence",
+            "g1.l04.past-polite",
+            "g1.l04.relative-place",
+            "g1.l05.i-adjectives",
+            "g1.l05.na-adjectives",
+            "g1.l05.likes",
+            "g1.l06.te-form",
+            "g1.l06.permission",
+            "g1.l06.sequence-reason",
+            "g1.l07.progressive",
+            "g1.l07.adjective-link",
+            "g1.l07.purpose",
+            "g1.l08.dictionary",
+            "g1.l08.short-negative",
+            "g1.l08.quotations",
+            "g1.l09.short-past",
+            "g1.l09.modification",
+            "g1.l09.not-yet",
+            "g1.l10.comparison",
+            "g1.l10.superlative-change",
+            "g1.l10.intention",
+            "g1.l11.desire",
+            "g1.l11.examples",
+            "g1.l11.experience",
+            "g1.l12.explanation",
+            "g1.l12.advice",
+            "g1.l12.obligation"
+          ]
+        },
+        "lesson": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "skill": {
+          "enum": [
+            "recognition",
+            "production"
+          ]
+        },
+        "sourceId": {
+          "type": "string",
+          "pattern": "^@kf:",
+          "minLength": 1
+        },
+        "difficulty": {
+          "enum": [
+            "incorrect",
+            "assisted"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "due",
+            "new"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "concept",
+        "lesson",
+        "skill",
+        "sourceId",
+        "difficulty",
+        "reason"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l01.identity"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 1
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l01.identity.1",
+                  "@kf:g1.l01.identity.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l01.identity.1",
+                  "@kf:g1.l01.identity.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l01.identity"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 1
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l01.identity.3",
+                  "@kf:g1.l01.identity.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l01.identity.3",
+                  "@kf:g1.l01.identity.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l01.questions"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 1
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l01.questions.1",
+                  "@kf:g1.l01.questions.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l01.questions.1",
+                  "@kf:g1.l01.questions.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l01.questions"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 1
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l01.questions.3",
+                  "@kf:g1.l01.questions.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l01.questions.3",
+                  "@kf:g1.l01.questions.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l01.possession"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 1
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l01.possession.1",
+                  "@kf:g1.l01.possession.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l01.possession.1",
+                  "@kf:g1.l01.possession.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l01.possession"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 1
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l01.possession.3",
+                  "@kf:g1.l01.possession.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l01.possession.3",
+                  "@kf:g1.l01.possession.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l02.demonstratives"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 2
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l02.demonstratives.1",
+                  "@kf:g1.l02.demonstratives.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l02.demonstratives.1",
+                  "@kf:g1.l02.demonstratives.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l02.demonstratives"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 2
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l02.demonstratives.3",
+                  "@kf:g1.l02.demonstratives.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l02.demonstratives.3",
+                  "@kf:g1.l02.demonstratives.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l02.negation"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 2
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l02.negation.1",
+                  "@kf:g1.l02.negation.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l02.negation.1",
+                  "@kf:g1.l02.negation.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l02.negation"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 2
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l02.negation.3",
+                  "@kf:g1.l02.negation.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l02.negation.3",
+                  "@kf:g1.l02.negation.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l02.location"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 2
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l02.location.1",
+                  "@kf:g1.l02.location.2",
+                  "@kf:cf.p270.dialogue.station-directions.q2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l02.location.1",
+                  "@kf:g1.l02.location.2",
+                  "@kf:cf.p270.dialogue.station-directions.q2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l02.location"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 2
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l02.location.3",
+                  "@kf:g1.l02.location.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l02.location.3",
+                  "@kf:g1.l02.location.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l03.polite-verbs"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 3
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l03.polite-verbs.1",
+                  "@kf:g1.l03.polite-verbs.2",
+                  "@kf:cf.p270.grammar.school-routine.r1"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l03.polite-verbs.1",
+                  "@kf:g1.l03.polite-verbs.2",
+                  "@kf:cf.p270.grammar.school-routine.r1"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l03.polite-verbs"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 3
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l03.polite-verbs.3",
+                  "@kf:g1.l03.polite-verbs.4",
+                  "@kf:verb.taberu.polite-negative",
+                  "@kf:cf.p270.grammar.school-routine.p1"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l03.polite-verbs.3",
+                  "@kf:g1.l03.polite-verbs.4",
+                  "@kf:verb.taberu.polite-negative",
+                  "@kf:cf.p270.grammar.school-routine.p1"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l03.object-place"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 3
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l03.object-place.1",
+                  "@kf:g1.l03.object-place.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l03.object-place.1",
+                  "@kf:g1.l03.object-place.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l03.object-place"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 3
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l03.object-place.3",
+                  "@kf:g1.l03.object-place.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l03.object-place.3",
+                  "@kf:g1.l03.object-place.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l03.time-destination"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 3
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l03.time-destination.1",
+                  "@kf:g1.l03.time-destination.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l03.time-destination.1",
+                  "@kf:g1.l03.time-destination.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l03.time-destination"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 3
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l03.time-destination.3",
+                  "@kf:g1.l03.time-destination.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l03.time-destination.3",
+                  "@kf:g1.l03.time-destination.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l04.existence"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 4
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l04.existence.1",
+                  "@kf:g1.l04.existence.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l04.existence.1",
+                  "@kf:g1.l04.existence.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l04.existence"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 4
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l04.existence.3",
+                  "@kf:g1.l04.existence.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l04.existence.3",
+                  "@kf:g1.l04.existence.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l04.past-polite"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 4
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l04.past-polite.1",
+                  "@kf:g1.l04.past-polite.2",
+                  "@kf:cf.p270.dialogue.yesterday-library.q1",
+                  "@kf:cf.p270.grammar.library-past.r1",
+                  "@kf:cf.p270.dialogue.yesterday-library.q2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l04.past-polite.1",
+                  "@kf:g1.l04.past-polite.2",
+                  "@kf:cf.p270.dialogue.yesterday-library.q1",
+                  "@kf:cf.p270.grammar.library-past.r1",
+                  "@kf:cf.p270.dialogue.yesterday-library.q2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l04.past-polite"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 4
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l04.past-polite.3",
+                  "@kf:g1.l04.past-polite.4",
+                  "@kf:verb.nomu.polite-past-negative",
+                  "@kf:cf.p270.grammar.library-past.p1"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l04.past-polite.3",
+                  "@kf:g1.l04.past-polite.4",
+                  "@kf:verb.nomu.polite-past-negative",
+                  "@kf:cf.p270.grammar.library-past.p1"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l04.relative-place"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 4
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l04.relative-place.1",
+                  "@kf:g1.l04.relative-place.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l04.relative-place.1",
+                  "@kf:g1.l04.relative-place.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l04.relative-place"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 4
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l04.relative-place.3",
+                  "@kf:g1.l04.relative-place.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l04.relative-place.3",
+                  "@kf:g1.l04.relative-place.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l05.i-adjectives"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 5
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l05.i-adjectives.1",
+                  "@kf:g1.l05.i-adjectives.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l05.i-adjectives.1",
+                  "@kf:g1.l05.i-adjectives.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l05.i-adjectives"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 5
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l05.i-adjectives.3",
+                  "@kf:g1.l05.i-adjectives.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l05.i-adjectives.3",
+                  "@kf:g1.l05.i-adjectives.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l05.na-adjectives"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 5
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l05.na-adjectives.1",
+                  "@kf:g1.l05.na-adjectives.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l05.na-adjectives.1",
+                  "@kf:g1.l05.na-adjectives.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l05.na-adjectives"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 5
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l05.na-adjectives.3",
+                  "@kf:g1.l05.na-adjectives.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l05.na-adjectives.3",
+                  "@kf:g1.l05.na-adjectives.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l05.likes"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 5
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l05.likes.1",
+                  "@kf:g1.l05.likes.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l05.likes.1",
+                  "@kf:g1.l05.likes.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l05.likes"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 5
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l05.likes.3",
+                  "@kf:g1.l05.likes.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l05.likes.3",
+                  "@kf:g1.l05.likes.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l06.te-form"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 6
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l06.te-form.1",
+                  "@kf:g1.l06.te-form.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l06.te-form.1",
+                  "@kf:g1.l06.te-form.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l06.te-form"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 6
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l06.te-form.3",
+                  "@kf:g1.l06.te-form.4",
+                  "@kf:verb.kiku.te",
+                  "@kf:verb.nomu.te",
+                  "@kf:cf.p270.grammar.cafe-request.p1"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l06.te-form.3",
+                  "@kf:g1.l06.te-form.4",
+                  "@kf:verb.kiku.te",
+                  "@kf:verb.nomu.te",
+                  "@kf:cf.p270.grammar.cafe-request.p1"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l06.permission"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 6
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l06.permission.1",
+                  "@kf:g1.l06.permission.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l06.permission.1",
+                  "@kf:g1.l06.permission.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l06.permission"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 6
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l06.permission.3",
+                  "@kf:g1.l06.permission.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l06.permission.3",
+                  "@kf:g1.l06.permission.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l06.sequence-reason"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 6
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l06.sequence-reason.1",
+                  "@kf:g1.l06.sequence-reason.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l06.sequence-reason.1",
+                  "@kf:g1.l06.sequence-reason.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l06.sequence-reason"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 6
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l06.sequence-reason.3",
+                  "@kf:g1.l06.sequence-reason.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l06.sequence-reason.3",
+                  "@kf:g1.l06.sequence-reason.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l07.progressive"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 7
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l07.progressive.1",
+                  "@kf:g1.l07.progressive.2",
+                  "@kf:cf.p270.grammar.home-progressive.r1",
+                  "@kf:cf.p270.dialogue.home-phone.q1",
+                  "@kf:cf.p270.dialogue.home-phone.q2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l07.progressive.1",
+                  "@kf:g1.l07.progressive.2",
+                  "@kf:cf.p270.grammar.home-progressive.r1",
+                  "@kf:cf.p270.dialogue.home-phone.q1",
+                  "@kf:cf.p270.dialogue.home-phone.q2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l07.progressive"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 7
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l07.progressive.3",
+                  "@kf:g1.l07.progressive.4",
+                  "@kf:cf.p270.grammar.home-progressive.p1"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l07.progressive.3",
+                  "@kf:g1.l07.progressive.4",
+                  "@kf:cf.p270.grammar.home-progressive.p1"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l07.adjective-link"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 7
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l07.adjective-link.1",
+                  "@kf:g1.l07.adjective-link.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l07.adjective-link.1",
+                  "@kf:g1.l07.adjective-link.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l07.adjective-link"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 7
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l07.adjective-link.3",
+                  "@kf:g1.l07.adjective-link.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l07.adjective-link.3",
+                  "@kf:g1.l07.adjective-link.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l07.purpose"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 7
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l07.purpose.1",
+                  "@kf:g1.l07.purpose.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l07.purpose.1",
+                  "@kf:g1.l07.purpose.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l07.purpose"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 7
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l07.purpose.3",
+                  "@kf:g1.l07.purpose.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l07.purpose.3",
+                  "@kf:g1.l07.purpose.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l08.dictionary"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 8
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l08.dictionary.1",
+                  "@kf:g1.l08.dictionary.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l08.dictionary.1",
+                  "@kf:g1.l08.dictionary.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l08.dictionary"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 8
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l08.dictionary.3",
+                  "@kf:g1.l08.dictionary.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l08.dictionary.3",
+                  "@kf:g1.l08.dictionary.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l08.short-negative"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 8
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l08.short-negative.1",
+                  "@kf:g1.l08.short-negative.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l08.short-negative.1",
+                  "@kf:g1.l08.short-negative.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l08.short-negative"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 8
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l08.short-negative.3",
+                  "@kf:g1.l08.short-negative.4",
+                  "@kf:verb.au.negative"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l08.short-negative.3",
+                  "@kf:g1.l08.short-negative.4",
+                  "@kf:verb.au.negative"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l08.quotations"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 8
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l08.quotations.1",
+                  "@kf:g1.l08.quotations.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l08.quotations.1",
+                  "@kf:g1.l08.quotations.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l08.quotations"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 8
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l08.quotations.3",
+                  "@kf:g1.l08.quotations.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l08.quotations.3",
+                  "@kf:g1.l08.quotations.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l09.short-past"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 9
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l09.short-past.1",
+                  "@kf:g1.l09.short-past.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l09.short-past.1",
+                  "@kf:g1.l09.short-past.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l09.short-past"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 9
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l09.short-past.3",
+                  "@kf:g1.l09.short-past.4",
+                  "@kf:verb.nomu.past"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l09.short-past.3",
+                  "@kf:g1.l09.short-past.4",
+                  "@kf:verb.nomu.past"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l09.modification"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 9
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l09.modification.1",
+                  "@kf:g1.l09.modification.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l09.modification.1",
+                  "@kf:g1.l09.modification.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l09.modification"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 9
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l09.modification.3",
+                  "@kf:g1.l09.modification.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l09.modification.3",
+                  "@kf:g1.l09.modification.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l09.not-yet"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 9
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l09.not-yet.1",
+                  "@kf:g1.l09.not-yet.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l09.not-yet.1",
+                  "@kf:g1.l09.not-yet.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l09.not-yet"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 9
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l09.not-yet.3",
+                  "@kf:g1.l09.not-yet.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l09.not-yet.3",
+                  "@kf:g1.l09.not-yet.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l10.comparison"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 10
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l10.comparison.1",
+                  "@kf:g1.l10.comparison.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l10.comparison.1",
+                  "@kf:g1.l10.comparison.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l10.comparison"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 10
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l10.comparison.3",
+                  "@kf:g1.l10.comparison.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l10.comparison.3",
+                  "@kf:g1.l10.comparison.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l10.superlative-change"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 10
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l10.superlative-change.1",
+                  "@kf:g1.l10.superlative-change.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l10.superlative-change.1",
+                  "@kf:g1.l10.superlative-change.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l10.superlative-change"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 10
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l10.superlative-change.3",
+                  "@kf:g1.l10.superlative-change.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l10.superlative-change.3",
+                  "@kf:g1.l10.superlative-change.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l10.intention"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 10
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l10.intention.1",
+                  "@kf:g1.l10.intention.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l10.intention.1",
+                  "@kf:g1.l10.intention.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l10.intention"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 10
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l10.intention.3",
+                  "@kf:g1.l10.intention.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l10.intention.3",
+                  "@kf:g1.l10.intention.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l11.desire"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 11
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l11.desire.1",
+                  "@kf:g1.l11.desire.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l11.desire.1",
+                  "@kf:g1.l11.desire.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l11.desire"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 11
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l11.desire.3",
+                  "@kf:g1.l11.desire.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l11.desire.3",
+                  "@kf:g1.l11.desire.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l11.examples"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 11
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l11.examples.1",
+                  "@kf:g1.l11.examples.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l11.examples.1",
+                  "@kf:g1.l11.examples.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l11.examples"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 11
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l11.examples.3",
+                  "@kf:g1.l11.examples.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l11.examples.3",
+                  "@kf:g1.l11.examples.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l11.experience"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 11
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l11.experience.1",
+                  "@kf:g1.l11.experience.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l11.experience.1",
+                  "@kf:g1.l11.experience.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l11.experience"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 11
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l11.experience.3",
+                  "@kf:g1.l11.experience.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l11.experience.3",
+                  "@kf:g1.l11.experience.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l12.explanation"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 12
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l12.explanation.1",
+                  "@kf:g1.l12.explanation.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l12.explanation.1",
+                  "@kf:g1.l12.explanation.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l12.explanation"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 12
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l12.explanation.3",
+                  "@kf:g1.l12.explanation.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l12.explanation.3",
+                  "@kf:g1.l12.explanation.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l12.advice"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 12
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l12.advice.1",
+                  "@kf:g1.l12.advice.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l12.advice.1",
+                  "@kf:g1.l12.advice.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l12.advice"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 12
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l12.advice.3",
+                  "@kf:g1.l12.advice.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l12.advice.3",
+                  "@kf:g1.l12.advice.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l12.obligation"
+              },
+              "skill": {
+                "const": "recognition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 12
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l12.obligation.1",
+                  "@kf:g1.l12.obligation.2"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l12.obligation.1",
+                  "@kf:g1.l12.obligation.2"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "concept": {
+                "const": "g1.l12.obligation"
+              },
+              "skill": {
+                "const": "production"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lesson": {
+                "const": 12
+              },
+              "id": {
+                "enum": [
+                  "@kf:g1.l12.obligation.3",
+                  "@kf:g1.l12.obligation.4"
+                ]
+              },
+              "sourceId": {
+                "enum": [
+                  "@kf:g1.l12.obligation.3",
+                  "@kf:g1.l12.obligation.4"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

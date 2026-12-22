@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.35.0 — 2026-12-22
+
+- Add opt-in `grammarAdaptive` catalogue, profile and plan across 36 stable concepts and 162 active existing targets, separate recognition/production evidence and a 30-day window.
+- Explicit coherent outcomes, conflict/chronology hardening, due/new quotas, same-skill remediation and reciprocal holdout reservations. Do not infer misconception, mutate credit/scheduling or reuse holdouts; preserve ordinary bank and existing APIs.
+- Reproducible profile/plan schemas with static catalogue membership, structural audit and fifth offline integration pilot pinned to KotobaBridge 0.11.0. [Audit](docs/AUDIT-0.35.0.md).
+
 ## 0.34.1 — 2026-12-22
 
 - Correct avoidable skill imbalance with exhaustive bounded scenario selection. Enforce concept/family reservations across both holdout generations.

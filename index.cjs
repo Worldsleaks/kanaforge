@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.34.1';
+  const version = '0.35.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -2377,7 +2377,118 @@ const KanaForge = (() => {
   }
   const scenarioAssessment=Object.freeze({catalogue:scenarioCatalogue,question:scenarioQuestion,grade:scenarioGrade,profile:scenarioProfile,plan:scenarioPlan});
 
+  // 0.35: read-only, outcome-based reinforcement across stable grammar concepts.
+  // Do not turn a selected distractor, reading cue, exam or holdout exposure
+  // into a diagnosis, score or new practice event. Topic membership is authored.
+  const grammarAdaptiveLimitations=Object.freeze([
+    'Recent item-level practice outcomes suggest reinforcement, not a diagnosis of a misconception or proficiency.',
+    'Recognition and production are separate; an independent clean result only resolves the same item. Exams, skips and held-out probes do not create or clear practice difficulty.',
+    'Uses trusted host history, review due times and explicit reservations; no new credit, reservation, scheduling or persistence.'
+  ]);
+  const grammarAdaptiveConcepts=new Map(curriculumIndex.map(c=>[c.id,{concept:c.id,lesson:c.lesson,focus:c.label,items:new Map()}]));
+  const grammarAdaptiveKnown=new Map();
+  function grammarAdaptiveAdd(concept,id,kind){
+    const group=grammarAdaptiveConcepts.get(concept),q=portableOrdinary.get(id);
+    if(!group||!q||q.lesson!==group.lesson||q.stage!=='beginner'||!['recognition','production'].includes(q.skill)||novelProbes.has(id)||scenarioProbes.has(id))throw Error('Invalid adaptive grammar target: '+id);
+    const prior=grammarAdaptiveKnown.get(id);
+    if(prior&&prior.concept!==concept)throw Error('Conflicting adaptive grammar target: '+id);
+    if(!prior){const item=Object.freeze({id,concept,lesson:group.lesson,skill:q.skill,kind});group.items.set(id,item);grammarAdaptiveKnown.set(id,{...item,exercise:q});}
+  }
+  for(const [id,{exercise:q}] of competencyAnchors)grammarAdaptiveAdd(q.concept,id,'anchor');
+  for(const rule of diagnosticRules.values())for(const id of [rule.id,...rule.targets])grammarAdaptiveAdd(rule.concept,id,'contrast-practice');
+  for(const route of reinforcementRows){const concept=competencyRouteConcept[route.id];for(const id of route.foundations)grammarAdaptiveAdd(concept,id,'route-foundation');for(const id of route.contexts)grammarAdaptiveAdd(concept,id,'context');}
+  for(const c of grammarAdaptiveConcepts.values())if(!['recognition','production'].every(skill=>[...c.items.values()].some(q=>q.skill===skill)))throw Error('Missing adaptive skill scope: '+c.concept);
+  function grammarAdaptiveCatalogue(options={}){
+    const {stage='beginner',lesson=12}=interopOptions(options,['stage','lesson']);contextScope(stage,lesson,0);
+    return [...grammarAdaptiveConcepts.values()].filter(c=>c.lesson<=lesson).map(c=>({concept:c.concept,lesson:c.lesson,focus:c.focus,items:[...c.items.values()].map(q=>({...q}))}));
+  }
+  // Explicit outcome normalization for the new view only. Both a wrong answer
+  // and a correct answer with help are evidence of possible difficulty;
+  // a malformed/ambiguous observation is never a clean or a scored failure.
+  function grammarAdaptiveOutcome(e,q){
+    if(e.kind==='exposure'||e.kind==='skip'||e.exam===true)return 'exposure';
+    if(e.exam!==undefined&&e.exam!==false||e.method!==undefined&&e.method!=='kf-'+q.skill||typeof e.ok!=='boolean'||typeof e.assisted!=='boolean')return 'unconfirmed';
+    if(e.ok&&e.assisted===false&&['good','easy'].includes(e.rate))return 'clean';
+    if(e.ok===false&&e.rate==='again')return e.assisted?'assisted':'incorrect';
+    if(e.ok&&e.assisted&&e.rate==='hard')return 'assisted';
+    return 'unconfirmed';
+  }
+  function grammarAdaptiveState(history,{stage,lesson,now}){
+    contextScope(stage,lesson,now);
+    const snapshot=handoffHistory(history,now,false),byItem=new Map();
+    for(const e of snapshot){
+      const q=grammarAdaptiveKnown.get(e.x);if(!q)continue;
+      if(!identifier(e.id)||/[^A-Za-z0-9_@.:-]/u.test(e.id)||!stackTime(e.time)||e.time>now||!['answer','exposure','skip'].includes(e.kind))throw new TypeError('Unreconciled adaptive grammar history');
+      if(!byItem.has(e.x))byItem.set(e.x,new Map());const times=byItem.get(e.x);
+      if(!times.has(e.time))times.set(e.time,[]);times.get(e.time).push(grammarAdaptiveOutcome(e,q));
+    }
+    const rows=[],items=new Map();
+    for(const c of grammarAdaptiveConcepts.values()){
+      if(c.lesson>lesson)continue;
+      for(const q of c.items.values()){
+        let lastExposureAt=null,lastObservationAt=null,outcome='unseen';
+        for(const [time,events] of [...(byItem.get(q.id)||[])].sort((a,b)=>a[0]-b[0])){
+          lastExposureAt=time;
+          if(events.every(x=>x==='exposure'))continue;
+          lastObservationAt=time;outcome=events.length===1?events[0]:'unconfirmed';
+        }
+        const state=lastObservationAt===null?lastExposureAt===null?'unseen':'exposure-only':lastObservationAt<now-30*DAY_MS?'stale':outcome;
+        items.set(q.id,{...q,state,lastObservationAt,lastExposureAt});
+      }
+      for(const skill of ['recognition','production']){
+        const members=[...c.items.values()].filter(q=>q.skill===skill).map(q=>items.get(q.id));
+        const counts=Object.fromEntries(['incorrect','assisted','clean','unconfirmed','stale','unseen','exposure-only'].map(status=>[status,members.filter(x=>x.state===status).length]));
+        const status=counts.incorrect+counts.assisted>0?'needs-reinforcement':counts.unconfirmed>0?'unconfirmed':counts.clean>0?'no-current-difficulty':'insufficient-evidence';
+        rows.push({concept:c.concept,lesson:c.lesson,focus:c.focus,skill,status,counts,items:members});
+      }
+    }
+    return {rows,items};
+  }
+  function grammarAdaptiveProfile(history,options={}){
+    const {stage='beginner',lesson=12,now=Date.now()}=interopOptions(options,['stage','lesson','now']);
+    const {rows}=grammarAdaptiveState(history,{stage,lesson,now});
+    const totals=Object.fromEntries(['recognition','production'].map(skill=>[skill,{available:rows.filter(r=>r.skill===skill).length,needsReinforcement:rows.filter(r=>r.skill===skill&&r.status==='needs-reinforcement').length,unconfirmed:rows.filter(r=>r.skill===skill&&r.status==='unconfirmed').length}]));
+    return {schemaVersion:'1.0.0',stage,lesson,lookbackDays:30,totals,rows,limitations:[...grammarAdaptiveLimitations]};
+  }
+  function grammarAdaptivePlan(history,options={}){
+    const {stage='beginner',lesson=12,now=Date.now(),reviews={},reserved=[],limit=6,newLimit:given}=interopOptions(options,['stage','lesson','now','reviews','reserved','limit','newLimit']);
+    if(!Number.isInteger(limit)||limit<1||limit>8||!(reviews instanceof Map||interopPlain(reviews)))throw new TypeError('Invalid adaptive grammar options');
+    const newLimit=given===undefined?Math.min(limit,3):given;if(!Number.isInteger(newLimit)||newLimit<0||newLimit>limit)throw new TypeError('Invalid adaptive new limit');
+    const reservedIds=interopDenseArray(reserved,10000);if(reservedIds.some(id=>!identifier(id)||/[^A-Za-z0-9_@.:-]/u.test(id)))throw new TypeError('Invalid adaptive reservations');
+    const blocked=new Set(reservedIds),holdoutConcepts=new Set();for(const id of blocked){const probe=novelProbes.get(id)??scenarioProbes.get(id);if(probe)holdoutConcepts.add(competencyRouteConcept[probe.routeId]);}
+    const {rows}=grammarAdaptiveState(history,{stage,lesson,now});
+    const cmp=(a,b)=>a<b?-1:a>b?1:0;
+    function reviewState(q){
+      let has=false,value;
+      if(reviews instanceof Map){has=Map.prototype.has.call(reviews,q.id);if(has)value=Map.prototype.get.call(reviews,q.id);}
+      else{const d=Object.getOwnPropertyDescriptor(reviews,q.id);has=!!d;if(d?.enumerable&&Object.hasOwn(d,'value'))value=d.value;}
+      if(!has)return q.lastExposureAt===null?{reason:'new',due:now}:null;
+      const d=interopPlain(value)?Object.getOwnPropertyDescriptor(value,'due'):null;
+      return d?.enumerable&&Object.hasOwn(d,'value')&&stackTime(d.value)&&d.value<=now?{reason:'due',due:d.value}:null;
+    }
+    const pool=[];
+    for(const row of rows){
+      if(row.status!=='needs-reinforcement'||holdoutConcepts.has(row.concept))continue;
+      const weak=row.items.filter(q=>['incorrect','assisted'].includes(q.state));
+      for(const source of weak)for(const target of row.items){
+        if(blocked.has(target.id)||target.state==='clean'&&target.lastObservationAt>source.lastObservationAt)continue;
+        const r=reviewState(target);if(!r)continue;
+        pool.push({id:target.id,concept:row.concept,lesson:row.lesson,skill:row.skill,sourceId:source.id,difficulty:source.state,reason:r.reason,due:r.due,time:source.lastObservationAt,alternate:source.id!==target.id});
+      }
+    }
+    const selected=[],usedConcepts=new Set(),usedSkills=new Set(),usedIds=new Set();let newCount=0;
+    // Incorrect before assisted; among similarly difficult observations,
+    // prioritize uncovered concepts, diverse items, due, and recency.
+    while(selected.length<limit){
+      const candidates=pool.filter(x=>!usedIds.has(x.id)&&!usedSkills.has(x.concept+'|'+x.skill)&&(x.reason!=='new'||newCount<newLimit));if(!candidates.length)break;
+      candidates.sort((a,b)=>Number(b.difficulty==='incorrect')-Number(a.difficulty==='incorrect')||Number(usedConcepts.has(a.concept))-Number(usedConcepts.has(b.concept))||Number(b.alternate)-Number(a.alternate)||Number(b.reason==='due')-Number(a.reason==='due')||b.time-a.time||a.due-b.due||a.lesson-b.lesson||cmp(a.concept,b.concept)||cmp(a.id,b.id)||cmp(a.sourceId,b.sourceId));
+      const {time,due,alternate,...proposal}=candidates[0];selected.push(proposal);usedIds.add(proposal.id);usedSkills.add(proposal.concept+'|'+proposal.skill);usedConcepts.add(proposal.concept);newCount+=Number(proposal.reason==='new');
+    }
+    return {schemaVersion:'1.0.0',stage,lesson,lookbackDays:30,available:new Set(pool.map(q=>q.id)).size,newCount,selected,limitations:[...grammarAdaptiveLimitations]};
+  }
+  const grammarAdaptive=Object.freeze({catalogue:grammarAdaptiveCatalogue,profile:grammarAdaptiveProfile,plan:grammarAdaptivePlan});
+
   const stackIntegration=Object.freeze({contractInfo,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch,historyFromLedger});
-  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency,scenarioAssessment});
+  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency,scenarioAssessment,grammarAdaptive});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;

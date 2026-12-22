@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.35.0 — Grammar-specific adaptive reinforcement
+
+New opt-in `grammarAdaptive.catalogue/profile/plan` over 36 stable concepts and 162 existing ordinary targets. Separate recognition and production difficulty, explicit independent grade requirements, 30-day item-level evidence, due/new and reservation-aware reinforcement. No new exercise bank or scheduler; the fifth pinned offline pilot demonstrates dialogue → explicit context handoff → actual grade → adaptive suggestion. [Model](docs/GRAMMAR-ADAPTIVE.md) · [Audit](docs/AUDIT-0.35.0.md).
+
 ## 0.34.1 — Assessment integrity and balance
 
 Scenario planning now maximizes eligible family coverage before balancing recognition and production. Related reservations block both holdout generations; distinct same-time p300 observations cannot qualify as independent evidence. Tightened metadata/state schemas, unchanged IDs and ordinary content. [Audit](docs/AUDIT-0.34.1.md).
