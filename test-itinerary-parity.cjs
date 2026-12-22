@@ -1,6 +1,6 @@
 'use strict';
 const a=require('node:assert/strict'),path=require('node:path'),k=require('./index.cjs'),old=require(path.resolve(process.argv[2],'index.cjs')),S=k.stackIntegration,D=86400000,T=60*D;
-a.equal(k.version,'0.43.0');a.ok(['0.39.1','0.40.0','0.40.1','0.41.0','0.41.1','0.42.0','0.42.1'].includes(old.version));
+a.equal(k.version,'0.43.1');a.ok(['0.39.1','0.40.0','0.40.1','0.41.0','0.41.1','0.42.0','0.42.1','0.43.0'].includes(old.version));
 const probes=[...k.novelAssessment.catalogue(),...k.scenarioAssessment.catalogue()],ordinary=k.grammarAdaptive.catalogue(),ids=[...new Set(probes.flatMap(p=>[p.foundation,p.context]))];
 let state=0x539a7c33,introduced=0;const rand=n=>(state=(Math.imul(state,1664525)+1013904223)>>>0)%n;
 const core=({kind,limitations,coverage,nextLesson,introductions,introductionLimit,totalNewCount,...p})=>p;

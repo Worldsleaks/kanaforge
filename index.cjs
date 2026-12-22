@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.43.0';
+  const version = '0.43.1';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -2964,7 +2964,13 @@ const KanaForge = (() => {
       }
     }
     report.sort((a,b)=>a.lesson-b.lesson||prerequisiteIds.get(a.id)-prerequisiteIds.get(b.id)||Number(a.skill==='production')-Number(b.skill==='production'));
-    const attention=report.filter(r=>r.status!=='recent-observations').sort((a,b)=>statuses.indexOf(a.status)-statuses.indexOf(b.status)||a.distance-b.distance||a.lesson-b.lesson||prerequisiteIds.get(a.id)-prerequisiteIds.get(b.id)||Number(a.skill==='production')-Number(b.skill==='production')).slice(0,limit).map(({id,skill,status})=>({id,skill,status}));
+    // Equal urgency and distance: diversify concept and skill before
+    // falling back to canonical order; never displace stronger evidence.
+    const pool=report.filter(r=>r.status!=='recent-observations'),attention=[],used=new Set(),skills={recognition:0,production:0};
+    while(pool.length&&attention.length<limit){
+      pool.sort((a,b)=>statuses.indexOf(a.status)-statuses.indexOf(b.status)||a.distance-b.distance||Number(used.has(a.id))-Number(used.has(b.id))||skills[a.skill]-skills[b.skill]||a.lesson-b.lesson||prerequisiteIds.get(a.id)-prerequisiteIds.get(b.id)||Number(a.skill==='production')-Number(b.skill==='production'));
+      const {id,skill,status}=pool.shift();attention.push({id,skill,status});used.add(id);skills[skill]++;
+    }
     return {schemaVersion:'1.0.0',kind:'curriculum-prerequisite-review',curriculum:interopCurriculum,lesson,asOf:now,ledgerEvents:history.length,targets,limit,rows:report,attention,limitations:[...prerequisiteLimitations]};
   }
   const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan,planItinerary:cumulativeItineraryPlan,planTutor:cumulativeTutorPlan,planStudyCycle:cumulativeStudyCyclePlan,prerequisiteGraph,reviewPrerequisites});

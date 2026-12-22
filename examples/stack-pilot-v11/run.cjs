@@ -2,7 +2,7 @@
 // Separate original synthetic source; no Studio project or learner data.
 const a=require('node:assert/strict'),path=require('node:path'),k=require('../../index.cjs'),S=k.stackIntegration,E=k.cumulativeEvidence,D=86400000,T=40*D;
 const kb=require(path.resolve(process.argv[2],'src','bridge.cjs')),old=require(path.resolve(process.argv[3],'src','bridge.cjs'));
-a.equal(k.version,'0.43.0');a.equal(kb.VERSION,'0.14.0');a.equal(old.VERSION,'0.13.1');
+a.equal(k.version,'0.43.1');a.equal(kb.VERSION,'0.14.0');a.equal(old.VERSION,'0.13.1');
 const source={schemaVersion:'1.0.0',packId:'studio.'+'a'.repeat(48),lines:[{id:'line',text:'駅はどこですか。'}]},packet=kb.buildEditorialPacket(source);
 const hint=packet.pack.lines[0].hints.find(h=>h.surface==='どこ'),selected=[{matchIndex:hint.index,candidateIndex:0}],confirmation={schemaVersion:'1.0.0',packetDigest:packet.packetDigest,selections:selected,requestId:'00000000-0000-4000-8000-000000000001',createdAt:T};
 const h=kb.editorialHandoff(source,confirmation);a.deepEqual(h,old.contextHandoff(source.lines[0].text,selected,{requestId:confirmation.requestId,createdAt:T,source:'reader'}));

@@ -1,0 +1,13 @@
+'use strict';
+const a=require('node:assert/strict'),path=require('node:path'),k=require('../../index.cjs'),S=k.stackIntegration,E=k.cumulativeEvidence,T=60*86400000;
+const kb=require(path.resolve(process.argv[2],'src','bridge.cjs'));a.equal(k.version,'0.43.1');a.equal(kb.VERSION,'0.19.1');
+const source={schemaVersion:'1.0.0',passageId:'studio.'+'a'.repeat(48),turns:[{id:'q',speaker:'a',text:'水を飲みたいですか。'},{id:'r',speaker:'b',text:'はい、水を飲みたいです。'}]};
+const report=kb.analyzeEditorialContext(source),targets=report.turns[1].sentences[0].patternConceptIds,graph=E.prerequisiteGraph(),empty=S.emptyOutcomeLedger(),opts={now:T,lesson:12,targets,limit:4},before=E.reviewPrerequisites(empty,opts);
+a.deepEqual(targets,['g1.l11.desire']);a.ok(report.links.some(l=>l.kind==='question-reply-marker'));a.ok(targets.every(id=>graph.nodes.some(n=>n.id===id)));
+a.deepEqual(kb.consumerManifest().mapping,S.contractInfo().mapping);a.equal(S.planEditorialHandoff(report,kb.consumerManifest(),{engineVersion:kb.VERSION,now:T,lesson:12}).reason,'invalid-handoff');
+a.ok(before.rows.every(r=>r.status==='insufficient-evidence'&&r.counts.unseen===2));a.equal(empty.outcomes.length,0);
+const p=before.attention[0],anchor=k.grammarAdaptive.catalogue().find(c=>c.concept===p.id).items.find(q=>q.kind==='anchor'&&q.skill===p.skill),exercise=k.exam.item(anchor.id),grade=k.exercises.grade(exercise,exercise.answers[0],{assisted:false});a.equal(grade.correct,true);
+const event={schemaVersion:'1.0.0',kind:'learning-outcome',curriculum:graph.curriculum,curriculumVersion:graph.curriculumVersion,stage:'beginner',lesson:12,purpose:'practice',event:{id:'48000000-0000-4000-8000-000000000001',kind:'answer',x:anchor.id,time:T,ok:grade.correct,rate:grade.rate,assisted:grade.assisted}};
+const actual=S.reconcileOutcomeBatch(empty,[event],{now:T}).ledger,after=E.reviewPrerequisites(actual,opts),row=after.rows.find(r=>r.id===p.id&&r.skill===p.skill);
+a.equal(row.counts.clean,1);a.equal(row.counts.unseen,1);a.equal(row.status,'insufficient-evidence');a.ok(after.rows.filter(r=>r!==row).every(r=>r.counts.clean===0));a.equal(after.ledgerEvents,1);a.equal(empty.outcomes.length,0);
+console.log(JSON.stringify({bridge:kb.VERSION,kanaforge:k.version,portableMappingUnchanged:true,reportNotHandoff:true,authoredGraphNodes:graph.nodes.length,actualCleanAnchors:1,automaticCredit:false}));

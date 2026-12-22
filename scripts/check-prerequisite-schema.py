@@ -13,4 +13,5 @@ for n,p in [('graph',graph),('review',review)]:
   reject(lambda q:q['rows'][0].update(lesson=12))
   reject(lambda q:q['targets'].append(q['targets'][0]))
   reject(lambda q:q.update(limit=1))
-print('Prerequisite graph/review schema: runtime outputs and six rejected variants')
+  reject(lambda q:q.update(lesson=1))
+print('Prerequisite graph/review schema: runtime outputs and seven rejected variants')

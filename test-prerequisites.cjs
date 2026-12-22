@@ -28,3 +28,9 @@ t('0.43 bounded scope, multiple targets and no mutation',()=>{
  for(const bad of [{targets:[]},{targets:[targets[0],targets[0]]},{targets:['unknown']},{targets:Array(9).fill(targets[0])},{targets:Array(1)},{lesson:1},{limit:0},{limit:13},{now:undefined},{now:NaN},{extra:true}])a.throws(()=>E.reviewPrerequisites(l,{...opts,...bad}),TypeError);
  a.deepEqual(r,E.reviewPrerequisites(l,{...opts,targets:[...targets].reverse()}));
 });
+t('0.43.1 equal priority review expands distinct concepts and balances skills',()=>{
+ const targets=[id('l12.advice')],r=E.reviewPrerequisites(S.emptyOutcomeLedger(),{now:T,targets,limit:3});
+ a.equal(new Set(r.attention.map(q=>q.id)).size,3);a.equal(new Set(r.attention.map(q=>q.skill)).size,2);
+ const base=id('l08.short-negative'),p=anchors(base,'production')[0],weak=ledger([evt(p,1,T,'answer',{ok:false,rate:'again',assisted:false})]),r2=E.reviewPrerequisites(weak,{now:T,targets,limit:1});
+ a.deepEqual(r2.attention,[{id:base,skill:'production',status:'needs-reinforcement'}]);
+});

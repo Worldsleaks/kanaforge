@@ -21,6 +21,10 @@ relation=obj({'targetId':concept,'distance':integer(1,35)})
 row=obj({'id':concept,'lesson':integer(1,12),'skill':skill,'distance':integer(1,35),'relations':arr(relation,1,8),'status':status,'counts':enum(counts)},allOf=[{'oneOf':cases},{'oneOf':[{'properties':{'id':const(n['id']),'lesson':const(n['lesson'])}} for n in graph['nodes']]}])
 attention=obj({'id':concept,'skill':skill,'status':enum(status['enum'][:-1])})
 review=obj({'schemaVersion':const('1.0.0'),'kind':const('curriculum-prerequisite-review'),'curriculum':const(graph['curriculum']),'lesson':integer(1,12),'asOf':integer(0,9007199254740991),'ledgerEvents':integer(0,50000),'targets':arr(concept,1,8),'limit':integer(1,12),'rows':arr(row,0,70),'attention':arr(attention,0,12),'limitations':const(graph['limitations'])},allOf=[{'if':{'properties':{'limit':const(i)}},'then':{'properties':{'attention':{'maxItems':i}}}} for i in range(1,13)])
+# Restrict every target, antecedent and relation to the reported lesson.
+for lesson in range(1,13):
+ scoped=[n['id'] for n in graph['nodes'] if n['lesson']<=lesson]
+ review['allOf'].append({'if':{'properties':{'lesson':const(lesson)}},'then':{'properties':{'targets':{'items':enum(scoped)},'rows':{'items':{'properties':{'lesson':{'maximum':lesson},'id':enum(scoped),'relations':{'items':{'properties':{'targetId':enum(scoped)}}}}}},'attention':{'items':{'properties':{'id':enum(scoped)}}}}}})
 for name,schema in [('graph',const(graph)),('review',review)]:
  path=root/'schemas'/f'curriculum-prerequisite-{name}-v1.schema.json'
  schema={'$schema':'https://json-schema.org/draft/2020-12/schema','$id':f'https://worldsleaks.github.io/kanaforge/schemas/{path.name}',**schema}

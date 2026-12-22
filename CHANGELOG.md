@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.43.1 — 2026-12-22
+
+- Diversify concept and skill only when advisory urgency and path distance tie; unchanged evidence and protected tutor. Verify 240 independent synthetic histories, scoped schema, all 36 graph closures and prior itinerary parity. Integration pilot 17 confirms no automatic credit.
+
 ## 0.43.0 — 2026-12-22
 
 - 36 authored concepts and 52 directed dependencies, shortest direct/transitive paths, independent recognition/production evidence and bounded advisory review. Canonical ledger only; no gates, automatic credit or tutor changes.

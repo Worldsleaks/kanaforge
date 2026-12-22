@@ -4,7 +4,7 @@ const profiles=['exposure-only','recognition-difficulty','production-difficulty'
 const anchors=k.grammarAdaptive.catalogue().flatMap(c=>c.items.filter(q=>q.kind==='anchor')),ids=new Set(anchors.map(q=>q.id)),by=new Map(anchors.map(q=>[q.id,q]));
 const envelope=(q,i,time,kind,grade)=>({schemaVersion:'1.0.0',kind:'learning-outcome',curriculum:'kanaforge-genki-aligned-g1',curriculumVersion:'1.0.0',stage:'beginner',lesson:12,purpose:'practice',event:{id:'43000000-0000-4000-8000-'+i.toString(16).padStart(12,'0'),kind,x:q.id,time,...(kind==='answer'?grade:{})}});
 const good={ok:true,rate:'good',assisted:false},wrong={ok:false,rate:'again',assisted:false},help={ok:true,rate:'hard',assisted:true};
-for(const profile of profiles)t('0.43.0 84-day tutor simulation '+profile,()=>{
+for(const profile of profiles)t('0.43.1 84-day tutor simulation '+profile,()=>{
  let ledger=S.emptyOutcomeLedger(),n=1,events=[],sessions=0,picked=0,weeklyGaps=0;
  const reviews={};
  for(let day=0;day<84;day++){

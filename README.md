@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.43.1 — Prerequisite progression audit
+
+Diversify concept and skill only when advisory urgency and path distance tie; unchanged evidence and protected tutor. Verify 240 independent synthetic histories, scoped schema, all 36 graph closures and prior itinerary parity. Integration pilot 17 confirms no automatic credit.
+
 ## 0.43.0 — Curriculum prerequisite review
 
 36 authored concepts and 52 directed dependencies, shortest direct/transitive paths, independent recognition/production evidence and bounded advisory review. Canonical ledger only; no gates, automatic credit or tutor changes. [Contract](docs/PREREQUISITES.md).

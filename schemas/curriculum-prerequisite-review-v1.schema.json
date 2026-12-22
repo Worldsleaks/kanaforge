@@ -1697,6 +1697,1566 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "targets": {
+            "items": {
+              "enum": [
+                "g1.l01.identity",
+                "g1.l01.questions",
+                "g1.l01.possession"
+              ]
+            }
+          },
+          "rows": {
+            "items": {
+              "properties": {
+                "lesson": {
+                  "maximum": 1
+                },
+                "id": {
+                  "enum": [
+                    "g1.l01.identity",
+                    "g1.l01.questions",
+                    "g1.l01.possession"
+                  ]
+                },
+                "relations": {
+                  "items": {
+                    "properties": {
+                      "targetId": {
+                        "enum": [
+                          "g1.l01.identity",
+                          "g1.l01.questions",
+                          "g1.l01.possession"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "attention": {
+            "items": {
+              "properties": {
+                "id": {
+                  "enum": [
+                    "g1.l01.identity",
+                    "g1.l01.questions",
+                    "g1.l01.possession"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 2
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "targets": {
+            "items": {
+              "enum": [
+                "g1.l01.identity",
+                "g1.l01.questions",
+                "g1.l01.possession",
+                "g1.l02.demonstratives",
+                "g1.l02.negation",
+                "g1.l02.location"
+              ]
+            }
+          },
+          "rows": {
+            "items": {
+              "properties": {
+                "lesson": {
+                  "maximum": 2
+                },
+                "id": {
+                  "enum": [
+                    "g1.l01.identity",
+                    "g1.l01.questions",
+                    "g1.l01.possession",
+                    "g1.l02.demonstratives",
+                    "g1.l02.negation",
+                    "g1.l02.location"
+                  ]
+                },
+                "relations": {
+                  "items": {
+                    "properties": {
+                      "targetId": {
+                        "enum": [
+                          "g1.l01.identity",
+                          "g1.l01.questions",
+                          "g1.l01.possession",
+                          "g1.l02.demonstratives",
+                          "g1.l02.negation",
+                          "g1.l02.location"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "attention": {
+            "items": {
+              "properties": {
+                "id": {
+                  "enum": [
+                    "g1.l01.identity",
+                    "g1.l01.questions",
+                    "g1.l01.possession",
+                    "g1.l02.demonstratives",
+                    "g1.l02.negation",
+                    "g1.l02.location"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 3
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "targets": {
+            "items": {
+              "enum": [
+                "g1.l01.identity",
+                "g1.l01.questions",
+                "g1.l01.possession",
+                "g1.l02.demonstratives",
+                "g1.l02.negation",
+                "g1.l02.location",
+                "g1.l03.polite-verbs",
+                "g1.l03.object-place",
+                "g1.l03.time-destination"
+              ]
+            }
+          },
+          "rows": {
+            "items": {
+              "properties": {
+                "lesson": {
+                  "maximum": 3
+                },
+                "id": {
+                  "enum": [
+                    "g1.l01.identity",
+                    "g1.l01.questions",
+                    "g1.l01.possession",
+                    "g1.l02.demonstratives",
+                    "g1.l02.negation",
+                    "g1.l02.location",
+                    "g1.l03.polite-verbs",
+                    "g1.l03.object-place",
+                    "g1.l03.time-destination"
+                  ]
+                },
+                "relations": {
+                  "items": {
+                    "properties": {
+                      "targetId": {
+                        "enum": [
+                          "g1.l01.identity",
+                          "g1.l01.questions",
+                          "g1.l01.possession",
+                          "g1.l02.demonstratives",
+                          "g1.l02.negation",
+                          "g1.l02.location",
+                          "g1.l03.polite-verbs",
+                          "g1.l03.object-place",
+                          "g1.l03.time-destination"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "attention": {
+            "items": {
+              "properties": {
+                "id": {
+                  "enum": [
+                    "g1.l01.identity",
+                    "g1.l01.questions",
+                    "g1.l01.possession",
+                    "g1.l02.demonstratives",
+                    "g1.l02.negation",
+                    "g1.l02.location",
+                    "g1.l03.polite-verbs",
+                    "g1.l03.object-place",
+                    "g1.l03.time-destination"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 4
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "targets": {
+            "items": {
+              "enum": [
+                "g1.l01.identity",
+                "g1.l01.questions",
+                "g1.l01.possession",
+                "g1.l02.demonstratives",
+                "g1.l02.negation",
+                "g1.l02.location",
+                "g1.l03.polite-verbs",
+                "g1.l03.object-place",
+                "g1.l03.time-destination",
+                "g1.l04.existence",
+                "g1.l04.past-polite",
+                "g1.l04.relative-place"
+              ]
+            }
+          },
+          "rows": {
+            "items": {
+              "properties": {
+                "lesson": {
+                  "maximum": 4
+                },
+                "id": {
+                  "enum": [
+                    "g1.l01.identity",
+                    "g1.l01.questions",
+                    "g1.l01.possession",
+                    "g1.l02.demonstratives",
+                    "g1.l02.negation",
+                    "g1.l02.location",
+                    "g1.l03.polite-verbs",
+                    "g1.l03.object-place",
+                    "g1.l03.time-destination",
+                    "g1.l04.existence",
+                    "g1.l04.past-polite",
+                    "g1.l04.relative-place"
+                  ]
+                },
+                "relations": {
+                  "items": {
+                    "properties": {
+                      "targetId": {
+                        "enum": [
+                          "g1.l01.identity",
+                          "g1.l01.questions",
+                          "g1.l01.possession",
+                          "g1.l02.demonstratives",
+                          "g1.l02.negation",
+                          "g1.l02.location",
+                          "g1.l03.polite-verbs",
+                          "g1.l03.object-place",
+                          "g1.l03.time-destination",
+                          "g1.l04.existence",
+                          "g1.l04.past-polite",
+                          "g1.l04.relative-place"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "attention": {
+            "items": {
+              "properties": {
+                "id": {
+                  "enum": [
+                    "g1.l01.identity",
+                    "g1.l01.questions",
+                    "g1.l01.possession",
+                    "g1.l02.demonstratives",
+                    "g1.l02.negation",
+                    "g1.l02.location",
+                    "g1.l03.polite-verbs",
+                    "g1.l03.object-place",
+                    "g1.l03.time-destination",
+                    "g1.l04.existence",
+                    "g1.l04.past-polite",
+                    "g1.l04.relative-place"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 5
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "targets": {
+            "items": {
+              "enum": [
+                "g1.l01.identity",
+                "g1.l01.questions",
+                "g1.l01.possession",
+                "g1.l02.demonstratives",
+                "g1.l02.negation",
+                "g1.l02.location",
+                "g1.l03.polite-verbs",
+                "g1.l03.object-place",
+                "g1.l03.time-destination",
+                "g1.l04.existence",
+                "g1.l04.past-polite",
+                "g1.l04.relative-place",
+                "g1.l05.i-adjectives",
+                "g1.l05.na-adjectives",
+                "g1.l05.likes"
+              ]
+            }
+          },
+          "rows": {
+            "items": {
+              "properties": {
+                "lesson": {
+                  "maximum": 5
+                },
+                "id": {
+                  "enum": [
+                    "g1.l01.identity",
+                    "g1.l01.questions",
+                    "g1.l01.possession",
+                    "g1.l02.demonstratives",
+                    "g1.l02.negation",
+                    "g1.l02.location",
+                    "g1.l03.polite-verbs",
+                    "g1.l03.object-place",
+                    "g1.l03.time-destination",
+                    "g1.l04.existence",
+                    "g1.l04.past-polite",
+                    "g1.l04.relative-place",
+                    "g1.l05.i-adjectives",
+                    "g1.l05.na-adjectives",
+                    "g1.l05.likes"
+                  ]
+                },
+                "relations": {
+                  "items": {
+                    "properties": {
+                      "targetId": {
+                        "enum": [
+                          "g1.l01.identity",
+                          "g1.l01.questions",
+                          "g1.l01.possession",
+                          "g1.l02.demonstratives",
+                          "g1.l02.negation",
+                          "g1.l02.location",
+                          "g1.l03.polite-verbs",
+                          "g1.l03.object-place",
+                          "g1.l03.time-destination",
+                          "g1.l04.existence",
+                          "g1.l04.past-polite",
+                          "g1.l04.relative-place",
+                          "g1.l05.i-adjectives",
+                          "g1.l05.na-adjectives",
+                          "g1.l05.likes"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "attention": {
+            "items": {
+              "properties": {
+                "id": {
+                  "enum": [
+                    "g1.l01.identity",
+                    "g1.l01.questions",
+                    "g1.l01.possession",
+                    "g1.l02.demonstratives",
+                    "g1.l02.negation",
+                    "g1.l02.location",
+                    "g1.l03.polite-verbs",
+                    "g1.l03.object-place",
+                    "g1.l03.time-destination",
+                    "g1.l04.existence",
+                    "g1.l04.past-polite",
+                    "g1.l04.relative-place",
+                    "g1.l05.i-adjectives",
+                    "g1.l05.na-adjectives",
+                    "g1.l05.likes"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 6
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "targets": {
+            "items": {
+              "enum": [
+                "g1.l01.identity",
+                "g1.l01.questions",
+                "g1.l01.possession",
+                "g1.l02.demonstratives",
+                "g1.l02.negation",
+                "g1.l02.location",
+                "g1.l03.polite-verbs",
+                "g1.l03.object-place",
+                "g1.l03.time-destination",
+                "g1.l04.existence",
+                "g1.l04.past-polite",
+                "g1.l04.relative-place",
+                "g1.l05.i-adjectives",
+                "g1.l05.na-adjectives",
+                "g1.l05.likes",
+                "g1.l06.te-form",
+                "g1.l06.permission",
+                "g1.l06.sequence-reason"
+              ]
+            }
+          },
+          "rows": {
+            "items": {
+              "properties": {
+                "lesson": {
+                  "maximum": 6
+                },
+                "id": {
+                  "enum": [
+                    "g1.l01.identity",
+                    "g1.l01.questions",
+                    "g1.l01.possession",
+                    "g1.l02.demonstratives",
+                    "g1.l02.negation",
+                    "g1.l02.location",
+                    "g1.l03.polite-verbs",
+                    "g1.l03.object-place",
+                    "g1.l03.time-destination",
+                    "g1.l04.existence",
+                    "g1.l04.past-polite",
+                    "g1.l04.relative-place",
+                    "g1.l05.i-adjectives",
+                    "g1.l05.na-adjectives",
+                    "g1.l05.likes",
+                    "g1.l06.te-form",
+                    "g1.l06.permission",
+                    "g1.l06.sequence-reason"
+                  ]
+                },
+                "relations": {
+                  "items": {
+                    "properties": {
+                      "targetId": {
+                        "enum": [
+                          "g1.l01.identity",
+                          "g1.l01.questions",
+                          "g1.l01.possession",
+                          "g1.l02.demonstratives",
+                          "g1.l02.negation",
+                          "g1.l02.location",
+                          "g1.l03.polite-verbs",
+                          "g1.l03.object-place",
+                          "g1.l03.time-destination",
+                          "g1.l04.existence",
+                          "g1.l04.past-polite",
+                          "g1.l04.relative-place",
+                          "g1.l05.i-adjectives",
+                          "g1.l05.na-adjectives",
+                          "g1.l05.likes",
+                          "g1.l06.te-form",
+                          "g1.l06.permission",
+                          "g1.l06.sequence-reason"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "attention": {
+            "items": {
+              "properties": {
+                "id": {
+                  "enum": [
+                    "g1.l01.identity",
+                    "g1.l01.questions",
+                    "g1.l01.possession",
+                    "g1.l02.demonstratives",
+                    "g1.l02.negation",
+                    "g1.l02.location",
+                    "g1.l03.polite-verbs",
+                    "g1.l03.object-place",
+                    "g1.l03.time-destination",
+                    "g1.l04.existence",
+                    "g1.l04.past-polite",
+                    "g1.l04.relative-place",
+                    "g1.l05.i-adjectives",
+                    "g1.l05.na-adjectives",
+                    "g1.l05.likes",
+                    "g1.l06.te-form",
+                    "g1.l06.permission",
+                    "g1.l06.sequence-reason"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 7
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "targets": {
+            "items": {
+              "enum": [
+                "g1.l01.identity",
+                "g1.l01.questions",
+                "g1.l01.possession",
+                "g1.l02.demonstratives",
+                "g1.l02.negation",
+                "g1.l02.location",
+                "g1.l03.polite-verbs",
+                "g1.l03.object-place",
+                "g1.l03.time-destination",
+                "g1.l04.existence",
+                "g1.l04.past-polite",
+                "g1.l04.relative-place",
+                "g1.l05.i-adjectives",
+                "g1.l05.na-adjectives",
+                "g1.l05.likes",
+                "g1.l06.te-form",
+                "g1.l06.permission",
+                "g1.l06.sequence-reason",
+                "g1.l07.progressive",
+                "g1.l07.adjective-link",
+                "g1.l07.purpose"
+              ]
+            }
+          },
+          "rows": {
+            "items": {
+              "properties": {
+                "lesson": {
+                  "maximum": 7
+                },
+                "id": {
+                  "enum": [
+                    "g1.l01.identity",
+                    "g1.l01.questions",
+                    "g1.l01.possession",
+                    "g1.l02.demonstratives",
+                    "g1.l02.negation",
+                    "g1.l02.location",
+                    "g1.l03.polite-verbs",
+                    "g1.l03.object-place",
+                    "g1.l03.time-destination",
+                    "g1.l04.existence",
+                    "g1.l04.past-polite",
+                    "g1.l04.relative-place",
+                    "g1.l05.i-adjectives",
+                    "g1.l05.na-adjectives",
+                    "g1.l05.likes",
+                    "g1.l06.te-form",
+                    "g1.l06.permission",
+                    "g1.l06.sequence-reason",
+                    "g1.l07.progressive",
+                    "g1.l07.adjective-link",
+                    "g1.l07.purpose"
+                  ]
+                },
+                "relations": {
+                  "items": {
+                    "properties": {
+                      "targetId": {
+                        "enum": [
+                          "g1.l01.identity",
+                          "g1.l01.questions",
+                          "g1.l01.possession",
+                          "g1.l02.demonstratives",
+                          "g1.l02.negation",
+                          "g1.l02.location",
+                          "g1.l03.polite-verbs",
+                          "g1.l03.object-place",
+                          "g1.l03.time-destination",
+                          "g1.l04.existence",
+                          "g1.l04.past-polite",
+                          "g1.l04.relative-place",
+                          "g1.l05.i-adjectives",
+                          "g1.l05.na-adjectives",
+                          "g1.l05.likes",
+                          "g1.l06.te-form",
+                          "g1.l06.permission",
+                          "g1.l06.sequence-reason",
+                          "g1.l07.progressive",
+                          "g1.l07.adjective-link",
+                          "g1.l07.purpose"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "attention": {
+            "items": {
+              "properties": {
+                "id": {
+                  "enum": [
+                    "g1.l01.identity",
+                    "g1.l01.questions",
+                    "g1.l01.possession",
+                    "g1.l02.demonstratives",
+                    "g1.l02.negation",
+                    "g1.l02.location",
+                    "g1.l03.polite-verbs",
+                    "g1.l03.object-place",
+                    "g1.l03.time-destination",
+                    "g1.l04.existence",
+                    "g1.l04.past-polite",
+                    "g1.l04.relative-place",
+                    "g1.l05.i-adjectives",
+                    "g1.l05.na-adjectives",
+                    "g1.l05.likes",
+                    "g1.l06.te-form",
+                    "g1.l06.permission",
+                    "g1.l06.sequence-reason",
+                    "g1.l07.progressive",
+                    "g1.l07.adjective-link",
+                    "g1.l07.purpose"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 8
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "targets": {
+            "items": {
+              "enum": [
+                "g1.l01.identity",
+                "g1.l01.questions",
+                "g1.l01.possession",
+                "g1.l02.demonstratives",
+                "g1.l02.negation",
+                "g1.l02.location",
+                "g1.l03.polite-verbs",
+                "g1.l03.object-place",
+                "g1.l03.time-destination",
+                "g1.l04.existence",
+                "g1.l04.past-polite",
+                "g1.l04.relative-place",
+                "g1.l05.i-adjectives",
+                "g1.l05.na-adjectives",
+                "g1.l05.likes",
+                "g1.l06.te-form",
+                "g1.l06.permission",
+                "g1.l06.sequence-reason",
+                "g1.l07.progressive",
+                "g1.l07.adjective-link",
+                "g1.l07.purpose",
+                "g1.l08.dictionary",
+                "g1.l08.short-negative",
+                "g1.l08.quotations"
+              ]
+            }
+          },
+          "rows": {
+            "items": {
+              "properties": {
+                "lesson": {
+                  "maximum": 8
+                },
+                "id": {
+                  "enum": [
+                    "g1.l01.identity",
+                    "g1.l01.questions",
+                    "g1.l01.possession",
+                    "g1.l02.demonstratives",
+                    "g1.l02.negation",
+                    "g1.l02.location",
+                    "g1.l03.polite-verbs",
+                    "g1.l03.object-place",
+                    "g1.l03.time-destination",
+                    "g1.l04.existence",
+                    "g1.l04.past-polite",
+                    "g1.l04.relative-place",
+                    "g1.l05.i-adjectives",
+                    "g1.l05.na-adjectives",
+                    "g1.l05.likes",
+                    "g1.l06.te-form",
+                    "g1.l06.permission",
+                    "g1.l06.sequence-reason",
+                    "g1.l07.progressive",
+                    "g1.l07.adjective-link",
+                    "g1.l07.purpose",
+                    "g1.l08.dictionary",
+                    "g1.l08.short-negative",
+                    "g1.l08.quotations"
+                  ]
+                },
+                "relations": {
+                  "items": {
+                    "properties": {
+                      "targetId": {
+                        "enum": [
+                          "g1.l01.identity",
+                          "g1.l01.questions",
+                          "g1.l01.possession",
+                          "g1.l02.demonstratives",
+                          "g1.l02.negation",
+                          "g1.l02.location",
+                          "g1.l03.polite-verbs",
+                          "g1.l03.object-place",
+                          "g1.l03.time-destination",
+                          "g1.l04.existence",
+                          "g1.l04.past-polite",
+                          "g1.l04.relative-place",
+                          "g1.l05.i-adjectives",
+                          "g1.l05.na-adjectives",
+                          "g1.l05.likes",
+                          "g1.l06.te-form",
+                          "g1.l06.permission",
+                          "g1.l06.sequence-reason",
+                          "g1.l07.progressive",
+                          "g1.l07.adjective-link",
+                          "g1.l07.purpose",
+                          "g1.l08.dictionary",
+                          "g1.l08.short-negative",
+                          "g1.l08.quotations"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "attention": {
+            "items": {
+              "properties": {
+                "id": {
+                  "enum": [
+                    "g1.l01.identity",
+                    "g1.l01.questions",
+                    "g1.l01.possession",
+                    "g1.l02.demonstratives",
+                    "g1.l02.negation",
+                    "g1.l02.location",
+                    "g1.l03.polite-verbs",
+                    "g1.l03.object-place",
+                    "g1.l03.time-destination",
+                    "g1.l04.existence",
+                    "g1.l04.past-polite",
+                    "g1.l04.relative-place",
+                    "g1.l05.i-adjectives",
+                    "g1.l05.na-adjectives",
+                    "g1.l05.likes",
+                    "g1.l06.te-form",
+                    "g1.l06.permission",
+                    "g1.l06.sequence-reason",
+                    "g1.l07.progressive",
+                    "g1.l07.adjective-link",
+                    "g1.l07.purpose",
+                    "g1.l08.dictionary",
+                    "g1.l08.short-negative",
+                    "g1.l08.quotations"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 9
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "targets": {
+            "items": {
+              "enum": [
+                "g1.l01.identity",
+                "g1.l01.questions",
+                "g1.l01.possession",
+                "g1.l02.demonstratives",
+                "g1.l02.negation",
+                "g1.l02.location",
+                "g1.l03.polite-verbs",
+                "g1.l03.object-place",
+                "g1.l03.time-destination",
+                "g1.l04.existence",
+                "g1.l04.past-polite",
+                "g1.l04.relative-place",
+                "g1.l05.i-adjectives",
+                "g1.l05.na-adjectives",
+                "g1.l05.likes",
+                "g1.l06.te-form",
+                "g1.l06.permission",
+                "g1.l06.sequence-reason",
+                "g1.l07.progressive",
+                "g1.l07.adjective-link",
+                "g1.l07.purpose",
+                "g1.l08.dictionary",
+                "g1.l08.short-negative",
+                "g1.l08.quotations",
+                "g1.l09.short-past",
+                "g1.l09.modification",
+                "g1.l09.not-yet"
+              ]
+            }
+          },
+          "rows": {
+            "items": {
+              "properties": {
+                "lesson": {
+                  "maximum": 9
+                },
+                "id": {
+                  "enum": [
+                    "g1.l01.identity",
+                    "g1.l01.questions",
+                    "g1.l01.possession",
+                    "g1.l02.demonstratives",
+                    "g1.l02.negation",
+                    "g1.l02.location",
+                    "g1.l03.polite-verbs",
+                    "g1.l03.object-place",
+                    "g1.l03.time-destination",
+                    "g1.l04.existence",
+                    "g1.l04.past-polite",
+                    "g1.l04.relative-place",
+                    "g1.l05.i-adjectives",
+                    "g1.l05.na-adjectives",
+                    "g1.l05.likes",
+                    "g1.l06.te-form",
+                    "g1.l06.permission",
+                    "g1.l06.sequence-reason",
+                    "g1.l07.progressive",
+                    "g1.l07.adjective-link",
+                    "g1.l07.purpose",
+                    "g1.l08.dictionary",
+                    "g1.l08.short-negative",
+                    "g1.l08.quotations",
+                    "g1.l09.short-past",
+                    "g1.l09.modification",
+                    "g1.l09.not-yet"
+                  ]
+                },
+                "relations": {
+                  "items": {
+                    "properties": {
+                      "targetId": {
+                        "enum": [
+                          "g1.l01.identity",
+                          "g1.l01.questions",
+                          "g1.l01.possession",
+                          "g1.l02.demonstratives",
+                          "g1.l02.negation",
+                          "g1.l02.location",
+                          "g1.l03.polite-verbs",
+                          "g1.l03.object-place",
+                          "g1.l03.time-destination",
+                          "g1.l04.existence",
+                          "g1.l04.past-polite",
+                          "g1.l04.relative-place",
+                          "g1.l05.i-adjectives",
+                          "g1.l05.na-adjectives",
+                          "g1.l05.likes",
+                          "g1.l06.te-form",
+                          "g1.l06.permission",
+                          "g1.l06.sequence-reason",
+                          "g1.l07.progressive",
+                          "g1.l07.adjective-link",
+                          "g1.l07.purpose",
+                          "g1.l08.dictionary",
+                          "g1.l08.short-negative",
+                          "g1.l08.quotations",
+                          "g1.l09.short-past",
+                          "g1.l09.modification",
+                          "g1.l09.not-yet"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "attention": {
+            "items": {
+              "properties": {
+                "id": {
+                  "enum": [
+                    "g1.l01.identity",
+                    "g1.l01.questions",
+                    "g1.l01.possession",
+                    "g1.l02.demonstratives",
+                    "g1.l02.negation",
+                    "g1.l02.location",
+                    "g1.l03.polite-verbs",
+                    "g1.l03.object-place",
+                    "g1.l03.time-destination",
+                    "g1.l04.existence",
+                    "g1.l04.past-polite",
+                    "g1.l04.relative-place",
+                    "g1.l05.i-adjectives",
+                    "g1.l05.na-adjectives",
+                    "g1.l05.likes",
+                    "g1.l06.te-form",
+                    "g1.l06.permission",
+                    "g1.l06.sequence-reason",
+                    "g1.l07.progressive",
+                    "g1.l07.adjective-link",
+                    "g1.l07.purpose",
+                    "g1.l08.dictionary",
+                    "g1.l08.short-negative",
+                    "g1.l08.quotations",
+                    "g1.l09.short-past",
+                    "g1.l09.modification",
+                    "g1.l09.not-yet"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 10
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "targets": {
+            "items": {
+              "enum": [
+                "g1.l01.identity",
+                "g1.l01.questions",
+                "g1.l01.possession",
+                "g1.l02.demonstratives",
+                "g1.l02.negation",
+                "g1.l02.location",
+                "g1.l03.polite-verbs",
+                "g1.l03.object-place",
+                "g1.l03.time-destination",
+                "g1.l04.existence",
+                "g1.l04.past-polite",
+                "g1.l04.relative-place",
+                "g1.l05.i-adjectives",
+                "g1.l05.na-adjectives",
+                "g1.l05.likes",
+                "g1.l06.te-form",
+                "g1.l06.permission",
+                "g1.l06.sequence-reason",
+                "g1.l07.progressive",
+                "g1.l07.adjective-link",
+                "g1.l07.purpose",
+                "g1.l08.dictionary",
+                "g1.l08.short-negative",
+                "g1.l08.quotations",
+                "g1.l09.short-past",
+                "g1.l09.modification",
+                "g1.l09.not-yet",
+                "g1.l10.comparison",
+                "g1.l10.superlative-change",
+                "g1.l10.intention"
+              ]
+            }
+          },
+          "rows": {
+            "items": {
+              "properties": {
+                "lesson": {
+                  "maximum": 10
+                },
+                "id": {
+                  "enum": [
+                    "g1.l01.identity",
+                    "g1.l01.questions",
+                    "g1.l01.possession",
+                    "g1.l02.demonstratives",
+                    "g1.l02.negation",
+                    "g1.l02.location",
+                    "g1.l03.polite-verbs",
+                    "g1.l03.object-place",
+                    "g1.l03.time-destination",
+                    "g1.l04.existence",
+                    "g1.l04.past-polite",
+                    "g1.l04.relative-place",
+                    "g1.l05.i-adjectives",
+                    "g1.l05.na-adjectives",
+                    "g1.l05.likes",
+                    "g1.l06.te-form",
+                    "g1.l06.permission",
+                    "g1.l06.sequence-reason",
+                    "g1.l07.progressive",
+                    "g1.l07.adjective-link",
+                    "g1.l07.purpose",
+                    "g1.l08.dictionary",
+                    "g1.l08.short-negative",
+                    "g1.l08.quotations",
+                    "g1.l09.short-past",
+                    "g1.l09.modification",
+                    "g1.l09.not-yet",
+                    "g1.l10.comparison",
+                    "g1.l10.superlative-change",
+                    "g1.l10.intention"
+                  ]
+                },
+                "relations": {
+                  "items": {
+                    "properties": {
+                      "targetId": {
+                        "enum": [
+                          "g1.l01.identity",
+                          "g1.l01.questions",
+                          "g1.l01.possession",
+                          "g1.l02.demonstratives",
+                          "g1.l02.negation",
+                          "g1.l02.location",
+                          "g1.l03.polite-verbs",
+                          "g1.l03.object-place",
+                          "g1.l03.time-destination",
+                          "g1.l04.existence",
+                          "g1.l04.past-polite",
+                          "g1.l04.relative-place",
+                          "g1.l05.i-adjectives",
+                          "g1.l05.na-adjectives",
+                          "g1.l05.likes",
+                          "g1.l06.te-form",
+                          "g1.l06.permission",
+                          "g1.l06.sequence-reason",
+                          "g1.l07.progressive",
+                          "g1.l07.adjective-link",
+                          "g1.l07.purpose",
+                          "g1.l08.dictionary",
+                          "g1.l08.short-negative",
+                          "g1.l08.quotations",
+                          "g1.l09.short-past",
+                          "g1.l09.modification",
+                          "g1.l09.not-yet",
+                          "g1.l10.comparison",
+                          "g1.l10.superlative-change",
+                          "g1.l10.intention"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "attention": {
+            "items": {
+              "properties": {
+                "id": {
+                  "enum": [
+                    "g1.l01.identity",
+                    "g1.l01.questions",
+                    "g1.l01.possession",
+                    "g1.l02.demonstratives",
+                    "g1.l02.negation",
+                    "g1.l02.location",
+                    "g1.l03.polite-verbs",
+                    "g1.l03.object-place",
+                    "g1.l03.time-destination",
+                    "g1.l04.existence",
+                    "g1.l04.past-polite",
+                    "g1.l04.relative-place",
+                    "g1.l05.i-adjectives",
+                    "g1.l05.na-adjectives",
+                    "g1.l05.likes",
+                    "g1.l06.te-form",
+                    "g1.l06.permission",
+                    "g1.l06.sequence-reason",
+                    "g1.l07.progressive",
+                    "g1.l07.adjective-link",
+                    "g1.l07.purpose",
+                    "g1.l08.dictionary",
+                    "g1.l08.short-negative",
+                    "g1.l08.quotations",
+                    "g1.l09.short-past",
+                    "g1.l09.modification",
+                    "g1.l09.not-yet",
+                    "g1.l10.comparison",
+                    "g1.l10.superlative-change",
+                    "g1.l10.intention"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 11
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "targets": {
+            "items": {
+              "enum": [
+                "g1.l01.identity",
+                "g1.l01.questions",
+                "g1.l01.possession",
+                "g1.l02.demonstratives",
+                "g1.l02.negation",
+                "g1.l02.location",
+                "g1.l03.polite-verbs",
+                "g1.l03.object-place",
+                "g1.l03.time-destination",
+                "g1.l04.existence",
+                "g1.l04.past-polite",
+                "g1.l04.relative-place",
+                "g1.l05.i-adjectives",
+                "g1.l05.na-adjectives",
+                "g1.l05.likes",
+                "g1.l06.te-form",
+                "g1.l06.permission",
+                "g1.l06.sequence-reason",
+                "g1.l07.progressive",
+                "g1.l07.adjective-link",
+                "g1.l07.purpose",
+                "g1.l08.dictionary",
+                "g1.l08.short-negative",
+                "g1.l08.quotations",
+                "g1.l09.short-past",
+                "g1.l09.modification",
+                "g1.l09.not-yet",
+                "g1.l10.comparison",
+                "g1.l10.superlative-change",
+                "g1.l10.intention",
+                "g1.l11.desire",
+                "g1.l11.examples",
+                "g1.l11.experience"
+              ]
+            }
+          },
+          "rows": {
+            "items": {
+              "properties": {
+                "lesson": {
+                  "maximum": 11
+                },
+                "id": {
+                  "enum": [
+                    "g1.l01.identity",
+                    "g1.l01.questions",
+                    "g1.l01.possession",
+                    "g1.l02.demonstratives",
+                    "g1.l02.negation",
+                    "g1.l02.location",
+                    "g1.l03.polite-verbs",
+                    "g1.l03.object-place",
+                    "g1.l03.time-destination",
+                    "g1.l04.existence",
+                    "g1.l04.past-polite",
+                    "g1.l04.relative-place",
+                    "g1.l05.i-adjectives",
+                    "g1.l05.na-adjectives",
+                    "g1.l05.likes",
+                    "g1.l06.te-form",
+                    "g1.l06.permission",
+                    "g1.l06.sequence-reason",
+                    "g1.l07.progressive",
+                    "g1.l07.adjective-link",
+                    "g1.l07.purpose",
+                    "g1.l08.dictionary",
+                    "g1.l08.short-negative",
+                    "g1.l08.quotations",
+                    "g1.l09.short-past",
+                    "g1.l09.modification",
+                    "g1.l09.not-yet",
+                    "g1.l10.comparison",
+                    "g1.l10.superlative-change",
+                    "g1.l10.intention",
+                    "g1.l11.desire",
+                    "g1.l11.examples",
+                    "g1.l11.experience"
+                  ]
+                },
+                "relations": {
+                  "items": {
+                    "properties": {
+                      "targetId": {
+                        "enum": [
+                          "g1.l01.identity",
+                          "g1.l01.questions",
+                          "g1.l01.possession",
+                          "g1.l02.demonstratives",
+                          "g1.l02.negation",
+                          "g1.l02.location",
+                          "g1.l03.polite-verbs",
+                          "g1.l03.object-place",
+                          "g1.l03.time-destination",
+                          "g1.l04.existence",
+                          "g1.l04.past-polite",
+                          "g1.l04.relative-place",
+                          "g1.l05.i-adjectives",
+                          "g1.l05.na-adjectives",
+                          "g1.l05.likes",
+                          "g1.l06.te-form",
+                          "g1.l06.permission",
+                          "g1.l06.sequence-reason",
+                          "g1.l07.progressive",
+                          "g1.l07.adjective-link",
+                          "g1.l07.purpose",
+                          "g1.l08.dictionary",
+                          "g1.l08.short-negative",
+                          "g1.l08.quotations",
+                          "g1.l09.short-past",
+                          "g1.l09.modification",
+                          "g1.l09.not-yet",
+                          "g1.l10.comparison",
+                          "g1.l10.superlative-change",
+                          "g1.l10.intention",
+                          "g1.l11.desire",
+                          "g1.l11.examples",
+                          "g1.l11.experience"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "attention": {
+            "items": {
+              "properties": {
+                "id": {
+                  "enum": [
+                    "g1.l01.identity",
+                    "g1.l01.questions",
+                    "g1.l01.possession",
+                    "g1.l02.demonstratives",
+                    "g1.l02.negation",
+                    "g1.l02.location",
+                    "g1.l03.polite-verbs",
+                    "g1.l03.object-place",
+                    "g1.l03.time-destination",
+                    "g1.l04.existence",
+                    "g1.l04.past-polite",
+                    "g1.l04.relative-place",
+                    "g1.l05.i-adjectives",
+                    "g1.l05.na-adjectives",
+                    "g1.l05.likes",
+                    "g1.l06.te-form",
+                    "g1.l06.permission",
+                    "g1.l06.sequence-reason",
+                    "g1.l07.progressive",
+                    "g1.l07.adjective-link",
+                    "g1.l07.purpose",
+                    "g1.l08.dictionary",
+                    "g1.l08.short-negative",
+                    "g1.l08.quotations",
+                    "g1.l09.short-past",
+                    "g1.l09.modification",
+                    "g1.l09.not-yet",
+                    "g1.l10.comparison",
+                    "g1.l10.superlative-change",
+                    "g1.l10.intention",
+                    "g1.l11.desire",
+                    "g1.l11.examples",
+                    "g1.l11.experience"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lesson": {
+            "const": 12
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "targets": {
+            "items": {
+              "enum": [
+                "g1.l01.identity",
+                "g1.l01.questions",
+                "g1.l01.possession",
+                "g1.l02.demonstratives",
+                "g1.l02.negation",
+                "g1.l02.location",
+                "g1.l03.polite-verbs",
+                "g1.l03.object-place",
+                "g1.l03.time-destination",
+                "g1.l04.existence",
+                "g1.l04.past-polite",
+                "g1.l04.relative-place",
+                "g1.l05.i-adjectives",
+                "g1.l05.na-adjectives",
+                "g1.l05.likes",
+                "g1.l06.te-form",
+                "g1.l06.permission",
+                "g1.l06.sequence-reason",
+                "g1.l07.progressive",
+                "g1.l07.adjective-link",
+                "g1.l07.purpose",
+                "g1.l08.dictionary",
+                "g1.l08.short-negative",
+                "g1.l08.quotations",
+                "g1.l09.short-past",
+                "g1.l09.modification",
+                "g1.l09.not-yet",
+                "g1.l10.comparison",
+                "g1.l10.superlative-change",
+                "g1.l10.intention",
+                "g1.l11.desire",
+                "g1.l11.examples",
+                "g1.l11.experience",
+                "g1.l12.explanation",
+                "g1.l12.advice",
+                "g1.l12.obligation"
+              ]
+            }
+          },
+          "rows": {
+            "items": {
+              "properties": {
+                "lesson": {
+                  "maximum": 12
+                },
+                "id": {
+                  "enum": [
+                    "g1.l01.identity",
+                    "g1.l01.questions",
+                    "g1.l01.possession",
+                    "g1.l02.demonstratives",
+                    "g1.l02.negation",
+                    "g1.l02.location",
+                    "g1.l03.polite-verbs",
+                    "g1.l03.object-place",
+                    "g1.l03.time-destination",
+                    "g1.l04.existence",
+                    "g1.l04.past-polite",
+                    "g1.l04.relative-place",
+                    "g1.l05.i-adjectives",
+                    "g1.l05.na-adjectives",
+                    "g1.l05.likes",
+                    "g1.l06.te-form",
+                    "g1.l06.permission",
+                    "g1.l06.sequence-reason",
+                    "g1.l07.progressive",
+                    "g1.l07.adjective-link",
+                    "g1.l07.purpose",
+                    "g1.l08.dictionary",
+                    "g1.l08.short-negative",
+                    "g1.l08.quotations",
+                    "g1.l09.short-past",
+                    "g1.l09.modification",
+                    "g1.l09.not-yet",
+                    "g1.l10.comparison",
+                    "g1.l10.superlative-change",
+                    "g1.l10.intention",
+                    "g1.l11.desire",
+                    "g1.l11.examples",
+                    "g1.l11.experience",
+                    "g1.l12.explanation",
+                    "g1.l12.advice",
+                    "g1.l12.obligation"
+                  ]
+                },
+                "relations": {
+                  "items": {
+                    "properties": {
+                      "targetId": {
+                        "enum": [
+                          "g1.l01.identity",
+                          "g1.l01.questions",
+                          "g1.l01.possession",
+                          "g1.l02.demonstratives",
+                          "g1.l02.negation",
+                          "g1.l02.location",
+                          "g1.l03.polite-verbs",
+                          "g1.l03.object-place",
+                          "g1.l03.time-destination",
+                          "g1.l04.existence",
+                          "g1.l04.past-polite",
+                          "g1.l04.relative-place",
+                          "g1.l05.i-adjectives",
+                          "g1.l05.na-adjectives",
+                          "g1.l05.likes",
+                          "g1.l06.te-form",
+                          "g1.l06.permission",
+                          "g1.l06.sequence-reason",
+                          "g1.l07.progressive",
+                          "g1.l07.adjective-link",
+                          "g1.l07.purpose",
+                          "g1.l08.dictionary",
+                          "g1.l08.short-negative",
+                          "g1.l08.quotations",
+                          "g1.l09.short-past",
+                          "g1.l09.modification",
+                          "g1.l09.not-yet",
+                          "g1.l10.comparison",
+                          "g1.l10.superlative-change",
+                          "g1.l10.intention",
+                          "g1.l11.desire",
+                          "g1.l11.examples",
+                          "g1.l11.experience",
+                          "g1.l12.explanation",
+                          "g1.l12.advice",
+                          "g1.l12.obligation"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "attention": {
+            "items": {
+              "properties": {
+                "id": {
+                  "enum": [
+                    "g1.l01.identity",
+                    "g1.l01.questions",
+                    "g1.l01.possession",
+                    "g1.l02.demonstratives",
+                    "g1.l02.negation",
+                    "g1.l02.location",
+                    "g1.l03.polite-verbs",
+                    "g1.l03.object-place",
+                    "g1.l03.time-destination",
+                    "g1.l04.existence",
+                    "g1.l04.past-polite",
+                    "g1.l04.relative-place",
+                    "g1.l05.i-adjectives",
+                    "g1.l05.na-adjectives",
+                    "g1.l05.likes",
+                    "g1.l06.te-form",
+                    "g1.l06.permission",
+                    "g1.l06.sequence-reason",
+                    "g1.l07.progressive",
+                    "g1.l07.adjective-link",
+                    "g1.l07.purpose",
+                    "g1.l08.dictionary",
+                    "g1.l08.short-negative",
+                    "g1.l08.quotations",
+                    "g1.l09.short-past",
+                    "g1.l09.modification",
+                    "g1.l09.not-yet",
+                    "g1.l10.comparison",
+                    "g1.l10.superlative-change",
+                    "g1.l10.intention",
+                    "g1.l11.desire",
+                    "g1.l11.examples",
+                    "g1.l11.experience",
+                    "g1.l12.explanation",
+                    "g1.l12.advice",
+                    "g1.l12.obligation"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

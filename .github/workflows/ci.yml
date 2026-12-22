@@ -401,3 +401,27 @@ jobs:
         if: matrix.node-version == 22
       - run: python scripts/check-prerequisite-schema.py
         if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/kanaforge
+          ref: d13ca3506da739ebf09327690d99ec623ad3fd37
+          path: .prerequisite-regression-baseline
+          persist-credentials: false
+      - run: test "$(git -C .prerequisite-regression-baseline rev-parse HEAD)" = d13ca3506da739ebf09327690d99ec623ad3fd37
+        if: matrix.node-version == 22
+      - run: node test-itinerary-parity.cjs .prerequisite-regression-baseline
+        if: matrix.node-version == 22
+      - run: node test-prerequisite-parity.cjs .prerequisite-regression-baseline
+        if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/KotobaBridge
+          ref: b7fff19ce8df92735e54db3cdb0ea7a41cbc253f
+          path: .pilot-kotobabridge-v17
+          persist-credentials: false
+      - run: test "$(git -C .pilot-kotobabridge-v17 rev-parse HEAD)" = b7fff19ce8df92735e54db3cdb0ea7a41cbc253f
+        if: matrix.node-version == 22
+      - run: node examples/stack-pilot-v17/run.cjs .pilot-kotobabridge-v17
+        if: matrix.node-version == 22
