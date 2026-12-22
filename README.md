@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — emblem of an anvil, notebook and vermilion brushstroke" width="220"></p>
 
+## 0.31.1 — Replay-safe host ledger
+
+`stackIntegration.emptyOutcomeLedger()` and `reconcileOutcomeBatch(ledger, batch, {now})` preserve canonical original outcomes and return only unseen history events. Conflicting identities fail atomically, including after reload. Host persistence and access control remain external. [Audit](docs/AUDIT-0.31.1.md).
+
 ## 0.31.0 — Portable stack integration contracts
 
 Opt-in `stackIntegration` validates versioned KotobaBridge 0.8.0

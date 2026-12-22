@@ -97,3 +97,34 @@ test('0.31 all 27 actual indexed Godot 0.8.0 handoffs preserve exact proposal an
  }
  assert.deepEqual(h,[]);assert.equal(k.assessment.profile(h,{now}).total.practiced,0);
 });
+test('0.31.1 durable replay ledger returns only new events, preserves purpose, and never mutates prior state',()=>{
+ const first=outcome(target,1),later=outcome(target,2,{ok:false,rate:'again'}),skip=outcome(target,3,{}, {event:{id:uuid(3),kind:'skip',x:target,time:3}});
+ const empty=S.emptyOutcomeLedger(),a=S.reconcileOutcomeBatch(empty,[later,first],{now});
+ assert.deepEqual(empty,S.emptyOutcomeLedger());
+ assert.deepEqual(a.events,S.normalizeOutcomeBatch([first,later],{now}).events);
+ const snapshot=JSON.parse(JSON.stringify(a.ledger)),b=S.reconcileOutcomeBatch(snapshot,[skip,later,first,skip],{now});
+ assert.equal(b.duplicates,3);assert.equal(b.events.length,1);assert.equal(b.events[0].kind,'exposure');
+ assert.equal(b.ledger.outcomes[2].event.kind,'skip');assert.deepEqual(a.ledger,snapshot);
+ const retry=S.reconcileOutcomeBatch(JSON.parse(JSON.stringify(b.ledger)),[first,later,skip],{now});
+ assert.deepEqual(retry.events,[]);assert.equal(retry.duplicates,3);assert.deepEqual(retry.ledger,b.ledger);
+ assert.deepEqual(S.reconcileOutcomeBatch(empty,[skip,later,first],{now}).ledger,b.ledger);
+});
+test('0.31.1 rejects cross-batch conflicts atomically, forged snapshots and inaccessible fields',()=>{
+ const a=outcome(target,1),stored=S.reconcileOutcomeBatch(S.emptyOutcomeLedger(),[a],{now}).ledger,prior=JSON.stringify(stored);
+ for(const changed of [{...a,purpose:'exam'},{...a,lesson:11},{...a,event:{...a.event,time:2}},
+   {...a,event:{...a.event,ok:false,rate:'again'}}]){
+   assert.throws(()=>S.reconcileOutcomeBatch(stored,[outcome(target,2),changed],{now}),/Conflicting/);
+   assert.equal(JSON.stringify(stored),prior);
+ }
+ assert.throws(()=>S.reconcileOutcomeBatch({...stored,outcomes:[a,a]},[],{now}),/Duplicate identity/);
+ assert.throws(()=>S.reconcileOutcomeBatch({...stored,learner:'private'},[],{now}),TypeError);
+ assert.throws(()=>S.reconcileOutcomeBatch(stored,[],{now:0}),TypeError);
+ let read=0;const bad={...stored};Object.defineProperty(bad,'outcomes',{enumerable:true,get(){read++;return [a]}});
+ assert.throws(()=>S.reconcileOutcomeBatch(bad,[],{now}),TypeError);assert.equal(read,0);
+});
+test('0.31.1 ledger capacity is fail-closed and no older identity is evicted',()=>{
+ const a=outcome(target,1),base={...S.emptyOutcomeLedger(),outcomes:Array.from({length:50000},(_,i)=>({...a,event:{...a.event,id:uuid(i+1)}}))};
+ const r=S.reconcileOutcomeBatch(base,[a],{now});assert.equal(r.ledger.outcomes.length,50000);assert.equal(r.events.length,0);
+ assert.throws(()=>S.reconcileOutcomeBatch(base,[outcome(target,50001)],{now}),RangeError);
+ assert.throws(()=>S.reconcileOutcomeBatch({...base,outcomes:[...base.outcomes,a]},[],{now}));
+});

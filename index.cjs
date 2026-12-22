@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.31.0';
+  const version = '0.31.1';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -2031,7 +2031,7 @@ const KanaForge = (() => {
     const probe=novelProbes.get(event.x),q=probe?.exercise??portableOrdinary.get(event.x);
     if(!q||Boolean(probe)!==(e.purpose==='holdout')||(e.purpose==='exam'&&!currentExamIds.has(q.id))||
       (q.lesson??1)>e.lesson||e.stage==='beginner'&&q.stage!=='beginner')throw new TypeError('Outcome target outside declared scope or purpose');
-    const base={id:event.id,kind:event.kind,x:event.x,time:event.time};
+    const base={id:event.id,kind:event.kind,x:event.x,time:event.time===0?0:event.time};
     if(event.kind==='answer'){
       if(Object.keys(event).length!==7||typeof event.ok!=='boolean'||typeof event.assisted!=='boolean'||
          !(event.ok?(event.assisted?event.rate==='hard':['good','easy'].includes(event.rate)):event.rate==='again'))
@@ -2062,11 +2062,41 @@ const KanaForge = (() => {
     const sorted=[...records.values()].sort((a,b)=>a.historyEvent.time-b.historyEvent.time||(a.historyEvent.id<b.historyEvent.id?-1:a.historyEvent.id>b.historyEvent.id?1:0));
     return {schemaVersion:'1.0.0',events:sorted.map(r=>r.historyEvent),duplicates};
   }
+  // Host-owned per-learner ledger: no I/O, no authorization, no silent eviction.
+  const OUTCOME_LEDGER_LIMIT=50000;
+  function emptyOutcomeLedger(){
+    return {schemaVersion:'1.0.0',kind:'outcome-ledger',outcomes:[]};
+  }
+  function reconcileOutcomeBatch(previous,batch,options={}){
+    const {now=Date.now()}=interopOptions(options,['now']);
+    if(!stackTime(now))throw new TypeError('Invalid host clock');
+    const ledger=stackExact(previous,['schemaVersion','kind','outcomes']);
+    if(ledger.schemaVersion!=='1.0.0'||ledger.kind!=='outcome-ledger')throw new TypeError('Invalid outcome ledger');
+    const records=new Map(),additions=[];let duplicates=0;
+    const identical=(a,b)=>JSON.stringify(a.envelope)===JSON.stringify(b.envelope);
+    for(const raw of interopDenseArray(ledger.outcomes,OUTCOME_LEDGER_LIMIT)){
+      const item=canonicalOutcome(raw,now),id=item.envelope.event.id;
+      if(records.has(id))throw new TypeError('Duplicate identity in persisted ledger');
+      records.set(id,item);
+    }
+    for(const raw of interopDenseArray(batch,portableLimits.outcomeBatch)){
+      const item=canonicalOutcome(raw,now),id=item.envelope.event.id,prior=records.get(id);
+      if(prior){
+        if(!identical(prior,item))throw new TypeError('Conflicting portable outcome identity');
+        duplicates++;continue;
+      }
+      if(records.size>=OUTCOME_LEDGER_LIMIT)throw new RangeError('Outcome ledger capacity exceeded');
+      records.set(id,item);additions.push(item);
+    }
+    const compare=(a,b)=>a.historyEvent.time-b.historyEvent.time||(a.historyEvent.id<b.historyEvent.id?-1:a.historyEvent.id>b.historyEvent.id?1:0);
+    return {schemaVersion:'1.0.0',ledger:{schemaVersion:'1.0.0',kind:'outcome-ledger',outcomes:[...records.values()].sort(compare).map(x=>x.envelope)},
+      events:additions.sort(compare).map(x=>x.historyEvent),duplicates};
+  }
   function contractInfo(){
     return {schemaVersion:'1.0.0',curriculum:interopCurriculum,curriculumVersion:'1.0.0',mapping:interopContextMapping(),
-      handoffVersion:'1.0.0',outcomeVersion:'1.0.0',currentExamBank:currentBank,limits:{...portableLimits}};
+      handoffVersion:'1.0.0',outcomeVersion:'1.0.0',currentExamBank:currentBank,limits:{...portableLimits,outcomeLedger:OUTCOME_LEDGER_LIMIT}};
   }
-  const stackIntegration=Object.freeze({contractInfo,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch});
+  const stackIntegration=Object.freeze({contractInfo,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch});
   return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;

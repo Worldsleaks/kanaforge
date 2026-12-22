@@ -20,7 +20,8 @@ make(2,x,'practice',{kind:'answer',ok:true,rate:'hard',assisted:true}),
 make(3,x,'exam',{kind:'answer',ok:false,rate:'again',assisted:false}),
 make(4,probe,'holdout',{kind:'answer',ok:true,rate:'easy',assisted:false}),
 make(5,probe,'holdout',{kind:'skip'}),make(6,x,'practice',{kind:'exposure'})];
-console.log(JSON.stringify({'practice-handoff':handoffs,'practice-proposal':proposals,
+const reconciled=S.reconcileOutcomeBatch(S.emptyOutcomeLedger(),outcomes,{now:100});
+console.log(JSON.stringify({'outcome-ledger':[reconciled.ledger],'outcome-reconciliation':[reconciled],'practice-handoff':handoffs,'practice-proposal':proposals,
 'learning-outcome':outcomes,'normalized-outcome-batch':[S.normalizeOutcomeBatch([...outcomes,outcomes[0]],{now:100})]}));
 """
 rows = json.loads(subprocess.check_output(["node", "-e", script], cwd=ROOT))

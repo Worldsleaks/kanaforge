@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.31.1 — 2026-12-22
+
+- Add bounded, host-owned portable outcome ledger and pure reconciliation with cross-batch UUID conflict detection, deterministic replay, explicit capacity failure and only new history events. No I/O or migration. [Audit](docs/AUDIT-0.31.1.md).
+
 ## 0.31.0 — 2026-12-22
 
 - Add opt-in portable v1 handoff, proposal and explicit learning outcome contracts, compatible with the indexed native KotobaBridge 0.8.0 adapter.
