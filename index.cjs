@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.45.1';
+  const version = '0.46.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -3144,7 +3144,67 @@ const KanaForge = (() => {
     waiting.sort((a,b)=>a.remainingMs-b.remainingMs||prerequisiteIds.get(a.id)-prerequisiteIds.get(b.id)||Number(a.skill==='production')-Number(b.skill==='production'));
     return {schemaVersion:'1.0.0',kind:'conceptual-recovery-attention',review,limit,attention:attention.slice(0,limit),waiting,limitations:[...recoveryAttentionLimitations]};
   }
-  const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan,planItinerary:cumulativeItineraryPlan,planTutor:cumulativeTutorPlan,planStudyCycle:cumulativeStudyCyclePlan,prerequisiteGraph,reviewPrerequisites,diagnoseConceptualResponse,planConceptualReinforcement,reviewConceptualRecovery,planConceptualRecoveryReview});
+  // Paired first-encounter evidence over existing isolated probe IDs. No
+  // catalogue additions, wire changes or implicit credit to other planners.
+  const transferPairs=[...scenarioProbes.values()].map(second=>{
+    const first=novelProbes.get('@kf:probe.p300.'+second.routeId);
+    if(!first||first.skill!==second.skill||first.foundation!==second.foundation||first.context!==second.context)throw Error('Incompatible transfer pair');
+    return Object.freeze({routeId:second.routeId,concept:competencyRouteConcept[second.routeId],family:second.family,lesson:second.lesson,skill:second.skill,foundation:second.foundation,context:second.context,probes:Object.freeze([first.id,second.id])});
+  });
+  const unpairedTransfer=[...novelProbes.values()].filter(p=>!transferPairs.some(q=>q.routeId===p.routeId)).map(p=>p.routeId);
+  const transferLimitations=[
+    'Six existing authored pairs, each with two distinct recorded probe IDs and situations; first recorded encounters only. Unrecorded exposure is unknown.',
+    'Both same-skill prerequisite items need clean ordinary practice and a quiet interval since the last mapped family/concept cue. Exposure, simultaneous related events, and assistance do not qualify.',
+    'Two qualifying clean first responses constitute limited paired-context evidence, not broad generalization, mastery, JLPT readiness, or a score. Repeated answers never upgrade novelty.',
+    'Read-only ledger review; no persisted data, automatic grades, reservations, or teaching credit.'
+  ];
+  function reviewContextTransfer(ledger,options){
+    const o=interopOptions(options,['now','lesson','minimumHorizon','routes']),{now,lesson=12,minimumHorizon=7}=o;
+    contextScope('beginner',lesson,now);
+    if(!assessmentHorizons.includes(minimumHorizon))throw new TypeError('Invalid transfer horizon');
+    const scope=transferPairs.filter(p=>p.lesson<=lesson),routes=o.routes===undefined?scope.map(p=>p.routeId):interopDenseArray(o.routes,6);
+    if(o.routes!==undefined&&!routes.length||new Set(routes).size!==routes.length||routes.some(r=>typeof r!=='string'||!scope.some(p=>p.routeId===r)))throw new TypeError('Invalid transfer routes');
+    const records=[...readOutcomeLedger(ledger,now).values()].sort(compareOutcomeRecords),rows=[],interval=minimumHorizon*DAY_MS;
+    for(const p of scope.filter(p=>routes.includes(p.routeId))){
+      const cueIds=strictScenarioFamilies.get(p.family),times=new Map(),states=new Map(),attempts=new Map(p.probes.map(id=>[id,{id,firstAt:null,observations:0,firstOutcome:'unseen',qualified:false,quietBeforeMs:null,reason:'unseen'}]));
+      for(const {envelope} of records){const e=envelope.event;if(!cueIds.has(e.x))continue;if(!times.has(e.time))times.set(e.time,[]);times.get(e.time).push(envelope);}
+      let lastCueAt=null;
+      const prepared=()=>states.get(p.foundation)==='clean'&&states.get(p.context)==='clean';
+      for(const [time,events] of times){
+        for(const [id,row] of attempts){
+          const matching=events.filter(q=>q.event.x===id);
+          if(!matching.length)continue;
+          if(row.observations===0){
+            row.firstAt=time;row.quietBeforeMs=lastCueAt===null?null:time-lastCueAt;
+            const e=matching[0].event;
+            row.firstOutcome=matching.length!==1?'unconfirmed':e.kind!=='answer'?'exposure':e.assisted?'assisted':e.ok?'clean':'incorrect';
+            row.reason=matching.length!==1?'conflicting-first-observation':events.length!==1?'simultaneous-related-cue':!['clean','incorrect'].includes(row.firstOutcome)?'not-independent-answer':!prepared()?'prerequisites-missing-or-unclean':row.quietBeforeMs===null||row.quietBeforeMs<interval?'quiet-interval-too-short':'qualified';
+            row.qualified=row.reason==='qualified';
+          }
+          row.observations+=matching.length;
+        }
+        // Evaluate probes before changing prerequisites; only actual clean
+        // ordinary practice is accepted. Exams/skips/exposure reset quiet
+        // time but cannot by themselves create preparation evidence.
+        for(const id of [p.foundation,p.context]){
+          const matching=events.filter(q=>q.event.x===id);
+          if(!matching.length)continue;
+          const answers=matching.filter(q=>q.purpose==='practice'&&q.event.kind==='answer');
+          if(!answers.length)continue;
+          const e=answers[0].event;
+          states.set(id,matching.length===1&&answers.length===1&&!e.assisted&&e.ok?'clean':'unclean');
+        }
+        lastCueAt=time;
+      }
+      const probes=[...attempts.values()],qualified=probes.filter(x=>x.qualified),passed=qualified.filter(x=>x.firstOutcome==='clean').length;
+      const status=qualified.length===2?(passed===2?'paired-clean':passed===1?'mixed-first-outcomes':'paired-incorrect'):qualified.length===1?'single-qualified':probes.some(x=>x.observations)?'no-qualified-first-outcome':'unseen';
+      const waitingMs=prepared()&&lastCueAt!==null?Math.max(0,interval-(now-lastCueAt)):null;
+      rows.push({routeId:p.routeId,concept:p.concept,family:p.family,lesson:p.lesson,skill:p.skill,prerequisites:{foundation:p.foundation,context:p.context,prepared:prepared()},lastCueAt,waitingMs,probes,status,qualified:qualified.length,passed});
+    }
+    const unpaired=unpairedTransfer.filter(id=>reinforcementRows.find(r=>r.id===id).lesson<=lesson);
+    return {schemaVersion:'1.0.0',kind:'paired-context-transfer-review',curriculum:interopCurriculum,lesson,asOf:now,ledgerEvents:records.length,minimumHorizon,rows,unpairedRoutes:unpaired,limitations:[...transferLimitations]};
+  }
+  const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan,planItinerary:cumulativeItineraryPlan,planTutor:cumulativeTutorPlan,planStudyCycle:cumulativeStudyCyclePlan,prerequisiteGraph,reviewPrerequisites,diagnoseConceptualResponse,planConceptualReinforcement,reviewConceptualRecovery,planConceptualRecoveryReview,reviewContextTransfer});
   const stackIntegration=Object.freeze({contractInfo,checkBridgeManifest,planCompatibleHandoff,planEditorialHandoff,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch,historyFromLedger});
   return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency,scenarioAssessment,grammarAdaptive,cumulativeEvidence});
 })();

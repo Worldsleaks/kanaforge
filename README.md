@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.46.0 — Paired contextual transfer evidence
+
+Six existing isolated two-context probe pairs, independent qualifying first encounters, same-skill prerequisites and 1/7/30-day family quiet intervals; repetitions cannot upgrade novelty. Two unpaired routes excluded from paired evidence. [Contract](docs/CONTEXT-TRANSFER.md).
+
 ## 0.45.1 — Retention audit and relapse prevention
 
 Resolve conflicting evidence separately for each affected anchor; use strict known cue families and a bounded read-only recovery review plan. Distinguish correction, delayed checking, renewed difficulty, and quiet waiting. 240 synthetic histories and integration pilot 19. [Contract](docs/CONCEPTUAL-RECOVERY.md) · [Audit](docs/AUDIT-0.45.1.md).

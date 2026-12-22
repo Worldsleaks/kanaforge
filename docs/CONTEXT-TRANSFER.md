@@ -1,0 +1,7 @@
+# Paired contextual transfer v1
+
+`cumulativeEvidence.reviewContextTransfer(ledger,{now,lesson:12,minimumHorizon:7,routes:['distance']})`. Explicit safe clock, scope 1–12, 1/7/30 days, optional route selection. Canonical portable ledger only; no new probe IDs, grading, scheduling or write. Report schema `schemas/paired-context-transfer-v1.schema.json`.
+
+Six existing isolated p300/p340 pairs compare first recorded encounters in distinct authored situations within the same route and skill. The two routes lacking a second probe are reported as unpaired, not scored. A pair is not equivalent to a standardized transfer test. Clean ordinary practice on the two explicit same-skill prerequisite items must precede each qualified probe, and no known associated cue may occur in the selected quiet interval. Every mapped family/concept event, including cues on other routes, resets the interval. Any prior encounter consumes novelty; simultaneous encounters, assistance, exposure, conflicting observations, unprepared or premature probes do not count as qualified. Later repetitions cannot repair a first outcome. Either order is allowed, and a qualified wrong answer is recorded as such. Counts remain distinct per route and skill; two clean qualified outcomes constitute limited paired-context evidence, not mastery.
+
+No response text, identity, raw ledger or inferred learning credit. Preparation status reflects recorded ordinary practice, not comprehensive skill. Unrecorded exposure is unknown. Results are synthetic engineering tests; no human generalization study.

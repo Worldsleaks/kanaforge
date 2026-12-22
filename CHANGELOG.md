@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.46.0 — 2026-12-23
+
+- Six existing isolated two-context probe pairs, independent qualifying first encounters, same-skill prerequisites and 1/7/30-day family quiet intervals; repetitions cannot upgrade novelty. Two unpaired routes excluded from paired evidence.
+
 ## 0.45.1 — 2026-12-23
 
 - Resolve conflicting evidence separately for each affected anchor; use strict known cue families and a bounded read-only recovery review plan. Distinguish correction, delayed checking, renewed difficulty, and quiet waiting. 240 synthetic histories and integration pilot 19.

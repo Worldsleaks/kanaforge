@@ -523,3 +523,18 @@ jobs:
         if: matrix.node-version == 22
       - run: node examples/stack-pilot-v19/run.cjs .pilot-kotobabridge-v19
         if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/kanaforge
+          ref: 4f52da0d66273a09ccf5966d6d137d4ac3ec2598
+          path: .transfer-baseline
+          persist-credentials: false
+      - run: test "$(git -C .transfer-baseline rev-parse HEAD)" = 4f52da0d66273a09ccf5966d6d137d4ac3ec2598
+        if: matrix.node-version == 22
+      - run: node test-transfer-legacy-parity.cjs .transfer-baseline
+        if: matrix.node-version == 22
+      - run: python scripts/build-context-transfer-schema.py --check
+        if: matrix.node-version == 22
+      - run: python scripts/check-context-transfer-schema.py
+        if: matrix.node-version == 22
