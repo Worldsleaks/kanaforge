@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.33.0 — 2026-12-22
+
+- Add isolated offline acceptance pilot II pinned to KotobaBridge 0.9.2: ten independently authored scenarios, seven linked and three intentionally empty; actual Godot fixtures and reader proposal parity.
+- Synthetic single-writer snapshot fixture validates canonical bounded bytes; test process interruption before writing, before replacement and after commit, idempotent retry, conflicting batches, corruption and missing state.
+- Preserve the previous pinned pilot, all content, assessment, wire contracts, grading and scheduler. No new runtime storage or app integration. [Audit](docs/AUDIT-0.33.0.md).
+
 ## 0.32.1 — 2026-12-22
 
 - Require explicit unassisted evidence consistently across the opt-in competency view, including context and holdout prerequisites, without changing standalone historical evaluators.

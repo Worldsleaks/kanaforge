@@ -1,14 +1,14 @@
 # Proposed Japanese learning stack integration roadmap
 
-Status: Gate A engine contracts implemented in KotobaBridge 0.9.1 and KanaForge 0.32.1. Host integration still requires separate approval.
+Status: Gate A engine contracts implemented in KotobaBridge 0.9.2 and KanaForge 0.33.0. Host integration still requires separate approval.
 No application deployment or migration is authorized by this document.
 
 ## Current baseline
 
 | Component | State |
 | --- | --- |
-| KotobaBridge | 0.9.1, local linguistic analysis, opt-in grammar frames, indexed Godot pack and strict portable v1 handoff |
-| KanaForge | 0.32.1, standalone pedagogy/assessment engine, versioned contracts, host replay ledger and separate unified competence evidence |
+| KotobaBridge | 0.9.2, local linguistic analysis, opt-in grammar frames, indexed Godot pack and strict portable v1 handoff |
+| KanaForge | 0.33.0, standalone pedagogy/assessment engine, versioned contracts, host replay ledger and separate unified competence evidence |
 | Hikari | 4.0.0 frozen pending user validation; embeds KotobaBridge 0.4.0 and KanaForge 0.23.0 |
 | Nihongo Life | Standalone Godot development; native pack infrastructure exists in KotobaBridge but actual game integration is not validated |
 | Supabase | Hikari authentication and optional canonical history synchronization |
@@ -94,3 +94,11 @@ Godot fixture against a reader handoff, tests canonical grading and ledger
 reload/replay, and demonstrates separate recall/holdout evidence.
 This is a technical test, not a real learner efficacy study or a live
 application integration. Gate B and C still require explicit app approval.
+
+## Isolated synthetic pilot II — implemented
+
+[STACK-PILOT-V2.md](STACK-PILOT-V2.md) pins KotobaBridge 0.9.2, extends the
+reader/native acceptance circuit to ten original everyday scenarios and
+exercises three separate process interruptions and retry boundaries in a
+temporary single-writer fixture. No app, real learner, concurrency or
+production migration approval follows from these checks.

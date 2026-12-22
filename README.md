@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.33.0 — Offline integration acceptance pilot II
+
+Ten reviewed everyday scenarios pinned to KotobaBridge 0.9.2 compare actual native Godot handoffs with reader handoffs and correlated proposals. A synthetic single-writer fixture tests process interruption before writing, before rename and after commit; replays, conflicts, corruption and missing snapshots fail safely. Existing grading, content, scheduler, public contracts and competence evidence are unchanged. [Pilot](docs/STACK-PILOT-V2.md) · [Audit](docs/AUDIT-0.33.0.md).
+
 ## 0.32.1 — Evidence consistency and offline integration pilot
 
 Unified competency evidence requires explicit unassisted observations throughout foundation, context and holdout prerequisites; standalone historical evaluators are unchanged. `stackIntegration.historyFromLedger` reconstructs cumulative history rather than a replay delta. The isolated pilot exercises KotobaBridge 0.9.1 reader/native handoffs, canonical grading, durable synthetic snapshot reload, duplicate/conflict handling and delayed recall/holdout evidence. [Pilot](docs/STACK-PILOT.md) · [Audit](docs/AUDIT-0.32.1.md).

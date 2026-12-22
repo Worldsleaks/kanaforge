@@ -1,0 +1,12 @@
+[
+  {"id":"station.question","text":"駅はどこですか。","frame":"location-question","surface":"どこ","concepts":["g1.l02.location"],"lesson":2},
+  {"id":"home.object","text":"これは私の自転車です。","frame":"nominal-link","surface":"これ","concepts":["g1.l02.demonstratives"],"lesson":2},
+  {"id":"library.action","text":"図書館で本を読みます。","frame":"action-location","surface":"読みます","concepts":["g1.l03.polite-verbs"],"lesson":3},
+  {"id":"school.past","text":"学校へ行きました。","frame":"destination","surface":"行きました","concepts":["g1.l04.past-polite"],"lesson":4},
+  {"id":"shop.adjective","text":"これは新しい時計です。","frame":"i-adjective-noun","surface":"新しい","concepts":["g1.l05.i-adjectives"],"lesson":5},
+  {"id":"classroom.existence","text":"学校に机があります。","frame":"existence-inanimate","surface":"あります","concepts":["g1.l03.polite-verbs","g1.l04.existence"],"lesson":4},
+  {"id":"garden.adjective","text":"これはきれいな花です。","frame":"na-adjective-noun","surface":"きれい","concepts":["g1.l05.na-adjectives"],"lesson":5},
+  {"id":"cafe.ambiguous","text":"はしを食べます。","frame":null,"surface":null,"concepts":[],"lesson":3},
+  {"id":"thanks.no-link","text":"ありがとうございます。","frame":null,"surface":null,"concepts":[],"lesson":2},
+  {"id":"reading.quote","text":"｢例。私は学生です。終｣","frame":null,"surface":null,"concepts":[],"lesson":2}
+]
