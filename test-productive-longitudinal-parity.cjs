@@ -1,6 +1,6 @@
 'use strict';
 const a=require('node:assert/strict'),path=require('node:path'),k=require('./index.cjs'),old=require(path.resolve(process.argv[2],'index.cjs')),S=k.stackIntegration,P=k.productiveAssessment,D=86400000,T=200*D;
-a.equal(old.version,'0.48.0');a.equal(k.version,'0.49.0');a.deepEqual(P.catalogue(),old.productiveAssessment.catalogue());a.deepEqual(P.auditCatalogue(),old.productiveAssessment.auditCatalogue());
+a.equal(old.version,'0.48.0');a.equal(k.version,'0.49.1');a.deepEqual(P.catalogue(),old.productiveAssessment.catalogue());a.deepEqual(P.auditCatalogue(),old.productiveAssessment.auditCatalogue());
 const rows=P.reviewLongitudinal(S.emptyOutcomeLedger(),{now:T}).rows,good={ok:true,rate:'good',assisted:false},wrong={ok:false,rate:'again',assisted:false},help={ok:true,rate:'hard',assisted:true};
 for(let i=0;i<240;i++){
  const r=rows[i%4],d=[1,7,30][i%3],opts={now:T,minimumHorizon:d,routes:[r.routeId]},start=T-150*D,events=[],ids=r.probes.map(p=>p.id),seq=i%2?ids:ids.slice().reverse();

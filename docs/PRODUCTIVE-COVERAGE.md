@@ -17,3 +17,22 @@ and 1/7/30-day mapped cue gaps, including known exact answer overlap. Horizons
 are nested and elapsed clean span is not elapsed time without study.
 Unrecorded exposure and empirical task difficulty are unknown. No mastery score
 or assessment equivalence claim. Schema: `schemas/productive-coverage-v1.schema.json`.
+
+## 0.49.1 audit
+`productiveCoverage.auditCatalogue()` returns explicit covered and uncovered
+curriculum concepts, route cue counts, directed other-route probe cue links
+and authored class contrasts (never psychometric difficulty estimates).
+`productiveCoverage.audit(ledger,{now,lesson,minimumHorizon,routes,minimumSpanDays=30})`
+uses the stability rule from the legacy longitudinal audit over the expanded
+review: 7/30/90-day elapsed span, independent freshness at 30 days, unresolved
+later conflict/difficulty and finite unseen contexts. Read-only.
+The cue map now also includes cases where a target spelling is a normalized
+substring of another ordinary or holdout prompt, choice label or order token.
+This intentionally errs toward protecting novelty and may overblock. It does
+not infer actual memorization and does not exhaustively scan explanations,
+hints, paraphrases or unlogged exposure. Reservations of new IDs protect their
+known cues in the existing adaptive/coordinated planners; old IDs and prior
+denominators remain intact. The widened cue screening applies to the combined
+coverage report, not retroactively to the old longitudinal report.
+Schemas: `schemas/productive-coverage-audit-v1.schema.json` and
+`schemas/productive-coverage-catalogue-v1.schema.json`.

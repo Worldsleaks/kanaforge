@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.49.0';
+  const version = '0.49.1';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -2585,7 +2585,7 @@ const KanaForge = (() => {
       return d?.enumerable&&Object.hasOwn(d,'value')&&stackTime(d.value)&&d.value<=now?{reason:'due',due:d.value}:null;
   }
   function grammarAdaptivePlanFromRows(rows,{stage,lesson,now,reviews,limit,newLimit,blocked}){
-    const holdoutConcepts=new Set();blocked=new Set(blocked);for(const id of [...blocked]){const probe=findHoldout(id);if(probe)holdoutConcepts.add(competencyRouteConcept[probe.routeId]);if(productiveProbes.has(id))for(const cue of productiveCueFamilyIds.get(probe.family))blocked.add(cue);}
+    const holdoutConcepts=new Set();blocked=new Set(blocked);for(const id of [...blocked]){const probe=findHoldout(id);if(probe)holdoutConcepts.add(competencyRouteConcept[probe.routeId]);if(productiveProbes.has(id))for(const cue of productiveCueFamilyIds.get(probe.family))blocked.add(cue);if(expandedProbes.has(id))for(const cue of expandedCueIds.get(probe.family))blocked.add(cue);}
     const cmp=(a,b)=>a<b?-1:a>b?1:0;
     const pool=[];
     for(const row of rows){
@@ -2715,7 +2715,7 @@ const KanaForge = (() => {
     const reservations=interopDenseArray(reserved,10000);
     if(reservations.some(id=>!identifier(id)||/[^A-Za-z0-9_@.:-]/u.test(id)))throw new TypeError('Invalid cumulative reservations');
     const blocked=new Set(reservations.filter(id=>strictEvidenceKnown.has(id))),history=historyFromLedger(ledger,{now}),scope={stage,lesson,now};
-    const risk=p=>new Set([...(holdoutFamilyIds.get(p.family)||[]),...(strictCueIds.get(competencyRouteConcept[p.routeId])||[]),...(strictScenarioFamilies.get(p.family)||[]),...(productiveProbes.has(p.id)?productiveCueFamilyIds.get(p.family):[])]);
+    const risk=p=>new Set([...(holdoutFamilyIds.get(p.family)||[]),...(strictCueIds.get(competencyRouteConcept[p.routeId])||[]),...(strictScenarioFamilies.get(p.family)||[]),...(productiveProbes.has(p.id)?productiveCueFamilyIds.get(p.family):[]),...(expandedProbes.has(p.id)?expandedCueIds.get(p.family):[])]);
     // A held-out reservation protects the full related concept/family even
     // when it is not eligible or selected by the current planner.
     for(const id of [...blocked]){
@@ -3427,16 +3427,27 @@ const KanaForge = (() => {
     if(!keys.size||[...keys].some(k=>!k||prompt.includes(k)||expandedAnswerUse.has(k)))throw Error('Expanded answer overlap or leak');
     for(const key of keys)expandedAnswerUse.set(key,p.id);
   }
+  // The initial exact-answer audit misses a different question whose
+  // visible prompt/choice contains the target form (e.g. おきる in an
+  // unrelated short-negative prompt). Screen authored presentation text,
+  // not learner response text; conservative substring risks, not parsing.
+  const expandedPresentation=new Map([...portableOrdinary,...expandedAllProbes.map(p=>[p.id,p.exercise])].map(([id,q])=>[
+    id,[q.prompt,...(q.options??[]).map(o=>o.label),...(q.tokens??[]).map(o=>o.label)].map(x=>normalizeResponse(x,'ja')).filter(Boolean)
+  ]));
+  const expandedRiskStats=new Map(),keySources=[...ordinaryKeys,...expandedKeys];
   for(const r of expandedAllRoutes){
-    const base=longitudinalCueIds.get(r.family)??strictCueIds.get(r.concept),ids=new Set([...base,r.foundation,r.context,...r.probes]);
-    for(const id of r.probes)for(const [other,keys] of [...ordinaryKeys,...expandedKeys]){
-      if([...expandedKeys.get(id)].some(key=>keys.has(key)))ids.add(other);
-    }
+    const base=new Set([...(longitudinalCueIds.get(r.family)??strictCueIds.get(r.concept)),r.foundation,r.context,...r.probes]);
+    const exact=new Set(),visible=new Set(),targetKeys=new Set(r.probes.flatMap(id=>[...expandedKeys.get(id)]));
+    for(const [other,keys] of keySources)if([...targetKeys].some(key=>keys.has(key)))exact.add(other);
+    for(const [other,texts] of expandedPresentation)if(texts.some(text=>[...targetKeys].some(key=>text.includes(key))))visible.add(other);
+    const original=new Set([...base,...exact]),ids=new Set([...original,...visible]);
     expandedCueIds.set(r.family,ids);
+    expandedRiskStats.set(r.routeId,{mappedCueCount:base.size,exactAnswerCueCount:exact.size,visibleTextCueCount:visible.size,
+      addedVisibleCueCount:[...visible].filter(id=>!original.has(id)).length,totalCueCount:ids.size});
   }
   const expandedLimitations=[
     'Seven productive routes, 24 distinct holdout IDs across four generations; only nine new authored probes. Older report denominators remain unchanged.',
-    'Each new route has two distinct same-skill productive prerequisites, a first recorded encounter and 1/7/30-day known cue gaps. Exact answer overlap is a conservative exposure risk, not proof of memorization.',
+    'Each new route has two distinct same-skill productive prerequisites, immutable first encounters and 1/7/30-day known cue gaps including exact answers and conservative visible prompt/choice/token overlaps.',
     'The horizon counts are nested; no score, mastery, psychometric equivalence, automatic practice credit or schedule. Unknown exposures remain unknown.'
   ];
   function coverageCatalogue(){
@@ -3455,18 +3466,34 @@ const KanaForge = (() => {
   function coverageReview(ledger,options){
     return reviewLongitudinalSet(ledger,options,expandedAllRoutes,expandedCueIds,'productive-coverage-review',expandedLimitations);
   }
-  const productiveCoverage=Object.freeze({catalogue:coverageCatalogue,question:coverageQuestion,grade:coverageGrade,review:coverageReview});
+  function coverageCatalogueAudit(){
+    const covered=new Set(expandedAllRoutes.map(r=>r.concept));
+    const rows=expandedAllRoutes.map(r=>{
+      const probes=r.probes.map(id=>findHoldout(id)),fresh=probes.filter(p=>expandedProbes.has(p.id)),ids=expandedCueIds.get(r.family);
+      return {routeId:r.routeId,concept:r.concept,lesson:r.lesson,contexts:probes.length,newContexts:fresh.length,
+        comparison:fresh.length?'cross-class-editorial':'legacy-editorial',difficulty:'not-calibrated',
+        verbClasses:[...new Set(fresh.map(p=>p.verbClass))],...expandedRiskStats.get(r.routeId),
+        otherRouteCues:expandedAllRoutes.filter(q=>q.routeId!==r.routeId&&q.probes.some(id=>ids.has(id))).map(q=>q.routeId)};
+    });
+    return {schemaVersion:'1.0.0',kind:'productive-coverage-catalogue-audit',coveredConcepts:curriculumIndex.filter(c=>covered.has(c.id)).map(c=>c.id),
+      uncoveredConcepts:curriculumIndex.filter(c=>!covered.has(c.id)).map(c=>c.id),rows,limitations:[
+        'Authored coverage only: seven concepts within the current beginner curriculum, not calibrated JLPT coverage or equal difficulty. New routes vary lexical items and conjugation classes.',
+        'Exact accepted text and visible normalized prompt/choice/token substrings are conservative known cues. Substrings may overblock; hints, explanations, unlogged exposure and paraphrases are not exhaustively detected.',
+        'Directed other-route cue associations are not interchangeable competencies. Counts contain no answer strings or prompts and grant no credit.'
+      ]};
+  }
+  const productiveCoverage=Object.freeze({catalogue:coverageCatalogue,question:coverageQuestion,grade:coverageGrade,review:coverageReview,audit:coverageAudit,auditCatalogue:coverageCatalogueAudit});
   const longitudinalAuditLimitations=[
     'Stability is a bounded observation rule, not inferred durable mastery: at least two distinct qualified first successes, a requested elapsed span, and latest independent evidence no older than 30 days.',
     'Unresolved later conflicts, later incorrect or assisted productive probe responses and mixed first outcomes remain visible; a repeat cannot erase them or renew independent evidence.',
     'Recommendations are advisory only. Existing unseen IDs are finite; no new context is synthesized, reserved or scheduled. Recompute from the current canonical ledger.'
   ];
-  function auditProductiveLongitudinal(ledger,options){
+  function auditLongitudinalSet(ledger,options,reviewFn,cueMap,kind){
     const o=interopOptions(options,['now','lesson','minimumHorizon','routes','minimumSpanDays']),{minimumSpanDays=30,...reviewOptions}=o;
     if(![7,30,90].includes(minimumSpanDays))throw new TypeError('Invalid longitudinal span');
-    const review=reviewProductiveLongitudinal(ledger,reviewOptions),records=[...readOutcomeLedger(ledger,review.asOf).values()].sort(compareOutcomeRecords);
+    const review=reviewFn(ledger,reviewOptions),records=[...readOutcomeLedger(ledger,review.asOf).values()].sort(compareOutcomeRecords);
     const rows=review.rows.map(row=>{
-      const ids=new Set(row.probes.map(p=>p.id)),family=longitudinalCueIds.get(row.family),times=new Map();
+      const ids=new Set(row.probes.map(p=>p.id)),family=cueMap.get(row.family),times=new Map();
       for(const {envelope} of records){
         const e=envelope.event;if(row.lastCleanAt===null||e.time<=row.lastCleanAt||!family.has(e.x))continue;
         if(!times.has(e.time))times.set(e.time,[]);times.get(e.time).push(e);
@@ -3497,7 +3524,13 @@ const KanaForge = (() => {
       const action=!row.prerequisites.prepared?'refresh-prerequisites':status==='later-conflict'?'clarify-later-conflict':status==='later-difficulty'||status==='mixed-first-outcomes'||status==='qualified-errors-only'?'review-recorded-difficulty':status==='spaced-clean-evidence'?'spaced-evidence-observed':!unseen?'new-authored-context-needed':row.waitingMs!==0?'preserve-quiet-window':'eligible-unseen-context';
       return {routeId:row.routeId,independentAgeMs,unseen,repeatObservations,laterConflictGroups,laterDifficultyObservations,lastLaterIssueAt,status,action};
     });
-    return {schemaVersion:'1.0.0',kind:'productive-longitudinal-audit',review,minimumSpanDays,freshnessDays:30,rows,limitations:[...longitudinalAuditLimitations]};
+    return {schemaVersion:'1.0.0',kind,review,minimumSpanDays,freshnessDays:30,rows,limitations:[...longitudinalAuditLimitations]};
+  }
+  function auditProductiveLongitudinal(ledger,options){
+    return auditLongitudinalSet(ledger,options,reviewProductiveLongitudinal,longitudinalCueIds,'productive-longitudinal-audit');
+  }
+  function coverageAudit(ledger,options){
+    return auditLongitudinalSet(ledger,options,coverageReview,expandedCueIds,'productive-coverage-audit');
   }
   const productiveAssessment=Object.freeze({catalogue:productiveCatalogue,question:productiveQuestion,grade:productiveGrade,review:productiveReview,plan:productivePlan,auditCatalogue:productiveCatalogueAudit,reviewLongitudinal:reviewProductiveLongitudinal,auditLongitudinal:auditProductiveLongitudinal});
   const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan,planItinerary:cumulativeItineraryPlan,planTutor:cumulativeTutorPlan,planStudyCycle:cumulativeStudyCyclePlan,prerequisiteGraph,reviewPrerequisites,diagnoseConceptualResponse,planConceptualReinforcement,reviewConceptualRecovery,planConceptualRecoveryReview,reviewContextTransfer,auditContextTransfer});

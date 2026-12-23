@@ -641,3 +641,33 @@ jobs:
         if: matrix.node-version == 22
       - run: python scripts/check-productive-coverage-schema.py
         if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/kanaforge
+          ref: 9f8167b0681921cd053dc350f98e6ec179aa6c5f
+          path: .productive-coverage-baseline
+          persist-credentials: false
+      - run: test "$(git -C .productive-coverage-baseline rev-parse HEAD)" = 9f8167b0681921cd053dc350f98e6ec179aa6c5f
+        if: matrix.node-version == 22
+      - run: node test-productive-coverage-parity.cjs .productive-coverage-baseline
+        if: matrix.node-version == 22
+      - run: python scripts/build-productive-coverage-audit-schema.py --check
+        if: matrix.node-version == 22
+      - run: python scripts/check-productive-coverage-audit-schema.py
+        if: matrix.node-version == 22
+      - run: python scripts/build-productive-coverage-catalogue-schema.py --check
+        if: matrix.node-version == 22
+      - run: python scripts/check-productive-coverage-catalogue-schema.py
+        if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/KotobaBridge
+          ref: 58f8a33ed1fdc15178a710c176e26ad076759d58
+          path: .pilot-kotobabridge-v23
+          persist-credentials: false
+      - run: test "$(git -C .pilot-kotobabridge-v23 rev-parse HEAD)" = 58f8a33ed1fdc15178a710c176e26ad076759d58
+        if: matrix.node-version == 22
+      - run: node examples/stack-pilot-v23/run.cjs .pilot-kotobabridge-v23
+        if: matrix.node-version == 22
