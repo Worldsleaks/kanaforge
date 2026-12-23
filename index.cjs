@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.47.1';
+  const version = '0.48.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -3350,7 +3350,43 @@ const KanaForge = (() => {
       'No answer strings, prompt text, empirical difficulty estimate or learner credit. Audit is for host/editorial use, not a question presentation.'
     ]};
   }
-  const productiveAssessment=Object.freeze({catalogue:productiveCatalogue,question:productiveQuestion,grade:productiveGrade,review:productiveReview,plan:productivePlan,auditCatalogue:productiveCatalogueAudit});
+  // Cross-generation review: the legacy pair APIs remain unchanged.
+  const longitudinalRoutes=productivePairs.map(r=>{
+    const candidates=allHoldoutProbes().filter(q=>q.routeId===r.routeId&&q.skill==='production');
+    if(candidates.some(q=>q.foundation!==r.foundation||q.context!==r.context||q.family!==r.family||q.lesson!==r.lesson)||new Set(candidates.map(q=>q.id)).size!==candidates.length)throw Error('Incompatible longitudinal probes');
+    return {...r,probes:candidates.map(q=>q.id)};
+  });
+  const longitudinalCueIds=new Map();
+  for(const r of longitudinalRoutes){
+    const ids=new Set(productiveCueFamilyIds.get(r.family));
+    for(const id of r.probes){
+      const keys=normalizedKeys(findHoldout(id).exercise);
+      for(const [other,answers] of [...ordinaryKeys,...olderKeys])if([...keys].some(key=>answers.has(key)))ids.add(other);
+    }
+    longitudinalCueIds.set(r.family,ids);
+  }
+  const longitudinalLimitations=[
+    'Fifteen existing production probe IDs across four routes and three generations. Distinct first recorded encounters only; repeated success cannot restore novelty.',
+    'Every qualifying first answer requires clean same-skill prerequisites and a recorded 1, 7 or 30 day quiet interval since mapped cues, including known exact answer overlaps. Unrecorded exposure is unknown.',
+    'Horizon counts are nested, not additive. Clean span is elapsed time between distinct qualified first successes, not an uninterrupted retention interval. No calibrated difficulty, mastery, JLPT score, learning credit or scheduling.'
+  ];
+  function summarizeLongitudinal(probes,days){
+    const eligible=probes.filter(p=>p.qualifiedHorizons.includes(days)),clean=eligible.filter(p=>p.firstOutcome==='clean');
+    const firstCleanAt=clean.length?Math.min(...clean.map(p=>p.firstAt)):null,lastCleanAt=clean.length?Math.max(...clean.map(p=>p.firstAt)):null;
+    return {days,qualified:eligible.length,passed:clean.length,firstCleanAt,lastCleanAt,cleanSpanMs:firstCleanAt===null?null:lastCleanAt-firstCleanAt};
+  }
+  function reviewProductiveLongitudinal(ledger,options){
+    const review=reviewPairedTransfer(ledger,options,longitudinalRoutes,4,longitudinalCueIds);
+    const rows=review.rows.map(({status,qualified,passed,probes,...row})=>{
+      const annotated=probes.map(p=>({...p,generation:p.id.split('.')[1],qualifiedHorizons:['qualified','quiet-interval-too-short'].includes(p.reason)&&p.quietBeforeMs!==null?assessmentHorizons.filter(d=>p.quietBeforeMs>=d*DAY_MS):[]}));
+      const horizons=assessmentHorizons.map(d=>summarizeLongitudinal(annotated,d)),selected=horizons.find(h=>h.days===review.minimumHorizon);
+      const {days,...summary}=selected;
+      return {...row,probes:annotated,horizons,...summary,observed:annotated.filter(p=>p.observations>0).length,
+        status:qualified===0?'no-qualified':passed===0?'qualified-errors-only':passed!==qualified?'mixed-qualified':passed===1?'single-clean':'multiple-clean'};
+    });
+    return {schemaVersion:'1.0.0',kind:'productive-longitudinal-review',curriculum:interopCurriculum,...review,rows,limitations:[...longitudinalLimitations]};
+  }
+  const productiveAssessment=Object.freeze({catalogue:productiveCatalogue,question:productiveQuestion,grade:productiveGrade,review:productiveReview,plan:productivePlan,auditCatalogue:productiveCatalogueAudit,reviewLongitudinal:reviewProductiveLongitudinal});
   const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan,planItinerary:cumulativeItineraryPlan,planTutor:cumulativeTutorPlan,planStudyCycle:cumulativeStudyCyclePlan,prerequisiteGraph,reviewPrerequisites,diagnoseConceptualResponse,planConceptualReinforcement,reviewConceptualRecovery,planConceptualRecoveryReview,reviewContextTransfer,auditContextTransfer});
   const stackIntegration=Object.freeze({contractInfo,checkBridgeManifest,planCompatibleHandoff,planEditorialHandoff,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch,historyFromLedger});
   return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency,scenarioAssessment,productiveAssessment,grammarAdaptive,cumulativeEvidence});

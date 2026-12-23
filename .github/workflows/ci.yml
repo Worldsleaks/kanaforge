@@ -607,3 +607,7 @@ jobs:
         if: matrix.node-version == 22
       - run: node examples/stack-pilot-v21/run.cjs .pilot-kotobabridge-v21
         if: matrix.node-version == 22
+      - run: python scripts/build-productive-longitudinal-schema.py --check
+        if: matrix.node-version == 22
+      - run: python scripts/check-productive-longitudinal-schema.py
+        if: matrix.node-version == 22

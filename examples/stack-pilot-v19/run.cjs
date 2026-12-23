@@ -1,6 +1,6 @@
 'use strict';
 const a=require('node:assert/strict'),path=require('node:path'),k=require('../../index.cjs'),S=k.stackIntegration,E=k.cumulativeEvidence,D=86400000,T=60*D;
-const kb=require(path.resolve(process.argv[2],'src','bridge.cjs'));a.equal(k.version,'0.47.1');a.equal(kb.VERSION,'0.21.1');
+const kb=require(path.resolve(process.argv[2],'src','bridge.cjs'));a.equal(k.version,'0.48.0');a.equal(kb.VERSION,'0.21.1');
 const source={schemaVersion:'1.0.0',passageId:'studio.'+'a'.repeat(48),turns:[{id:'a',speaker:'a',text:'学生だ。 学生です。 学生ですか。'}]},report=kb.analyzeGrammarRegister(source);
 a.equal(report.turns[0].sentences[0].form.register,'plain');a.equal(report.turns[0].sentences[1].form.register,'polite');a.deepEqual(report.turns[0].sentences[2].alternatives,[]);
 a.deepEqual(kb.consumerManifest().mapping,S.contractInfo().mapping);a.equal(S.planEditorialHandoff(report,kb.consumerManifest(),{engineVersion:kb.VERSION,now:T,lesson:12}).reason,'invalid-handoff');

@@ -1,6 +1,6 @@
 'use strict';
 const a=require('node:assert/strict'),path=require('node:path'),k=require('../../index.cjs'),S=k.stackIntegration,E=k.cumulativeEvidence,T=60*86400000;
-const kb=require(path.resolve(process.argv[2],'src','bridge.cjs'));a.equal(k.version,'0.47.1');a.equal(kb.VERSION,'0.20.1');
+const kb=require(path.resolve(process.argv[2],'src','bridge.cjs'));a.equal(k.version,'0.48.0');a.equal(kb.VERSION,'0.20.1');
 const source={schemaVersion:'1.0.0',passageId:'studio.'+'a'.repeat(48),turns:[{id:'a',speaker:'a',text:'写真をとります。 はしです。'}]},report=kb.disambiguateContext(source);
 a.equal(report.turns[0].sentences[0].reviews[0].preferredId,'kb.lex.toru-photo');a.equal(report.turns[0].sentences[1].reviews[0].preferredId,null);
 a.deepEqual(kb.consumerManifest().mapping,S.contractInfo().mapping);a.equal(S.planEditorialHandoff(report,kb.consumerManifest(),{engineVersion:kb.VERSION,now:T,lesson:12}).reason,'invalid-handoff');

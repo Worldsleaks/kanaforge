@@ -1,6 +1,6 @@
 'use strict';
 const a=require('node:assert/strict'),path=require('node:path'),k=require('./index.cjs'),old=require(path.resolve(process.argv[2],'index.cjs')),S=k.stackIntegration,E=k.cumulativeEvidence,D=86400000,T=200*D;
-a.equal(old.version,'0.45.0');a.equal(k.version,'0.47.1');
+a.equal(old.version,'0.45.0');a.equal(k.version,'0.48.0');
 const concepts=k.grammarAdaptive.catalogue(),good={ok:true,rate:'good',assisted:false},wrong={ok:false,rate:'again',assisted:false},help={ok:true,rate:'hard',assisted:true};
 let seed=0x451;const rand=n=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)>>>8)%n;let validations=0,relapses=0,waiting=0;
 for(let i=0;i<240;i++){

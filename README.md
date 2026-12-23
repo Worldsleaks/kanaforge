@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.48.0 — Longitudinal productive evidence
+
+Fifteen existing production probes across four routes and three generations, nested 1/7/30-day horizons, immutable first encounters and elapsed clean-evidence spans; no new probe IDs, grades or denominators. [Contract](docs/PRODUCTIVE-LONGITUDINAL.md).
+
 ## 0.47.1 — Productive comparability and contamination audit
 
 Strict NFC single-form grading, 4 authored pair comparisons, exact-answer overlap catalogue and cue protection; eight ordinary overlaps already mapped, no older-probe answer overlaps. 240 synthetic histories and pilot 21. [Contract](docs/PRODUCTIVE-TRANSFER.md) · [Audit](docs/AUDIT-0.47.1.md).

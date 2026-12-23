@@ -2,7 +2,7 @@
 // Local original synthetic source and simulated actual grades, never Studio data.
 const a=require('node:assert/strict'),path=require('node:path'),k=require('../../index.cjs'),S=k.stackIntegration,E=k.cumulativeEvidence,D=86400000,T=40*D;
 const kb=require(path.resolve(process.argv[2],'src','bridge.cjs')),old=require(path.resolve(process.argv[3],'src','bridge.cjs'));
-a.equal(k.version,'0.47.1');a.equal(kb.VERSION,'0.14.1');a.equal(old.VERSION,'0.14.0');
+a.equal(k.version,'0.48.0');a.equal(kb.VERSION,'0.14.1');a.equal(old.VERSION,'0.14.0');
 const source={schemaVersion:'1.0.0',packId:'studio.'+'c'.repeat(48),lines:[{id:'line',text:'図書館はどこですか。'}]},p=kb.buildEditorialPacket(source),prior=old.buildEditorialPacket(source);
 const hint=p.pack.lines[0].hints.find(h=>h.surface==='どこ'),selections=[{matchIndex:hint.index,candidateIndex:0}],c={schemaVersion:'1.0.0',packetDigest:p.packetDigest,selections,requestId:'00000000-0000-4000-8000-000000000001',createdAt:T};
 const h=kb.editorialHandoff(source,c);a.deepEqual(h,old.editorialHandoff(source,{...c,packetDigest:prior.packetDigest}));a.throws(()=>kb.editorialHandoff(source,{...c,packetDigest:prior.packetDigest}),/stale/);

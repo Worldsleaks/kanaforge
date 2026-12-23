@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.48.0 — 2026-12-23
+
+- Fifteen existing production probes across four routes and three generations, nested 1/7/30-day horizons, immutable first encounters and elapsed clean-evidence spans; no new probe IDs, grades or denominators.
+
 ## 0.47.1 — 2026-12-23
 
 - Strict NFC single-form grading, 4 authored pair comparisons, exact-answer overlap catalogue and cue protection; eight ordinary overlaps already mapped, no older-probe answer overlaps. 240 synthetic histories and pilot 21.
