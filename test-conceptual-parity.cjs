@@ -1,6 +1,6 @@
 'use strict';
 const a=require('node:assert/strict'),path=require('node:path'),k=require('./index.cjs'),old=require(path.resolve(process.argv[2],'index.cjs')),S=k.stackIntegration,E=k.cumulativeEvidence,D=86400000,T=60*D;
-a.ok(['0.44.0','0.44.1','0.45.0'].includes(old.version));a.equal(k.version,'0.50.0');
+a.ok(['0.44.0','0.44.1','0.45.0'].includes(old.version));a.equal(k.version,'0.50.1');
 const anchors=k.grammarAdaptive.catalogue().flatMap(c=>c.items.filter(q=>q.kind==='anchor')),scenario=k.scenarioAssessment.catalogue(),novel=k.novelAssessment.catalogue(),probeConcept=new Map([...scenario.map(p=>[p.id,p.concept]),...novel.map(p=>[p.id,scenario.find(s=>s.routeId===p.routeId)?.concept])]);
 let seed=0x44a1;const rand=n=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)>>>8)%n;const pick=xs=>xs[rand(xs.length)];let included=0,deferred=0;
 for(let i=0;i<240;i++){

@@ -1,6 +1,6 @@
 'use strict';
 const a=require('node:assert/strict'),path=require('node:path'),k=require('../../index.cjs'),S=k.stackIntegration,E=k.cumulativeEvidence,T=60*86400000;
-const kb=require(path.resolve(process.argv[2],'src','bridge.cjs'));a.equal(k.version,'0.50.0');a.equal(kb.VERSION,'0.19.1');
+const kb=require(path.resolve(process.argv[2],'src','bridge.cjs'));a.equal(k.version,'0.50.1');a.equal(kb.VERSION,'0.19.1');
 const source={schemaVersion:'1.0.0',passageId:'studio.'+'a'.repeat(48),turns:[{id:'q',speaker:'a',text:'水を飲みたいですか。'},{id:'r',speaker:'b',text:'はい、水を飲みたいです。'}]};
 const report=kb.analyzeEditorialContext(source),targets=report.turns[1].sentences[0].patternConceptIds,graph=E.prerequisiteGraph(),empty=S.emptyOutcomeLedger(),opts={now:T,lesson:12,targets,limit:4},before=E.reviewPrerequisites(empty,opts);
 a.deepEqual(targets,['g1.l11.desire']);a.ok(report.links.some(l=>l.kind==='question-reply-marker'));a.ok(targets.every(id=>graph.nodes.some(n=>n.id===id)));

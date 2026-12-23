@@ -1,6 +1,6 @@
 'use strict';
 const a=require('node:assert/strict'),path=require('node:path'),k=require('../../index.cjs'),S=k.stackIntegration,P=k.productiveAssessment,D=86400000,T=60*D;
-const kb=require(path.resolve(process.argv[2],'src','bridge.cjs'));a.equal(k.version,'0.50.0');a.equal(kb.VERSION,'0.23.1');
+const kb=require(path.resolve(process.argv[2],'src','bridge.cjs'));a.equal(k.version,'0.50.1');a.equal(kb.VERSION,'0.23.1');
 const source={schemaVersion:'1.0.0',passageId:'studio.'+'a'.repeat(48),turns:[{id:'a',speaker:'a',text:'明日は休みだから早く起きなくてもいいです。明日は試験だから勉強しなければなりません。'}]},report=kb.analyzeSemanticScope(source);
 const [permit,oblige]=report.turns[0].sentences.map(q=>q.predicates[1]);a.equal(permit.polarity,'negative');a.equal(permit.modality,'permission');a.equal(oblige.polarity,'affirmative');a.equal(oblige.modality,'obligation');
 a.deepEqual(kb.consumerManifest().mapping,S.contractInfo().mapping);a.equal(S.planEditorialHandoff(report,kb.consumerManifest(),{engineVersion:kb.VERSION,now:T,lesson:12}).reason,'invalid-handoff');

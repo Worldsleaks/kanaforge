@@ -36,3 +36,21 @@ comparison remain locally selectable; their concepts are not added to the
 older portable bridge manifest. No application deployments.
 Schemas: productive-coverage-v2-v1, productive-coverage-v2-audit-v1,
 productive-coverage-v2-plan-v1, reading-productive-journey-v1.
+
+## 0.50.1 safeguards and pilot
+A focused plan protects other prepared unseen routes throughout the current
+lesson. Reserving a known V2 holdout expands its known cue family. Conflicting
+recommendations are deferred (including budget deferrals); a fully protected
+route may need an explicit host choice, not automatic exposure. Comparative
+preference forms also cue the preference predicate, not conversely. Reader
+events are pinned to the concept lesson, and legacy 0.50.0 replay at a higher
+lesson is accepted only with otherwise identical canonical identity.
+`auditCatalogue()` reports explicit task groups, directed other-route probe cue
+counts and gaps (11/36 concepts covered, 25 uncovered); no answer keys,
+calibrated difficulty or coverage assertions for absent concepts.
+Pilot 24 runs a real eight-turn KotobaBridge reading, confirmed selections,
+two exposure records, actual grades for six prerequisites and seven distinct
+held-out probes, later incorrect repeat, corrective re-practice, independent
+new recovery and stale evidence on another route over 123 simulated days.
+Manual selection of an unseen probe after recorded difficulty is explicit in
+the pilot; it is not an automatic recovery policy.

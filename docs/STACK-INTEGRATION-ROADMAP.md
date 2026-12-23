@@ -175,3 +175,20 @@ Editorial coverage remains source-only and separate from canonical learner outco
 ## Independent editorial coverage and bounded study cycles — 0.18.1 / 0.42.1
 
 Editorial v2 adds nine associations for lessons 10–12; the 13-concept portable mapping and handoff remain v1. Study cycles count distinct actual ordinary observations and use bounded weekly effort targets through the tutor. Host integration is not approved by these engine releases.
+
+## Next integrated milestone proposal (after 0.50.1)
+Rather than independent micro-releases, coordinate a vertical slice:
+1. Freeze a version-pinned editorial passage, read-only report, confirmed
+   handoff, canonical exposure transaction and assessment outcome contracts.
+2. Expand covered concepts by coherent lesson clusters and explicitly audit
+   task variety, cross-route cues and human-reviewed linguistic samples.
+3. Separately coordinate Nihongo Studio's editorial bundle validation and
+   Hikari's real reading-to-practice workflow with replay-safe persistence.
+4. Only after host-level compatibility and lifecycle tests, connect Nihongo
+   Life's contextual reading events to the same contract; game progression
+   must remain distinct from independent language evidence.
+
+Acceptance gates: pinned cross-engine runs, whole-journey acceptance tests,
+adversarial and legacy parity checks, explicit evidence limits, and real
+learner/linguistic review. Application work requires the respective project
+owner and is not included in 0.50.1.

@@ -44,3 +44,33 @@ t('0.50 confirmed reading is explicit exposure only and blocks premature indepen
  a.throws(()=>P.planReadingJourney(l,h,m,{...o,eventIds:[o.eventIds[0],o.eventIds[0]]}));
 });
 module.exports={evt,ledger,review,rows,newRows,prepared,T,D,good,wrong,help,answers,manifest,hand,journeyOptions};
+t('0.50.1 focused plans protect out-of-scope quiet windows, reservations in both directions',()=>{
+ const d=rows.find(r=>r.routeId==='dictionary-form'),n=rows.find(r=>r.routeId==='short-negative'),l=ledger(prepared(d,T-1)),opts={now:T,lesson:8,routes:[n.routeId]};
+ const plan=P.plan(l,opts);a.ok(!plan.selected.some(q=>q.id===n.prerequisites.context));a.ok(plan.selected.some(q=>q.id===n.prerequisites.foundation));
+ const reserved=P.plan(S.emptyOutcomeLedger(),{...opts,reserved:[d.probes[1].id]});a.deepEqual(reserved.selected,[]);
+ const pref=newRows[2],comp=newRows[3],base=prepared(pref,T-1);
+ const withComparison=ledger([...base,evt(comp.probes[2].id,3,T)]);a.equal(P.review(withComparison,{now:T,routes:[pref.routeId]}).rows[0].waitingMs,7*D);
+ const cat=P.auditCatalogue();a.equal(cat.coveredConcepts.length,11);a.equal(cat.uncoveredConcepts.length,25);a.equal(cat.difficulty,'not-calibrated');a.equal(cat.routes.find(q=>q.routeId===pref.routeId).otherRouteCues.find(q=>q.routeId===comp.routeId).count,2);
+ a.ok(!JSON.stringify(cat).includes('すきです'));
+});
+t('0.50.1 stable reader event IDs across host lesson progression and strict reservation input',()=>{
+ const concepts=['g1.l05.i-adjectives','g1.l05.na-adjectives'],h=hand(concepts),m=manifest('0.26.0'),o=journeyOptions();
+ const first=P.planReadingJourney(S.emptyOutcomeLedger(),h,m,{...o,lesson:7});a.ok(first.exposures.every(x=>x.lesson===5));
+ const legacy=first.exposures.map(x=>({...x,lesson:7})),l=ledger(legacy);
+ a.equal(P.planReadingJourney(l,h,m,{...o,lesson:8}).status,'ready');
+ a.throws(()=>P.planReadingJourney(S.emptyOutcomeLedger(),h,m,{...o,reserved:['a','a']}),/reservations/);
+ a.throws(()=>P.planReadingJourney(l,h,m,{...o,eventIds:[o.eventIds[1],o.eventIds[0]]}),/Conflicting/);
+});
+t('0.50.1 deterministic 240 histories of independent, early, assisted, exposed and repeated production',()=>{
+ for(let i=0;i<240;i++){
+  const r=newRows[i%4],d=[1,7,30][i%3],at=T-125*D,base=prepared(r,at),events=[...base];
+  for(let j=0;j<4;j++){
+   const mode=(i+j)%6,id=r.probes[j].id,time=at+(j+1)*d*D;
+   events.push(evt(id,j+3,time-(mode===4?1:0),mode===1?wrong:mode===2?help:good,mode===3?'exposure':'answer'));
+  }
+  if(i%2)events.push(evt(r.probes[0].id,8,T,wrong));
+  const l=ledger(events),opts={now:T,minimumHorizon:d,routes:[r.routeId]},fresh=P.review(l,opts),audit=P.audit(l,opts);
+  a.deepEqual(audit.review,fresh);a.ok(fresh.rows[0].passed<=fresh.rows[0].qualified);a.ok(fresh.rows[0].qualified<=4);
+  a.deepEqual(P.plan(l,opts).selected,[]);a.equal(fresh.rows[0].probes[0].firstAt,events[2].event.time);
+ }
+});

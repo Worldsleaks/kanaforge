@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.50.1 — Cross-route safeguards and longitudinal integration
+
+Global quiet-window protection, replay-safe reading exposures, explicit coverage gaps (11/36 concepts), and a real eight-turn KotobaBridge-to-KanaForge pilot over 123 simulated days. [Contract and audit](docs/PRODUCTIVE-COVERAGE-V2.md) · [Pilot](examples/stack-pilot-v24/run.cjs).
+
 ## 0.50.0 — Productive coverage V2 and reading journey
 
 Sixteen new isolated grammar contexts across four routes; 40 probe IDs, eleven routes. Read-only bounded planning and explicit two-phase confirmed-reading exposure flow over the canonical ledger. Older reports remain unchanged. [Contract](docs/PRODUCTIVE-COVERAGE-V2.md).

@@ -683,3 +683,18 @@ jobs:
         if: matrix.node-version == 22
       - run: python scripts/check-reading-journey-schemas.py
         if: matrix.node-version == 22
+      - run: python scripts/build-productive-v2-catalogue-schema.py --check
+        if: matrix.node-version == 22
+      - run: python scripts/check-productive-v2-catalogue-schema.py
+        if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/KotobaBridge
+          ref: 270ff4ca48c47440dce1752d112b4835a5d6d4a0
+          path: .pilot-kotobabridge-v24
+          persist-credentials: false
+      - run: test "$(git -C .pilot-kotobabridge-v24 rev-parse HEAD)" = 270ff4ca48c47440dce1752d112b4835a5d6d4a0
+        if: matrix.node-version == 22
+      - run: node examples/stack-pilot-v24/run.cjs .pilot-kotobabridge-v24
+        if: matrix.node-version == 22

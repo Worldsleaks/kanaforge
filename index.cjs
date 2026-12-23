@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.50.0';
+  const version = '0.50.1';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -2628,7 +2628,7 @@ const KanaForge = (() => {
       return d?.enumerable&&Object.hasOwn(d,'value')&&stackTime(d.value)&&d.value<=now?{reason:'due',due:d.value}:null;
   }
   function grammarAdaptivePlanFromRows(rows,{stage,lesson,now,reviews,limit,newLimit,blocked}){
-    const holdoutConcepts=new Set();blocked=new Set(blocked);for(const id of [...blocked]){const probe=findHoldout(id);if(probe)holdoutConcepts.add(competencyRouteConcept[probe.routeId]);if(productiveProbes.has(id))for(const cue of productiveCueFamilyIds.get(probe.family))blocked.add(cue);if(expandedProbes.has(id))for(const cue of expandedCueIds.get(probe.family))blocked.add(cue);}
+    const holdoutConcepts=new Set();blocked=new Set(blocked);for(const id of [...blocked]){const probe=findHoldout(id);if(probe)holdoutConcepts.add(grammarProductionProbes.has(id)?probe.concept:competencyRouteConcept[probe.routeId]);if(productiveProbes.has(id))for(const cue of productiveCueFamilyIds.get(probe.family))blocked.add(cue);if(expandedProbes.has(id))for(const cue of expandedCueIds.get(probe.family))blocked.add(cue);if(grammarProductionProbes.has(id))for(const cue of v2CueIds.get(probe.family))blocked.add(cue);}
     const cmp=(a,b)=>a<b?-1:a>b?1:0;
     const pool=[];
     for(const row of rows){
@@ -2757,8 +2757,8 @@ const KanaForge = (() => {
       !['recognition','production'].every(skill=>Number.isInteger(goal[skill])&&goal[skill]>=0&&goal[skill]<=6*lesson)))throw new TypeError('Invalid tutor weekly goal or window');
     const reservations=interopDenseArray(reserved,10000);
     if(reservations.some(id=>!identifier(id)||/[^A-Za-z0-9_@.:-]/u.test(id)))throw new TypeError('Invalid cumulative reservations');
-    const blocked=new Set(reservations.filter(id=>strictEvidenceKnown.has(id))),history=historyFromLedger(ledger,{now}),scope={stage,lesson,now};
-    const risk=p=>new Set([...(holdoutFamilyIds.get(p.family)||[]),...(strictCueIds.get(competencyRouteConcept[p.routeId])||[]),...(strictScenarioFamilies.get(p.family)||[]),...(productiveProbes.has(p.id)?productiveCueFamilyIds.get(p.family):[]),...(expandedProbes.has(p.id)?expandedCueIds.get(p.family):[])]);
+    const blocked=new Set(reservations.filter(id=>strictEvidenceKnown.has(id)||grammarProductionProbes.has(id))),history=historyFromLedger(ledger,{now}),scope={stage,lesson,now};
+    const risk=p=>new Set([...(holdoutFamilyIds.get(p.family)||[]),...(strictCueIds.get(competencyRouteConcept[p.routeId])||[]),...(strictScenarioFamilies.get(p.family)||[]),...(productiveProbes.has(p.id)?productiveCueFamilyIds.get(p.family):[]),...(expandedProbes.has(p.id)?expandedCueIds.get(p.family):[]),...(grammarProductionProbes.has(p.id)?v2CueIds.get(p.family):[])]);
     // A held-out reservation protects the full related concept/family even
     // when it is not eligible or selected by the current planner.
     for(const id of [...blocked]){
@@ -3588,7 +3588,10 @@ const KanaForge = (() => {
     const exact=new Set(),visible=new Set(),keys=new Set(r.probes.flatMap(id=>[...v2Keys.get(id)]));
     for(const [other,answers] of [...ordinaryKeys,...v2Keys])if([...keys].some(key=>answers.has(key)))exact.add(other);
     for(const [other,texts] of v2Presentation)if(texts.some(text=>[...keys].some(key=>text.includes(key))))visible.add(other);
-    const reader='@kf:cue.reader.'+r.concept,ids=new Set([...base,...exact,...visible,...(readingCueKnown.has(reader)?[reader]:[])]);
+    // Comparison preference probes rehearse the preference predicate, but
+    // a simple preference does not rehearse comparative ordering.
+    const shared=r.routeId==='preference-expression'?['@kf:probe.p500.comparison-expression.hobby','@kf:probe.p500.comparison-expression.drink',...([...portableOrdinary].filter(([id,q])=>q.concept==='g1.l10.comparison'&&JSON.stringify(q).match(/好き|すき/u)).map(([id])=>id))]:[];
+    const reader='@kf:cue.reader.'+r.concept,ids=new Set([...base,...exact,...visible,...shared,...(readingCueKnown.has(reader)?[reader]:[])]);
     v2CueIds.set(r.family,ids);v2RiskStats.set(r.routeId,{mappedCueCount:base.size,exactAnswerCueCount:exact.size,visibleTextCueCount:visible.size,totalCueCount:ids.size,readerCue:readingCueKnown.has(reader)});
   }
   const v2Limitations=[
@@ -3609,16 +3612,22 @@ const KanaForge = (() => {
   function coverageV2Audit(ledger,options){return auditLongitudinalSet(ledger,options,coverageV2Review,v2CueIds,'productive-coverage-v2-audit');}
   const journeyLimitations=[
     'Read-only bounded recommendations based on the canonical ledger. A selected item is not reserved, delivered, graded or credited by this function.',
-    'Prepared unseen routes preserve mapped quiet windows; candidates across conflicting routes are not selected together. Recompute before showing any prompt and log actual exposures/answers.',
+    'Prepared unseen routes across the lesson preserve mapped quiet windows even outside the requested routes; cross-route cue conflicts are deferred. Recompute before delivery and log exposures/answers.',
     'Explicit reader cue events record confirmed concept exposure, never exercise completion. Host supplies stable unique event IDs and commits through reconcileOutcomeBatch before recommendations.'
   ];
+  function coverageReservations(reserved){
+    const reservations=interopDenseArray(reserved,10000);
+    if(reservations.some(x=>!identifier(x))||new Set(reservations).size!==reservations.length)throw new TypeError('Invalid coverage reservations');
+    return reservations;
+  }
   function coverageV2Plan(ledger,options){
     const o=interopOptions(options,['now','lesson','minimumHorizon','routes','reserved','limit']),{reserved=[],limit=4,...reviewOptions}=o;
     if(!Number.isInteger(limit)||limit<1||limit>6)throw new TypeError('Invalid coverage plan budget');
-    const reservations=interopDenseArray(reserved,10000);
-    if(reservations.some(x=>!identifier(x))||new Set(reservations).size!==reservations.length)throw new TypeError('Invalid coverage reservations');
-    const blocked=new Set(reservations),audit=coverageV2Audit(ledger,reviewOptions),review=audit.review,
-      all=review.rows,waiting=all.filter(r=>r.prerequisites.prepared&&r.waitingMs>0&&r.probes.some(p=>!p.observations));
+    const reservations=coverageReservations(reserved),blocked=new Set(reservations);
+    for(const id of reservations){const p=v2AllProbes.find(q=>q.id===id);if(p)for(const cue of v2CueIds.get(p.family))blocked.add(cue);}
+    const audit=coverageV2Audit(ledger,reviewOptions),review=audit.review,all=review.rows;
+    const global=reviewOptions.routes===undefined?all:coverageV2Review(ledger,{now:review.asOf,lesson:review.lesson,minimumHorizon:review.minimumHorizon}).rows;
+    const protectedRoutes=global.filter(r=>r.prerequisites.prepared&&r.probes.some(p=>!p.observations));
     const pool=[],rows=[];
     for(const r of all){
       const a=audit.rows.find(q=>q.routeId===r.routeId),unseen=r.probes.filter(p=>!p.observations),risk=v2CueIds.get(r.family);
@@ -3627,7 +3636,7 @@ const KanaForge = (() => {
       else if(action==='refresh-prerequisites'){ids=[r.prerequisites.foundation,r.prerequisites.context];}
       else if(action==='eligible-unseen-context'&&unseen.length){ids=[unseen[0].id];}
       // A prepared waiting route is protected even when no assessment is due.
-      const candidates=ids.filter(id=>!waiting.some(q=>q.routeId!==r.routeId&&v2CueIds.get(q.family).has(id)));
+      const candidates=ids.filter(id=>!protectedRoutes.some(q=>q.routeId!==r.routeId&&v2CueIds.get(q.family).has(id)));
       if(ids.length&&!candidates.length)action='protected-other-quiet-window';
       rows.push({routeId:r.routeId,action,waitingMs:r.waitingMs,unseen:unseen.length,selectedIds:[]});
       for(const id of candidates)pool.push({id,routeId:r.routeId,concept:r.concept,family:r.family,purpose:id.startsWith('@kf:probe.')?'holdout':'practice'});
@@ -3636,9 +3645,12 @@ const KanaForge = (() => {
     const selected=[];
     for(const c of pool){
       if(selected.length===limit)break;
-      if(selected.some(q=>q.id===c.id||q.routeId!==c.routeId&&(v2CueIds.get(c.family).has(q.id)||v2CueIds.get(q.family).has(c.id))))continue;
-      selected.push(c);rows.find(r=>r.routeId===c.routeId).selectedIds.push(c.id);
+      if(selected.some(q=>q.id===c.id||q.routeId!==c.routeId&&(v2CueIds.get(c.family).has(q.id)||v2CueIds.get(q.family).has(c.id)))){
+        const row=rows.find(r=>r.routeId===c.routeId);if(!row.selectedIds.length)row.action='deferred-by-cue-conflict';continue;
+      }
+      selected.push(c);const row=rows.find(r=>r.routeId===c.routeId);if(row.action==='deferred-by-cue-conflict')row.action=c.purpose==='holdout'?'eligible-unseen-context':'refresh-prerequisites';row.selectedIds.push(c.id);
     }
+    for(const row of rows)if(!row.selectedIds.length&&pool.some(c=>c.routeId===row.routeId)&&row.action!=='deferred-by-cue-conflict')row.action='deferred-by-budget';
     return {schemaVersion:'1.0.0',kind:'productive-coverage-v2-plan',asOf:review.asOf,lesson:review.lesson,minimumHorizon:review.minimumHorizon,ledgerEvents:review.ledgerEvents,limit,rows,selected,limitations:[...journeyLimitations]};
   }
   function planReadingJourney(ledger,rawHandoff,manifest,options){
@@ -3646,6 +3658,7 @@ const KanaForge = (() => {
       {now,lesson=12,engineVersion,eventIds,minimumHorizon=7,limit=4,reserved=[]}=o;
     contextScope('beginner',lesson,now);
     if(!assessmentHorizons.includes(minimumHorizon)||!Number.isInteger(limit)||limit<1||limit>6)throw new TypeError('Invalid reading journey bounds');
+    coverageReservations(reserved);
     const preview=planEditorialHandoff(rawHandoff,manifest,{now,lesson,engineVersion,limit});
     const unavailable=reason=>({schemaVersion:'1.0.0',kind:'reading-productive-journey',status:'unavailable',reason,requestId:null,concepts:[],uncovered:[],exposures:[],plan:null,limitations:[...journeyLimitations]});
     if(preview.status!=='ready')return unavailable(preview.reason);
@@ -3655,17 +3668,24 @@ const KanaForge = (() => {
     const routes=v2Routes.filter(r=>concepts.includes(r.concept)&&r.lesson<=lesson).map(r=>r.routeId),uncovered=concepts.filter(c=>!v2Routes.some(r=>r.concept===c));
     const records=readOutcomeLedger(ledger,now),exposures=[];
     for(const [i,c] of concepts.entries()){
-      const raw={schemaVersion:'1.0.0',kind:'learning-outcome',curriculum:interopCurriculum,curriculumVersion:'1.0.0',stage:'beginner',lesson,purpose:'practice',
+      const raw={schemaVersion:'1.0.0',kind:'learning-outcome',curriculum:interopCurriculum,curriculumVersion:'1.0.0',stage:'beginner',lesson:readingCueKnown.get('@kf:cue.reader.'+c).lesson,purpose:'practice',
         event:{id:ids[i],kind:'exposure',x:'@kf:cue.reader.'+c,time:h.createdAt}};
       const expected=canonicalOutcome(raw,now).envelope,prior=records.get(ids[i]);
-      if(prior&&JSON.stringify(prior.envelope)!==JSON.stringify(expected))throw new TypeError('Conflicting reader exposure identity');
+      if(prior&&JSON.stringify({...prior.envelope,lesson:expected.lesson})!==JSON.stringify(expected))throw new TypeError('Conflicting reader exposure identity');
       if(!prior)exposures.push(expected);
     }
     const status=exposures.length?'record-exposure-first':routes.length?'ready':'no-covered-route';
     return {schemaVersion:'1.0.0',kind:'reading-productive-journey',status,reason:null,requestId:h.requestId,concepts:[...concepts],uncovered,exposures,
       plan:status==='ready'?coverageV2Plan(ledger,{now,lesson,minimumHorizon,limit,reserved,routes}):null,limitations:[...journeyLimitations]};
   }
-  const productiveCoverageV2=Object.freeze({catalogue:coverageV2Catalogue,question:coverageV2Question,grade:coverageV2Grade,review:coverageV2Review,audit:coverageV2Audit,plan:coverageV2Plan,planReadingJourney});
+  function auditCoverageV2Catalogue(){
+    return {schemaVersion:'1.0.0',kind:'productive-coverage-v2-catalogue-audit',difficulty:'not-calibrated',
+      coveredConcepts:[...new Set(v2Routes.map(r=>r.concept))],uncoveredConcepts:curriculumIndex.map(c=>c.id).filter(c=>!v2Routes.some(r=>r.concept===c)),
+      routes:v2Routes.map(r=>({routeId:r.routeId,concept:r.concept,lesson:r.lesson,holdouts:r.probes.length,...v2RiskStats.get(r.routeId),
+        tasks:[...new Set(r.probes.map(id=>grammarProductionProbes.get(id)?.task??'legacy-production'))],
+        otherRouteCues:v2Routes.filter(q=>q.routeId!==r.routeId).map(q=>({routeId:q.routeId,count:q.probes.filter(id=>v2CueIds.get(r.family).has(id)).length})).filter(q=>q.count)}))};
+  }
+  const productiveCoverageV2=Object.freeze({auditCatalogue:auditCoverageV2Catalogue,catalogue:coverageV2Catalogue,question:coverageV2Question,grade:coverageV2Grade,review:coverageV2Review,audit:coverageV2Audit,plan:coverageV2Plan,planReadingJourney});
   const productiveAssessment=Object.freeze({catalogue:productiveCatalogue,question:productiveQuestion,grade:productiveGrade,review:productiveReview,plan:productivePlan,auditCatalogue:productiveCatalogueAudit,reviewLongitudinal:reviewProductiveLongitudinal,auditLongitudinal:auditProductiveLongitudinal});
   const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan,planItinerary:cumulativeItineraryPlan,planTutor:cumulativeTutorPlan,planStudyCycle:cumulativeStudyCyclePlan,prerequisiteGraph,reviewPrerequisites,diagnoseConceptualResponse,planConceptualReinforcement,reviewConceptualRecovery,planConceptualRecoveryReview,reviewContextTransfer,auditContextTransfer});
   const stackIntegration=Object.freeze({contractInfo,checkBridgeManifest,planCompatibleHandoff,planEditorialHandoff,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch,historyFromLedger});

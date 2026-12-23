@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.50.1 — 2026-12-23
+
+- Protect prepared unseen routes globally within the lesson, not just selected scope; bidirectional reservation checks, explicit budget/conflict deferrals and directed preference-comparison cues. Stable reading replay after lesson progression. Catalogue gap/coverage audit (11 of 36 concepts). 240 synthetic histories, 240 feature differential histories and pilot 24 (123 simulated days).
+
 ## 0.50.0 — 2026-12-23
 
 - Sixteen new isolated grammar contexts across four routes; 40 probe IDs, eleven routes. Read-only bounded planning and explicit two-phase confirmed-reading exposure flow over the canonical ledger. Older reports remain unchanged.
