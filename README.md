@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.50.0 — Productive coverage V2 and reading journey
+
+Sixteen new isolated grammar contexts across four routes; 40 probe IDs, eleven routes. Read-only bounded planning and explicit two-phase confirmed-reading exposure flow over the canonical ledger. Older reports remain unchanged. [Contract](docs/PRODUCTIVE-COVERAGE-V2.md).
+
 ## 0.49.1 — Coverage, contamination and stability audit
 
 Seven of 36 curriculum concepts mapped to productive longitudinal evidence. Conservative visible prompt/choice/token overlaps add 134 route-cue associations; directed cross-route risks, uncalibrated comparability, stability/retention audit. 240 synthetic and 240 differential histories; integration pilot 23. [Contract](docs/PRODUCTIVE-COVERAGE.md) · [Audit](docs/AUDIT-0.49.1.md).

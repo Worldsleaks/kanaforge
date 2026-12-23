@@ -1,6 +1,6 @@
 'use strict';
 const a=require('node:assert/strict'),path=require('node:path'),k=require('../../index.cjs'),S=k.stackIntegration,P=k.productiveCoverage,D=86400000,T=150*D;
-const kb=require(path.resolve(process.argv[2],'src','bridge.cjs'));a.equal(k.version,'0.49.1');a.equal(kb.VERSION,'0.25.1');
+const kb=require(path.resolve(process.argv[2],'src','bridge.cjs'));a.equal(k.version,'0.50.0');a.equal(kb.VERSION,'0.25.1');
 const source=(...turns)=>({schemaVersion:'1.0.0',passageId:'studio.'+'a'.repeat(48),turns:turns.map(([text,speaker],i)=>({id:'s'+i,speaker,text}))});
 const report=kb.analyzeDiscourseContext(source(['昨日、田中さんと山田さんに会いました。その人は先生です。どこで晩ご飯を食べましたか？','a'],['家で食べました。','b']));
 a.equal(report.pairs[0].status,'ambiguous');a.equal(report.pairs[0].candidates.length,2);a.equal(report.pairs.at(-1).relation,'omitted-object');

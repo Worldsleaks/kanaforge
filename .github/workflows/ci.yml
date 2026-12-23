@@ -671,3 +671,15 @@ jobs:
         if: matrix.node-version == 22
       - run: node examples/stack-pilot-v23/run.cjs .pilot-kotobabridge-v23
         if: matrix.node-version == 22
+      - run: python scripts/build-productive-coverage-v2-schema.py --check
+        if: matrix.node-version == 22
+      - run: python scripts/check-productive-coverage-v2-schema.py
+        if: matrix.node-version == 22
+      - run: python scripts/build-productive-coverage-v2-audit-schema.py --check
+        if: matrix.node-version == 22
+      - run: python scripts/check-productive-coverage-v2-audit-schema.py
+        if: matrix.node-version == 22
+      - run: python scripts/build-reading-journey-schemas.py --check
+        if: matrix.node-version == 22
+      - run: python scripts/check-reading-journey-schemas.py
+        if: matrix.node-version == 22

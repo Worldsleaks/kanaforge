@@ -1,6 +1,6 @@
 'use strict';
 const a=require('node:assert/strict'),path=require('node:path'),k=require('../../index.cjs'),S=k.stackIntegration,P=k.productiveAssessment,D=86400000,T=150*D;
-const kb=require(path.resolve(process.argv[2],'src','bridge.cjs'));a.equal(k.version,'0.49.1');a.equal(kb.VERSION,'0.24.1');
+const kb=require(path.resolve(process.argv[2],'src','bridge.cjs'));a.equal(k.version,'0.50.0');a.equal(kb.VERSION,'0.24.1');
 const source={schemaVersion:'1.0.0',passageId:'studio.'+'a'.repeat(48),turns:[{id:'a',speaker:'a',text:'昨日買った本を読みました。明日来る人に、今日電話します。先生が来ると母が言いました\n？'}]},report=kb.analyzePredicateHypotheses(source);
 const [amb,control,question]=report.turns[0].sentences;a.equal(amb.status,'ambiguous');a.deepEqual(amb.hypotheses.map(q=>q.cueTarget),[0,1]);a.equal(control.hypotheses[0].cueTarget,1);a.equal(question.status,'unrecognized');
 a.deepEqual(kb.consumerManifest().mapping,S.contractInfo().mapping);a.equal(S.planEditorialHandoff(report,kb.consumerManifest(),{engineVersion:kb.VERSION,now:T,lesson:12}).reason,'invalid-handoff');

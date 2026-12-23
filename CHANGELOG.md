@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.50.0 — 2026-12-23
+
+- Sixteen new isolated grammar contexts across four routes; 40 probe IDs, eleven routes. Read-only bounded planning and explicit two-phase confirmed-reading exposure flow over the canonical ledger. Older reports remain unchanged.
+
 ## 0.49.1 — 2026-12-23
 
 - Seven of 36 curriculum concepts mapped to productive longitudinal evidence. Conservative visible prompt/choice/token overlaps add 134 route-cue associations; directed cross-route risks, uncalibrated comparability, stability/retention audit. 240 synthetic and 240 differential histories; integration pilot 23.

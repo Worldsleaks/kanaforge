@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.49.1';
+  const version = '0.50.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -1918,8 +1918,45 @@ const KanaForge = (() => {
     }
     expandedRoutes.push(cfFreeze({routeId,concept,family:routeId,lesson,skill:'production',foundation,context,probes}));
   }
+  // V2 productive coverage adds four grammar routes without changing
+  // p490 or any existing question/grade/denominator contract.
+  const grammarProductionDefinitions=[
+    ['i-adjective-inflection','g1.l05.i-adjectives',5,'@kf:g1.l05.i-adjectives.3','@kf:g1.l05.i-adjectives.4',[
+      ['shop','En la tienda describes algo que no es caro. Escribe solo el negativo corto no pasado de たかい (caro).',['たかくない','高くない'],'i-negative'],
+      ['weather','Dices que hoy no hace frío. Escribe solo el negativo corto no pasado de さむい (frío).',['さむくない','寒くない'],'i-negative'],
+      ['meal','Ayer la comida estaba deliciosa. Escribe solo el pasado corto afirmativo de おいしい (delicioso).',['おいしかった'],'i-past'],
+      ['trip','El viaje fue bueno. Escribe solo el pasado corto afirmativo de いい (bueno).',['よかった','良かった'],'i-irregular-past']]],
+    ['na-adjective-use','g1.l05.na-adjectives',5,'@kf:g1.l05.na-adjectives.3','@kf:g1.l05.na-adjectives.4',[
+      ['shop','Describe una tienda famosa. Usa ゆうめい (famoso) y みせ (tienda); escribe solo adjetivo + な + sustantivo, sin espacios.',['ゆうめいなみせ','有名な店'],'na-attributive'],
+      ['person','Describe una persona amable. Usa しんせつ (amable) y ひと (persona); escribe solo adjetivo + な + sustantivo, sin espacios.',['しんせつなひと','親切な人'],'na-attributive'],
+      ['room','La habitación estaba limpia. Escribe solo el predicado pasado cortés afirmativo de きれい (limpio), sin sujeto.',['きれいでした'],'na-polite-past'],
+      ['festival','El festival era animado. Escribe solo el predicado pasado cortés afirmativo de にぎやか (animado), sin sujeto.',['にぎやかでした'],'na-polite-past']]],
+    ['preference-expression','g1.l05.likes',5,'@kf:g1.l05.likes.3','@kf:g1.l05.likes.4',[
+      ['lunch','Dices que te gusta el sushi. Usa すし (sushi), が y la forma cortés afirmativa de すき; escribe sin sujeto ni espacios.',['すしがすきです','寿司が好きです'],'preference-affirmative'],
+      ['pets','Dices que te gustan los gatos. Usa ねこ (gato), が y la forma cortés afirmativa de すき; escribe sin sujeto ni espacios.',['ねこがすきです','猫が好きです'],'preference-affirmative'],
+      ['music','Dices que te gusta la música. Usa おんがく (música), が y la forma cortés afirmativa de すき; escribe sin sujeto ni espacios.',['おんがくがすきです','音楽が好きです'],'preference-affirmative'],
+      ['films','Dices que te gustan las películas. Usa えいが (película), が y la forma cortés afirmativa de すき; escribe sin sujeto ni espacios.',['えいががすきです','映画が好きです'],'preference-affirmative']]],
+    ['comparison-expression','g1.l10.comparison',10,'@kf:g1.l10.comparison.3','@kf:g1.l10.comparison.4',[
+      ['commute','En este trayecto el tren es más rápido que el autobús. Usa バス, でんしゃ, はやい y el patrón AよりBのほうが...です. Escribe la frase sin espacios.',['バスよりでんしゃのほうがはやいです','バスより電車のほうが速いです'],'comparison-quality'],
+      ['seasons','La primavera es más cálida que el invierno. Usa ふゆ, はる, あたたかい y el patrón AよりBのほうが...です. Escribe sin espacios.',['ふゆよりはるのほうがあたたかいです','冬より春のほうが暖かいです'],'comparison-quality'],
+      ['hobby','Prefieres las montañas al mar. Usa うみ, やま, すき y el patrón AよりBのほうが...です. Escribe sin sujeto ni espacios.',['うみよりやまのほうがすきです','海より山のほうが好きです'],'comparison-preference'],
+      ['drink','Prefieres el café al agua. Usa みず, コーヒー, すき y el patrón AよりBのほうが...です. Escribe sin sujeto ni espacios.',['みずよりコーヒーのほうがすきです','水よりコーヒーのほうが好きです'],'comparison-preference']]]
+  ];
+  const grammarProductionProbes=new Map(),grammarProductionRoutes=[];
+  for(const [routeId,concept,lesson,foundation,context,items] of grammarProductionDefinitions){
+    if(foundation===context||[foundation,context].some(id=>{const q=exam.item(id);return !q||q.lesson!==lesson||q.skill!=='production'||q.stage!=='beginner'||q.concept!==concept||content.isRetired(id);}))throw Error('Invalid grammar production prerequisite');
+    const probes=[];
+    for(const [scene,prompt,answers,task] of items){
+      const id='@kf:probe.p500.'+routeId+'.'+scene;
+      if(exam.item(id)||novelProbes.has(id)||scenarioProbes.has(id)||productiveProbes.has(id)||expandedProbes.has(id)||grammarProductionProbes.has(id))throw Error('Duplicate grammar production probe');
+      const exercise=defineExercise({id,concept,lesson,stage:'beginner',skill:'production',type:'recall',domain:'grammar',difficulty:3,prompt,format:'text',normalizer:'ja',answers,
+        hint:'Solo tras responder: revisa la construcción y la terminación solicitadas.',explanation:'Forma revisada: '+answers[0]+'.'});
+      grammarProductionProbes.set(id,cfFreeze({id,routeId,concept,family:routeId,scene,lesson,skill:'production',foundation,context,task,exercise}));probes.push(id);
+    }
+    grammarProductionRoutes.push(cfFreeze({routeId,concept,family:routeId,lesson,skill:'production',foundation,context,probes}));
+  }
   const allHoldoutProbes=()=>[...novelProbes.values(),...scenarioProbes.values(),...productiveProbes.values()];
-  const findHoldout=id=>novelProbes.get(id)??scenarioProbes.get(id)??productiveProbes.get(id)??expandedProbes.get(id);
+  const findHoldout=id=>novelProbes.get(id)??scenarioProbes.get(id)??productiveProbes.get(id)??expandedProbes.get(id)??grammarProductionProbes.get(id);
   const novelLimitations=Object.freeze([
     'Eight held-out editorial probes, not a standardized transfer test or JLPT score.',
     'A qualifying first recorded independent answer needs clean same-skill prerequisites and a recorded family-wide exposure gap; unlogged exposure is unknown.',
@@ -2117,6 +2154,10 @@ const KanaForge = (() => {
   // stored histories. Active ordinary targets and separate holdouts are pinned.
   const portableOrdinary=new Map([...starterExercises('expanded'),...curriculumCatalogue({stage:'expanded'}),...advanced.catalogue({stage:'expanded'})]
     .filter(q=>!content.isRetired(q.id)).map(q=>[q.id,q]));
+  const readingCueKnown=new Map(interopMapping.map(concept=>{
+    const c=curriculumIndex.find(x=>x.id===concept),id='@kf:cue.reader.'+concept;
+    return [id,Object.freeze({id,concept,lesson:c.lesson,stage:'beginner',skill:'recognition'})];
+  }));
   const portableLimits=Object.freeze({handoffHistory:50000,outcomeBatch:2048});
   function canonicalOutcome(raw,now){
     const e=stackExact(raw,['schemaVersion','kind','curriculum','curriculumVersion','stage','lesson','purpose','event']);
@@ -2125,7 +2166,8 @@ const KanaForge = (() => {
     const event=interopOptions(e.event,['id','kind','x','time','ok','rate','assisted']);
     if(!stackId(event.id)||!['answer','exposure','skip'].includes(event.kind)||typeof event.x!=='string'||!stackTime(event.time)||event.time>now)
       throw new TypeError('Invalid outcome identity or clock');
-    const probe=findHoldout(event.x),q=probe?.exercise??portableOrdinary.get(event.x);
+    const probe=findHoldout(event.x),readerCue=readingCueKnown.get(event.x),q=probe?.exercise??portableOrdinary.get(event.x)??readerCue;
+    if(readerCue&&(event.kind!=='exposure'||e.purpose!=='practice'))throw new TypeError('Reader cues permit exposure only');
     if(!q||Boolean(probe)!==(e.purpose==='holdout')||(e.purpose==='exam'&&!currentExamIds.has(q.id))||
       (q.lesson??1)>e.lesson||e.stage==='beginner'&&q.stage!=='beginner')throw new TypeError('Outcome target outside declared scope or purpose');
     const base={id:event.id,kind:event.kind,x:event.x,time:event.time===0?0:event.time};
@@ -2261,7 +2303,8 @@ const KanaForge = (() => {
     distance:'g1.l02.location','routine-nonpast':'g1.l03.polite-verbs','routine-negative':'g1.l03.polite-verbs',
     'past-affirmative':'g1.l04.past-polite','past-negative':'g1.l04.past-polite',
     'te-mu':'g1.l06.te-form','ongoing-recognition':'g1.l07.progressive','ongoing-production':'g1.l07.progressive',
-    'dictionary-form':'g1.l08.dictionary','short-negative':'g1.l08.short-negative','short-past-affirmative':'g1.l09.short-past'
+    'dictionary-form':'g1.l08.dictionary','short-negative':'g1.l08.short-negative','short-past-affirmative':'g1.l09.short-past',
+    'i-adjective-inflection':'g1.l05.i-adjectives','na-adjective-use':'g1.l05.na-adjectives','preference-expression':'g1.l05.likes','comparison-expression':'g1.l10.comparison'
   });
   const competencyAnchors=new Map(curriculumCatalogue({stage:'expanded'}).map(q=>[q.id,{exercise:q}]));
   const competencyKnown=new Map([...reinforcementItems,...novelKnown,...competencyAnchors]);
@@ -3532,9 +3575,100 @@ const KanaForge = (() => {
   function coverageAudit(ledger,options){
     return auditLongitudinalSet(ledger,options,coverageReview,expandedCueIds,'productive-coverage-audit');
   }
+  const v2Routes=[...expandedAllRoutes,...grammarProductionRoutes],v2CueIds=new Map(),v2RiskStats=new Map(),v2AllProbes=[...expandedAllProbes,...grammarProductionProbes.values()];
+  const v2Keys=new Map(v2AllProbes.map(p=>[p.id,normalizedKeys(p.exercise)])),v2AnswerUse=new Map(expandedAnswerUse);
+  for(const p of grammarProductionProbes.values()){
+    const keys=v2Keys.get(p.id),prompt=normalizeResponse(p.exercise.prompt,'ja');
+    if(!keys.size||[...keys].some(k=>!k||prompt.includes(k)||v2AnswerUse.has(k)))throw Error('Grammar production answer overlap or leak');
+    for(const key of keys)v2AnswerUse.set(key,p.id);
+  }
+  const v2Presentation=new Map([...expandedPresentation,...[...grammarProductionProbes.values()].map(p=>[p.id,[normalizeResponse(p.exercise.prompt,'ja')]])]);
+  for(const r of v2Routes){
+    const base=new Set([...(expandedCueIds.get(r.family)??strictCueIds.get(r.concept)),r.foundation,r.context,...r.probes]);
+    const exact=new Set(),visible=new Set(),keys=new Set(r.probes.flatMap(id=>[...v2Keys.get(id)]));
+    for(const [other,answers] of [...ordinaryKeys,...v2Keys])if([...keys].some(key=>answers.has(key)))exact.add(other);
+    for(const [other,texts] of v2Presentation)if(texts.some(text=>[...keys].some(key=>text.includes(key))))visible.add(other);
+    const reader='@kf:cue.reader.'+r.concept,ids=new Set([...base,...exact,...visible,...(readingCueKnown.has(reader)?[reader]:[])]);
+    v2CueIds.set(r.family,ids);v2RiskStats.set(r.routeId,{mappedCueCount:base.size,exactAnswerCueCount:exact.size,visibleTextCueCount:visible.size,totalCueCount:ids.size,readerCue:readingCueKnown.has(reader)});
+  }
+  const v2Limitations=[
+    'Forty distinct productive holdouts across eleven routes and five generations. Sixteen new grammar prompts; older coverage and all legacy bank denominators remain unchanged.',
+    'First independent recorded encounters only, clean same-skill prerequisites and 1/7/30-day known exposure gaps including explicit reader cue events. Unlogged exposure is unknown.',
+    'No calibrated difficulty, full concept mastery, automatic credit, reservation or scheduling. Horizon counts are nested; observed clean span is not causal evidence of continuous retention.'
+  ];
+  function coverageV2Catalogue(){return [...expandedProbes.values(),...grammarProductionProbes.values()].map(({id,routeId,concept,family,scene,lesson,skill})=>({id,routeId,concept,family,scene,lesson,skill}));}
+  function coverageV2Question(id){const q=grammarProductionProbes.get(id)?.exercise??expandedProbes.get(id)?.exercise;return q?{id:q.id,lesson:q.lesson,skill:q.skill,format:q.format,prompt:q.prompt}:null;}
+  function coverageV2Grade(id,response,options){
+    if(expandedProbes.has(id))return coverageGrade(id,response,options);
+    const q=grammarProductionProbes.get(id)?.exercise,{assisted}=interopOptions(options,['assisted']);
+    if(!q||typeof assisted!=='boolean')throw new TypeError('Known V2 probe and explicit assistance flag required');
+    const normalized=typeof response==='string'&&response.length<=512?response.normalize('NFC').trim():null;
+    return gradeExercise(q,normalized!==null&&q.answers.some(a=>a.normalize('NFC')===normalized)?normalized:null,{assisted});
+  }
+  function coverageV2Review(ledger,options){return reviewLongitudinalSet(ledger,options,v2Routes,v2CueIds,'productive-coverage-v2-review',v2Limitations);}
+  function coverageV2Audit(ledger,options){return auditLongitudinalSet(ledger,options,coverageV2Review,v2CueIds,'productive-coverage-v2-audit');}
+  const journeyLimitations=[
+    'Read-only bounded recommendations based on the canonical ledger. A selected item is not reserved, delivered, graded or credited by this function.',
+    'Prepared unseen routes preserve mapped quiet windows; candidates across conflicting routes are not selected together. Recompute before showing any prompt and log actual exposures/answers.',
+    'Explicit reader cue events record confirmed concept exposure, never exercise completion. Host supplies stable unique event IDs and commits through reconcileOutcomeBatch before recommendations.'
+  ];
+  function coverageV2Plan(ledger,options){
+    const o=interopOptions(options,['now','lesson','minimumHorizon','routes','reserved','limit']),{reserved=[],limit=4,...reviewOptions}=o;
+    if(!Number.isInteger(limit)||limit<1||limit>6)throw new TypeError('Invalid coverage plan budget');
+    const reservations=interopDenseArray(reserved,10000);
+    if(reservations.some(x=>!identifier(x))||new Set(reservations).size!==reservations.length)throw new TypeError('Invalid coverage reservations');
+    const blocked=new Set(reservations),audit=coverageV2Audit(ledger,reviewOptions),review=audit.review,
+      all=review.rows,waiting=all.filter(r=>r.prerequisites.prepared&&r.waitingMs>0&&r.probes.some(p=>!p.observations));
+    const pool=[],rows=[];
+    for(const r of all){
+      const a=audit.rows.find(q=>q.routeId===r.routeId),unseen=r.probes.filter(p=>!p.observations),risk=v2CueIds.get(r.family);
+      let action=a.action,ids=[];
+      if([...blocked].some(id=>risk.has(id)))action='reserved-related-cue';
+      else if(action==='refresh-prerequisites'){ids=[r.prerequisites.foundation,r.prerequisites.context];}
+      else if(action==='eligible-unseen-context'&&unseen.length){ids=[unseen[0].id];}
+      // A prepared waiting route is protected even when no assessment is due.
+      const candidates=ids.filter(id=>!waiting.some(q=>q.routeId!==r.routeId&&v2CueIds.get(q.family).has(id)));
+      if(ids.length&&!candidates.length)action='protected-other-quiet-window';
+      rows.push({routeId:r.routeId,action,waitingMs:r.waitingMs,unseen:unseen.length,selectedIds:[]});
+      for(const id of candidates)pool.push({id,routeId:r.routeId,concept:r.concept,family:r.family,purpose:id.startsWith('@kf:probe.')?'holdout':'practice'});
+    }
+    pool.sort((a,b)=>Number(b.purpose==='holdout')-Number(a.purpose==='holdout')||v2Routes.findIndex(r=>r.routeId===a.routeId)-v2Routes.findIndex(r=>r.routeId===b.routeId));
+    const selected=[];
+    for(const c of pool){
+      if(selected.length===limit)break;
+      if(selected.some(q=>q.id===c.id||q.routeId!==c.routeId&&(v2CueIds.get(c.family).has(q.id)||v2CueIds.get(q.family).has(c.id))))continue;
+      selected.push(c);rows.find(r=>r.routeId===c.routeId).selectedIds.push(c.id);
+    }
+    return {schemaVersion:'1.0.0',kind:'productive-coverage-v2-plan',asOf:review.asOf,lesson:review.lesson,minimumHorizon:review.minimumHorizon,ledgerEvents:review.ledgerEvents,limit,rows,selected,limitations:[...journeyLimitations]};
+  }
+  function planReadingJourney(ledger,rawHandoff,manifest,options){
+    const o=interopOptions(options,['now','lesson','engineVersion','eventIds','minimumHorizon','limit','reserved']),
+      {now,lesson=12,engineVersion,eventIds,minimumHorizon=7,limit=4,reserved=[]}=o;
+    contextScope('beginner',lesson,now);
+    if(!assessmentHorizons.includes(minimumHorizon)||!Number.isInteger(limit)||limit<1||limit>6)throw new TypeError('Invalid reading journey bounds');
+    const preview=planEditorialHandoff(rawHandoff,manifest,{now,lesson,engineVersion,limit});
+    const unavailable=reason=>({schemaVersion:'1.0.0',kind:'reading-productive-journey',status:'unavailable',reason,requestId:null,concepts:[],uncovered:[],exposures:[],plan:null,limitations:[...journeyLimitations]});
+    if(preview.status!=='ready')return unavailable(preview.reason);
+    const h=validateHandoff(rawHandoff),concepts=h.context.conceptIds,ids=interopDenseArray(eventIds,64);
+    if(ids.length!==concepts.length||new Set(ids).size!==ids.length||ids.some(id=>!stackId(id)))throw new TypeError('Stable distinct reader exposure IDs required');
+    if(concepts.some(c=>readingCueKnown.get('@kf:cue.reader.'+c).lesson>lesson))return unavailable('concept-outside-lesson');
+    const routes=v2Routes.filter(r=>concepts.includes(r.concept)&&r.lesson<=lesson).map(r=>r.routeId),uncovered=concepts.filter(c=>!v2Routes.some(r=>r.concept===c));
+    const records=readOutcomeLedger(ledger,now),exposures=[];
+    for(const [i,c] of concepts.entries()){
+      const raw={schemaVersion:'1.0.0',kind:'learning-outcome',curriculum:interopCurriculum,curriculumVersion:'1.0.0',stage:'beginner',lesson,purpose:'practice',
+        event:{id:ids[i],kind:'exposure',x:'@kf:cue.reader.'+c,time:h.createdAt}};
+      const expected=canonicalOutcome(raw,now).envelope,prior=records.get(ids[i]);
+      if(prior&&JSON.stringify(prior.envelope)!==JSON.stringify(expected))throw new TypeError('Conflicting reader exposure identity');
+      if(!prior)exposures.push(expected);
+    }
+    const status=exposures.length?'record-exposure-first':routes.length?'ready':'no-covered-route';
+    return {schemaVersion:'1.0.0',kind:'reading-productive-journey',status,reason:null,requestId:h.requestId,concepts:[...concepts],uncovered,exposures,
+      plan:status==='ready'?coverageV2Plan(ledger,{now,lesson,minimumHorizon,limit,reserved,routes}):null,limitations:[...journeyLimitations]};
+  }
+  const productiveCoverageV2=Object.freeze({catalogue:coverageV2Catalogue,question:coverageV2Question,grade:coverageV2Grade,review:coverageV2Review,audit:coverageV2Audit,plan:coverageV2Plan,planReadingJourney});
   const productiveAssessment=Object.freeze({catalogue:productiveCatalogue,question:productiveQuestion,grade:productiveGrade,review:productiveReview,plan:productivePlan,auditCatalogue:productiveCatalogueAudit,reviewLongitudinal:reviewProductiveLongitudinal,auditLongitudinal:auditProductiveLongitudinal});
   const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan,planItinerary:cumulativeItineraryPlan,planTutor:cumulativeTutorPlan,planStudyCycle:cumulativeStudyCyclePlan,prerequisiteGraph,reviewPrerequisites,diagnoseConceptualResponse,planConceptualReinforcement,reviewConceptualRecovery,planConceptualRecoveryReview,reviewContextTransfer,auditContextTransfer});
   const stackIntegration=Object.freeze({contractInfo,checkBridgeManifest,planCompatibleHandoff,planEditorialHandoff,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch,historyFromLedger});
-  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency,scenarioAssessment,productiveAssessment,productiveCoverage,grammarAdaptive,cumulativeEvidence});
+  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency,scenarioAssessment,productiveAssessment,productiveCoverage,productiveCoverageV2,grammarAdaptive,cumulativeEvidence});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;

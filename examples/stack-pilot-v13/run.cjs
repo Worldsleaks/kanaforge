@@ -2,7 +2,7 @@
 // Original synthetic passage; only simulated explicit grades reach the ledger.
 const a=require('node:assert/strict'),path=require('node:path'),k=require('../../index.cjs'),S=k.stackIntegration,E=k.cumulativeEvidence,D=86400000,T=60*D;
 const kb=require(path.resolve(process.argv[2],'src','bridge.cjs')),old=require(path.resolve(process.argv[3],'src','bridge.cjs'));
-a.equal(k.version,'0.49.1');a.equal(kb.VERSION,'0.15.0');a.equal(old.VERSION,'0.14.1');
+a.equal(k.version,'0.50.0');a.equal(kb.VERSION,'0.15.0');a.equal(old.VERSION,'0.14.1');
 const source={schemaVersion:'1.0.0',passageId:'studio.'+'a'.repeat(48),turns:[{id:'q',speaker:'a',text:'駅はどこですか。'},{id:'r',speaker:'b',text:'駅はあそこです。'}]},p=kb.buildPassagePacket(source);
 a.equal(p.dialogue.exchanges.length,1);
 const selections=p.pack.lines.map((l,i)=>({lineId:l.id,matchIndex:l.hints.find(h=>h.surface===(i?'あそこ':'どこ')).index,candidateIndex:0}));
