@@ -698,3 +698,29 @@ jobs:
         if: matrix.node-version == 22
       - run: node examples/stack-pilot-v24/run.cjs .pilot-kotobabridge-v24
         if: matrix.node-version == 22
+      - run: python scripts/build-integrated-schemas.py --check
+        if: matrix.node-version == 22
+      - run: python scripts/check-integrated-schemas.py
+        if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/kanaforge
+          ref: 90079db368ec6e0c3660ccbcf23af60330806de4
+          path: .integrated-baseline
+          persist-credentials: false
+      - run: test "$(git -C .integrated-baseline rev-parse HEAD)" = 90079db368ec6e0c3660ccbcf23af60330806de4
+        if: matrix.node-version == 22
+      - run: node test-integrated-parity.cjs .integrated-baseline
+        if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/KotobaBridge
+          ref: 1e1a9da5decc0a5de18e6165abb79827aea35f87
+          path: .pilot-kotobabridge-v25
+          persist-credentials: false
+      - run: test "$(git -C .pilot-kotobabridge-v25 rev-parse HEAD)" = 1e1a9da5decc0a5de18e6165abb79827aea35f87
+        if: matrix.node-version == 22
+      - run: node examples/stack-pilot-v25/run.cjs .pilot-kotobabridge-v25
+        if: matrix.node-version == 22

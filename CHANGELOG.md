@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.51.0 — 2026-12-23
+
+- Integrated Learning Engine: 48 new isolated productive contexts in 12 routes, 88 holdouts across 23 of 36 concepts and six generations. All lesson 10–12 concept groups represented. 29-concept bridge manifest, a single canonical reading receipt binding focus/possible-exposure sets to the request UUID, unified presentation/answer/exposure interface, shared cross-route cue protection, six schemas and pilot 25 (128 simulated days, six focused routes, 19 distinct graded holdouts). 360 synthetic and 360 V2 parity histories.
+
 ## 0.50.1 — 2026-12-23
 
 - Protect prepared unseen routes globally within the lesson, not just selected scope; bidirectional reservation checks, explicit budget/conflict deferrals and directed preference-comparison cues. Stable reading replay after lesson progression. Catalogue gap/coverage audit (11 of 36 concepts). 240 synthetic histories, 240 feature differential histories and pilot 24 (123 simulated days).

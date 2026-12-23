@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.50.1';
+  const version = '0.51.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -1417,6 +1417,31 @@ const KanaForge = (() => {
     'g1.l06.te-form','g1.l07.adjective-link','g1.l08.dictionary','g1.l08.short-negative','g1.l09.short-past'
   ]);
   const interopMappingIds=new Set(interopMapping);
+  const integratedMapping=Object.freeze([...new Set([...interopMapping,
+    'g1.l01.questions','g1.l01.possession','g1.l02.negation','g1.l05.likes','g1.l06.permission','g1.l06.sequence-reason','g1.l07.progressive',
+    'g1.l10.comparison','g1.l10.superlative-change','g1.l10.intention','g1.l11.desire','g1.l11.examples','g1.l11.experience','g1.l12.explanation','g1.l12.advice','g1.l12.obligation'])].sort());
+  if(integratedMapping.length!==29||integratedMapping.some(id=>!curriculumIndex.some(c=>c.id===id)))throw Error('Integrated mapping mismatch');
+  const bundlePrefix='@kf:cue.bundle.v1.';
+  const maskOf=ids=>ids.reduce((m,id)=>m+2**integratedMapping.indexOf(id),0);
+  const maskHex=n=>n.toString(16).padStart(8,'0');
+  const mappingLessons=integratedMapping.map(id=>curriculumIndex.find(c=>c.id===id).lesson);
+  function bundleBits(id){
+    if(typeof id!=='string'||id.length!==bundlePrefix.length+17||!id.startsWith(bundlePrefix))return null;
+    const match=/^([0-9a-f]{8})\.([0-9a-f]{8})$/u.exec(id.slice(bundlePrefix.length));
+    if(!match)return null;
+    const focus=parseInt(match[1],16),exposed=parseInt(match[2],16);
+    if(focus<1||exposed<1||focus>=2**integratedMapping.length||exposed>=2**integratedMapping.length||(focus&exposed)!==focus)return null;
+    let count=0;for(let f=focus;f;f&=f-1)count++;if(count>12)return null;
+    return {focus,exposed};
+  }
+  function decodeBundleCue(id){
+    const bits=bundleBits(id);if(!bits)return null;
+    const {focus,exposed}=bits,focusConceptIds=integratedMapping.filter((_,i)=>Boolean(focus&2**i)),exposedConceptIds=integratedMapping.filter((_,i)=>Boolean(exposed&2**i));
+    let lesson=1;for(let i=0;i<integratedMapping.length;i++)if(exposed&2**i)lesson=Math.max(lesson,mappingLessons[i]);
+    return {id,focusConceptIds,exposedConceptIds,lesson,stage:'beginner',skill:'recognition'};
+  }
+
+
   const contextLimitations=Object.freeze([
     'Explicit candidate associations only, not a diagnosis of a difficulty.',
     'No text, candidate identity, spans, learner history or practice credit is included.'
@@ -1955,8 +1980,84 @@ const KanaForge = (() => {
     }
     grammarProductionRoutes.push(cfFreeze({routeId,concept,family:routeId,lesson,skill:'production',foundation,context,probes}));
   }
+  // Whole-construction tasks across coherent beginner and later lesson groups.
+  // Keep the 0.50 V2 route inventory and all ordinary bank IDs unchanged.
+  const integratedDefinitions=[
+    ['question-construction','g1.l01.questions',1,[
+      ['classmate','Pregunta «¿Es médico?». Usa いしゃ y el registro cortés con partícula final; escribe solo sustantivo + cópula + partícula.',['いしゃですか','医者ですか'],'copular-question'],
+      ['tourist','Pregunta «¿Es japonés?». Usa にほんじん; escribe solo sustantivo + cópula cortés + partícula.',['にほんじんですか','日本人ですか'],'copular-question'],
+      ['desk','Pregunta «¿Qué es esto?». Usa これ, は, なん (qué) y la cópula cortés con か.',['これはなんですか','これは何ですか'],'wh-question'],
+      ['visitor','Pregunta «¿Quién es aquella persona?». Usa あのひと, は, だれ y la cópula cortés con か.',['あのひとはだれですか','あの人はだれですか'],'wh-question']]],
+    ['possession-expression','g1.l01.possession',1,[
+      ['library','Escribe «mi libro»: わたし (yo), posesión con の y ほん.',['わたしのほん','私の本'],'possessive'],
+      ['station','Escribe «el reloj de Tanaka»: たなかさん y とけい con の.',['たなかさんのとけい','田中さんの時計'],'possessive'],
+      ['home','Escribe «el coche de mi madre»: はは y くるま con の.',['ははのくるま','母の車'],'possessive'],
+      ['class','Escribe «la mochila del profesor»: せんせい y かばん con の.',['せんせいのかばん','先生のかばん'],'possessive']]],
+    ['nominal-negation-addition','g1.l02.negation',2,[
+      ['museum','Di «no es una escuela». Usa がっこう y la negación cortés ではありません; solo predicado.',['がっこうではありません','学校ではありません'],'nominal-negative'],
+      ['clinic','Di «no es médico». Usa いしゃ y la negación cortés conversacional じゃないです; solo predicado.',['いしゃじゃないです','医者じゃないです'],'nominal-negative'],
+      ['class','Di «yo también soy estudiante». Usa わたし, も, がくせい y cópula cortés.',['わたしもがくせいです','私も学生です'],'additive'],
+      ['shopping','Di «esto también es un libro». Usa これ, も, ほん y cópula cortés.',['これもほんです','これも本です'],'additive']]],
+    ['permission-request','g1.l06.permission',6,[
+      ['desk','Pide permiso para sentarte: usa すわる y la construcción て + もいいですか; solo verbo y terminación.',['すわってもいいですか','座ってもいいですか'],'permission'],
+      ['museum','Pide permiso para sacar una foto: usa とる y la construcción て + もいいですか; solo verbo y terminación.',['とってもいいですか','撮ってもいいですか'],'permission'],
+      ['room','Pide que cierren: usa しめる y la construcción て + ください; solo verbo y terminación.',['しめてください','閉めてください'],'request'],
+      ['office','Pide que escriban: usa かく y la construcción て + ください; solo verbo y terminación.',['かいてください','書いてください'],'request']]],
+    ['superlative-change','g1.l10.superlative-change',10,[
+      ['shop','Expresa «el más barato» como predicado cortés con いちばん y やすい. Sin sujeto.',['いちばんやすいです','一番安いです'],'superlative'],
+      ['transport','Expresa «el más rápido» como predicado cortés con いちばん y はやい (velocidad). Sin sujeto.',['いちばんはやいです','一番速いです'],'superlative'],
+      ['weather','Expresa «se volvió frío» usando さむい y なる en pasado cortés. Solo predicado.',['さむくなりました','寒くなりました'],'i-change'],
+      ['library','Expresa «se volvió silencioso» usando しずか y なる en pasado cortés. Solo predicado.',['しずかになりました','静かになりました'],'na-change']]],
+    ['intention-tsumori','g1.l10.intention',10,[
+      ['vacation','Expresa «tengo intención de viajar». Usa りょこうする y つもりです; solo predicado.',['りょこうするつもりです','旅行するつもりです'],'affirmative-intention'],
+      ['evening','Expresa «tengo intención de volver a casa». Usa かえる (regresar) y つもりです; solo predicado.',['かえるつもりです','帰るつもりです'],'affirmative-intention'],
+      ['budget','Expresa «tengo intención de no comprar». Usa かう en negativo corto y つもりです; solo predicado.',['かわないつもりです','買わないつもりです'],'negative-intention'],
+      ['weekend','Expresa «tengo intención de no trabajar». Usa はたらく en negativo corto y つもりです; solo predicado.',['はたらかないつもりです','働かないつもりです'],'negative-intention']]],
+    ['desire-tai','g1.l11.desire',11,[
+      ['restaurant','Expresa «quiero beber». Usa のむ y la forma afirmativa no pasada cortés de たい; solo predicado.',['のみたいです','飲みたいです'],'affirmative-desire'],
+      ['music','Expresa «quiero escuchar». Usa きく (escuchar) y la forma afirmativa no pasada cortés de たい; solo predicado.',['ききたいです','聞きたいです'],'affirmative-desire'],
+      ['morning','Expresa «no quiero levantarme». Usa おきる y たい en negativo no pasado cortés; solo predicado.',['おきたくないです','起きたくないです'],'negative-desire'],
+      ['journey','Expresa «quería ir». Usa いく y たい en pasado afirmativo cortés; solo predicado.',['いきたかったです','行きたかったです'],'past-desire']]],
+    ['examples-tari','g1.l11.examples',11,[
+      ['home','Di «hago cosas como leer y escribir». Usa よむ y かく, en ese orden, con たり y cierre cortés no pasado. Sin objetos, espacios ni coma.',['よんだりかいたりします','読んだり書いたりします'],'tari-nonpast'],
+      ['sport','Di «hago cosas como nadar y correr». Usa およぐ y はしる, en ese orden, con たり y cierre cortés no pasado. Sin espacios ni coma.',['およいだりはしったりします','泳いだり走ったりします'],'tari-nonpast'],
+      ['travel','Di «hice cosas como comprar y sacar fotos». Usa かう y とる (fotografiar), en ese orden, con たり y cierre cortés pasado. Solo verbos, sin espacios ni coma.',['かったりとったりしました','買ったり撮ったりしました'],'tari-past'],
+      ['weekend','Di «hice cosas como descansar y dormir». Usa やすむ y ねる, en ese orden, con たり y cierre cortés pasado. Sin espacios ni coma.',['やすんだりねたりしました','休んだり寝たりしました'],'tari-past']]],
+    ['experience-koto','g1.l11.experience',11,[
+      ['travel','Expresa «he viajado alguna vez». Usa りょこうする, su pasado corto y ことがあります. Solo predicado.',['りょこうしたことがあります','旅行したことがあります'],'past-experience'],
+      ['pool','Expresa «he nadado alguna vez». Usa およぐ, su pasado corto y ことがあります. Solo predicado.',['およいだことがあります','泳いだことがあります'],'past-experience'],
+      ['music','Expresa «nunca he cantado». Usa うたう, su pasado corto y ことがありません. Solo predicado.',['うたったことがありません','歌ったことがありません'],'negative-experience'],
+      ['restaurant','Expresa «nunca he cocinado». Usa りょうりする, su pasado corto y ことがありません. Solo predicado.',['りょうりしたことがありません','料理したことがありません'],'negative-experience']]],
+    ['explanation-n','g1.l12.explanation',12,[
+      ['weather','Explica «es que hace frío». Usa さむい y la terminación explicativa cortés contraída んです. Solo predicado.',['さむいんです','寒いんです'],'i-explanation'],
+      ['study','Explica «es que estudio». Usa べんきょうする y んです. Solo predicado.',['べんきょうするんです','勉強するんです'],'verb-explanation'],
+      ['room','Explica «es que es silencioso». Usa しずか y la terminación explicativa cortés contraída con な. Solo predicado.',['しずかなんです','静かなんです'],'na-explanation'],
+      ['schedule','Explica «es que es domingo». Usa にちようび y la terminación explicativa cortés contraída con な. Solo predicado.',['にちようびなんです','日曜日なんです'],'noun-explanation']]],
+    ['advice-excess','g1.l12.advice',12,[
+      ['health','Aconseja «es mejor descansar». Usa やすむ en pasado corto y ほうがいいです. Solo predicado.',['やすんだほうがいいです','休んだほうがいいです','休んだ方がいいです'],'affirmative-advice'],
+      ['road','Aconseja «es mejor no correr». Usa はしる en negativo corto y ほうがいいです. Solo predicado.',['はしらないほうがいいです','走らないほうがいいです','走らない方がいいです'],'negative-advice'],
+      ['lunch','Expresa «comí demasiado». Usa たべる + すぎる en pasado cortés. Solo predicado.',['たべすぎました','食べすぎました'],'verb-excess'],
+      ['shop','Expresa «es demasiado caro». Usa たかい + すぎる en presente cortés. Solo predicado.',['たかすぎます','高すぎます'],'adjective-excess']]],
+    ['obligation-no-need','g1.l12.obligation',12,[
+      ['office','Expresa «tengo que escribir». Usa かく + la construcción de obligación cortés なければなりません. Solo predicado.',['かかなければなりません','書かなければなりません'],'obligation'],
+      ['school','Expresa «tengo que estudiar». Usa べんきょうする + la construcción de obligación cortés なくてはいけません. Solo predicado.',['べんきょうしなくてはいけません','勉強しなくてはいけません'],'obligation'],
+      ['holiday','Expresa «no hace falta comprar». Usa かう + なくてもいいです. Solo predicado.',['かわなくてもいいです','買わなくてもいいです'],'no-need'],
+      ['meeting','Expresa «no hace falta venir». Usa くる + なくてもいいです. Solo predicado.',['こなくてもいいです','来なくてもいいです'],'no-need']]]
+  ];
+  const integratedProbes=new Map(),integratedRoutes=[];
+  for(const [routeId,concept,lesson,items] of integratedDefinitions){
+    const foundation='@kf:'+concept+'.3',context='@kf:'+concept+'.4',probes=[];
+    if([foundation,context].some(id=>{const q=exam.item(id);return !q||q.skill!=='production'||q.lesson!==lesson||q.concept!==concept||q.stage!=='beginner'||content.isRetired(id)}))throw Error('Integrated prerequisite mismatch');
+    for(const [scene,prompt,answers,task] of items){
+      const id='@kf:probe.p510.'+routeId+'.'+scene;
+      if(exam.item(id)||novelProbes.has(id)||scenarioProbes.has(id)||productiveProbes.has(id)||expandedProbes.has(id)||grammarProductionProbes.has(id)||integratedProbes.has(id))throw Error('Duplicate integrated probe');
+      const exercise=defineExercise({id,concept,lesson,stage:'beginner',skill:'production',type:'recall',domain:'grammar',difficulty:3,prompt,format:'text',normalizer:'ja',answers,hint:'Solo tras responder: revisa la construcción solicitada.',explanation:'Forma revisada: '+answers[0]+'.'});
+      integratedProbes.set(id,cfFreeze({id,routeId,concept,family:routeId,scene,lesson,skill:'production',foundation,context,task,exercise}));probes.push(id);
+    }
+    integratedRoutes.push(cfFreeze({routeId,concept,family:routeId,lesson,skill:'production',foundation,context,probes}));
+  }
   const allHoldoutProbes=()=>[...novelProbes.values(),...scenarioProbes.values(),...productiveProbes.values()];
-  const findHoldout=id=>novelProbes.get(id)??scenarioProbes.get(id)??productiveProbes.get(id)??expandedProbes.get(id)??grammarProductionProbes.get(id);
+  const findHoldout=id=>novelProbes.get(id)??scenarioProbes.get(id)??productiveProbes.get(id)??expandedProbes.get(id)??grammarProductionProbes.get(id)??integratedProbes.get(id);
   const novelLimitations=Object.freeze([
     'Eight held-out editorial probes, not a standardized transfer test or JLPT score.',
     'A qualifying first recorded independent answer needs clean same-skill prerequisites and a recorded family-wide exposure gap; unlogged exposure is unknown.',
@@ -2166,7 +2267,8 @@ const KanaForge = (() => {
     const event=interopOptions(e.event,['id','kind','x','time','ok','rate','assisted']);
     if(!stackId(event.id)||!['answer','exposure','skip'].includes(event.kind)||typeof event.x!=='string'||!stackTime(event.time)||event.time>now)
       throw new TypeError('Invalid outcome identity or clock');
-    const probe=findHoldout(event.x),readerCue=readingCueKnown.get(event.x),q=probe?.exercise??portableOrdinary.get(event.x)??readerCue;
+    const probe=findHoldout(event.x),readerCue=readingCueKnown.get(event.x),bundle=decodeBundleCue(event.x),q=probe?.exercise??portableOrdinary.get(event.x)??readerCue??bundle;
+    if(bundle&&(event.kind!=='exposure'||e.purpose!=='practice'||e.stage!=='beginner'||e.lesson!==bundle.lesson))throw new TypeError('Integrated bundle permits one canonical exposure only');
     if(readerCue&&(event.kind!=='exposure'||e.purpose!=='practice'))throw new TypeError('Reader cues permit exposure only');
     if(!q||Boolean(probe)!==(e.purpose==='holdout')||(e.purpose==='exam'&&!currentExamIds.has(q.id))||
       (q.lesson??1)>e.lesson||e.stage==='beginner'&&q.stage!=='beginner')throw new TypeError('Outcome target outside declared scope or purpose');
@@ -2628,7 +2730,7 @@ const KanaForge = (() => {
       return d?.enumerable&&Object.hasOwn(d,'value')&&stackTime(d.value)&&d.value<=now?{reason:'due',due:d.value}:null;
   }
   function grammarAdaptivePlanFromRows(rows,{stage,lesson,now,reviews,limit,newLimit,blocked}){
-    const holdoutConcepts=new Set();blocked=new Set(blocked);for(const id of [...blocked]){const probe=findHoldout(id);if(probe)holdoutConcepts.add(grammarProductionProbes.has(id)?probe.concept:competencyRouteConcept[probe.routeId]);if(productiveProbes.has(id))for(const cue of productiveCueFamilyIds.get(probe.family))blocked.add(cue);if(expandedProbes.has(id))for(const cue of expandedCueIds.get(probe.family))blocked.add(cue);if(grammarProductionProbes.has(id))for(const cue of v2CueIds.get(probe.family))blocked.add(cue);}
+    const holdoutConcepts=new Set();blocked=new Set(blocked);for(const id of [...blocked]){const probe=findHoldout(id);if(probe)holdoutConcepts.add((grammarProductionProbes.has(id)||integratedProbes.has(id))?probe.concept:competencyRouteConcept[probe.routeId]);if(productiveProbes.has(id))for(const cue of productiveCueFamilyIds.get(probe.family))blocked.add(cue);if(expandedProbes.has(id))for(const cue of expandedCueIds.get(probe.family))blocked.add(cue);if(grammarProductionProbes.has(id))for(const cue of v2CueIds.get(probe.family))blocked.add(cue);if(integratedProbes.has(id))for(const cue of integratedCueIds.get(probe.family))blocked.add(cue);}
     const cmp=(a,b)=>a<b?-1:a>b?1:0;
     const pool=[];
     for(const row of rows){
@@ -2757,8 +2859,8 @@ const KanaForge = (() => {
       !['recognition','production'].every(skill=>Number.isInteger(goal[skill])&&goal[skill]>=0&&goal[skill]<=6*lesson)))throw new TypeError('Invalid tutor weekly goal or window');
     const reservations=interopDenseArray(reserved,10000);
     if(reservations.some(id=>!identifier(id)||/[^A-Za-z0-9_@.:-]/u.test(id)))throw new TypeError('Invalid cumulative reservations');
-    const blocked=new Set(reservations.filter(id=>strictEvidenceKnown.has(id)||grammarProductionProbes.has(id))),history=historyFromLedger(ledger,{now}),scope={stage,lesson,now};
-    const risk=p=>new Set([...(holdoutFamilyIds.get(p.family)||[]),...(strictCueIds.get(competencyRouteConcept[p.routeId])||[]),...(strictScenarioFamilies.get(p.family)||[]),...(productiveProbes.has(p.id)?productiveCueFamilyIds.get(p.family):[]),...(expandedProbes.has(p.id)?expandedCueIds.get(p.family):[]),...(grammarProductionProbes.has(p.id)?v2CueIds.get(p.family):[])]);
+    const blocked=new Set(reservations.filter(id=>strictEvidenceKnown.has(id)||grammarProductionProbes.has(id)||integratedProbes.has(id))),history=historyFromLedger(ledger,{now}),scope={stage,lesson,now};
+    const risk=p=>new Set([...(holdoutFamilyIds.get(p.family)||[]),...(strictCueIds.get(competencyRouteConcept[p.routeId])||[]),...(strictScenarioFamilies.get(p.family)||[]),...(productiveProbes.has(p.id)?productiveCueFamilyIds.get(p.family):[]),...(expandedProbes.has(p.id)?expandedCueIds.get(p.family):[]),...(grammarProductionProbes.has(p.id)?v2CueIds.get(p.family):[]),...(integratedProbes.has(p.id)?integratedCueIds.get(p.family):[])]);
     // A held-out reservation protects the full related concept/family even
     // when it is not eligible or selected by the current planner.
     for(const id of [...blocked]){
@@ -3620,39 +3722,40 @@ const KanaForge = (() => {
     if(reservations.some(x=>!identifier(x))||new Set(reservations).size!==reservations.length)throw new TypeError('Invalid coverage reservations');
     return reservations;
   }
-  function coverageV2Plan(ledger,options){
-    const o=interopOptions(options,['now','lesson','minimumHorizon','routes','reserved','limit']),{reserved=[],limit=4,...reviewOptions}=o;
-    if(!Number.isInteger(limit)||limit<1||limit>6)throw new TypeError('Invalid coverage plan budget');
+  function planCoverageSet(ledger,options,{routes:routeSet,allProbes,cues,reviewFn,auditFn,kind,limitations,maxLimit,defaultLimit}){
+    const o=interopOptions(options,['now','lesson','minimumHorizon','routes','reserved','limit']),{reserved=[],limit=defaultLimit,...reviewOptions}=o;
+    if(!Number.isInteger(limit)||limit<1||limit>maxLimit)throw new TypeError('Invalid coverage plan budget');
     const reservations=coverageReservations(reserved),blocked=new Set(reservations);
-    for(const id of reservations){const p=v2AllProbes.find(q=>q.id===id);if(p)for(const cue of v2CueIds.get(p.family))blocked.add(cue);}
-    const audit=coverageV2Audit(ledger,reviewOptions),review=audit.review,all=review.rows;
-    const global=reviewOptions.routes===undefined?all:coverageV2Review(ledger,{now:review.asOf,lesson:review.lesson,minimumHorizon:review.minimumHorizon}).rows;
+    for(const id of reservations){const p=allProbes.find(q=>q.id===id);if(p)for(const cue of cues.get(p.family)??strictCueIds.get(competencyRouteConcept[p.routeId])??[])blocked.add(cue);}
+    const audit=auditFn(ledger,reviewOptions),review=audit.review,all=review.rows;
+    const global=reviewOptions.routes===undefined?all:reviewFn(ledger,{now:review.asOf,lesson:review.lesson,minimumHorizon:review.minimumHorizon}).rows;
     const protectedRoutes=global.filter(r=>r.prerequisites.prepared&&r.probes.some(p=>!p.observations));
     const pool=[],rows=[];
     for(const r of all){
-      const a=audit.rows.find(q=>q.routeId===r.routeId),unseen=r.probes.filter(p=>!p.observations),risk=v2CueIds.get(r.family);
+      const a=audit.rows.find(q=>q.routeId===r.routeId),unseen=r.probes.filter(p=>!p.observations),risk=cues.get(r.family);
       let action=a.action,ids=[];
       if([...blocked].some(id=>risk.has(id)))action='reserved-related-cue';
       else if(action==='refresh-prerequisites'){ids=[r.prerequisites.foundation,r.prerequisites.context];}
       else if(action==='eligible-unseen-context'&&unseen.length){ids=[unseen[0].id];}
       // A prepared waiting route is protected even when no assessment is due.
-      const candidates=ids.filter(id=>!protectedRoutes.some(q=>q.routeId!==r.routeId&&v2CueIds.get(q.family).has(id)));
+      const candidates=ids.filter(id=>!protectedRoutes.some(q=>q.routeId!==r.routeId&&cues.get(q.family).has(id)));
       if(ids.length&&!candidates.length)action='protected-other-quiet-window';
       rows.push({routeId:r.routeId,action,waitingMs:r.waitingMs,unseen:unseen.length,selectedIds:[]});
       for(const id of candidates)pool.push({id,routeId:r.routeId,concept:r.concept,family:r.family,purpose:id.startsWith('@kf:probe.')?'holdout':'practice'});
     }
-    pool.sort((a,b)=>Number(b.purpose==='holdout')-Number(a.purpose==='holdout')||v2Routes.findIndex(r=>r.routeId===a.routeId)-v2Routes.findIndex(r=>r.routeId===b.routeId));
+    pool.sort((a,b)=>Number(b.purpose==='holdout')-Number(a.purpose==='holdout')||routeSet.findIndex(r=>r.routeId===a.routeId)-routeSet.findIndex(r=>r.routeId===b.routeId));
     const selected=[];
     for(const c of pool){
       if(selected.length===limit)break;
-      if(selected.some(q=>q.id===c.id||q.routeId!==c.routeId&&(v2CueIds.get(c.family).has(q.id)||v2CueIds.get(q.family).has(c.id)))){
+      if(selected.some(q=>q.id===c.id||q.routeId!==c.routeId&&(cues.get(c.family).has(q.id)||cues.get(q.family).has(c.id)))){
         const row=rows.find(r=>r.routeId===c.routeId);if(!row.selectedIds.length)row.action='deferred-by-cue-conflict';continue;
       }
       selected.push(c);const row=rows.find(r=>r.routeId===c.routeId);if(row.action==='deferred-by-cue-conflict')row.action=c.purpose==='holdout'?'eligible-unseen-context':'refresh-prerequisites';row.selectedIds.push(c.id);
     }
     for(const row of rows)if(!row.selectedIds.length&&pool.some(c=>c.routeId===row.routeId)&&row.action!=='deferred-by-cue-conflict')row.action='deferred-by-budget';
-    return {schemaVersion:'1.0.0',kind:'productive-coverage-v2-plan',asOf:review.asOf,lesson:review.lesson,minimumHorizon:review.minimumHorizon,ledgerEvents:review.ledgerEvents,limit,rows,selected,limitations:[...journeyLimitations]};
+    return {schemaVersion:'1.0.0',kind,asOf:review.asOf,lesson:review.lesson,minimumHorizon:review.minimumHorizon,ledgerEvents:review.ledgerEvents,limit,rows,selected,limitations:[...limitations]};
   }
+  function coverageV2Plan(ledger,options){return planCoverageSet(ledger,options,{routes:v2Routes,allProbes:v2AllProbes,cues:v2CueIds,reviewFn:coverageV2Review,auditFn:coverageV2Audit,kind:'productive-coverage-v2-plan',limitations:journeyLimitations,maxLimit:6,defaultLimit:4});}
   function planReadingJourney(ledger,rawHandoff,manifest,options){
     const o=interopOptions(options,['now','lesson','engineVersion','eventIds','minimumHorizon','limit','reserved']),
       {now,lesson=12,engineVersion,eventIds,minimumHorizon=7,limit=4,reserved=[]}=o;
@@ -3685,10 +3788,143 @@ const KanaForge = (() => {
         tasks:[...new Set(r.probes.map(id=>grammarProductionProbes.get(id)?.task??'legacy-production'))],
         otherRouteCues:v2Routes.filter(q=>q.routeId!==r.routeId).map(q=>({routeId:q.routeId,count:q.probes.filter(id=>v2CueIds.get(r.family).has(id)).length})).filter(q=>q.count)}))};
   }
+  // Dedicated integrated generation; retain all V2 wire shapes and inventory.
+  const integratedAllRoutes=[...v2Routes,...integratedRoutes],integratedAllProbes=[...v2AllProbes,...integratedProbes.values()];
+  const integratedKeys=new Map([...v2Keys,...[...integratedProbes.values()].map(p=>[p.id,normalizedKeys(p.exercise)])]);
+  const allHeldKeys=new Set([...v2Keys.values()].flatMap(k=>[...k]));
+  for(const p of integratedProbes.values()){
+    const keys=integratedKeys.get(p.id),prompt=normalizeResponse(p.exercise.prompt,'ja');
+    if(!keys.size||[...keys].some(k=>!k||prompt.includes(k)||allHeldKeys.has(k)))throw Error('Integrated holdout answer overlap/leak: '+p.id);
+    for(const key of keys)allHeldKeys.add(key);
+  }
+  const integratedPresentation=new Map([...v2Presentation,...[...integratedProbes.values()].map(p=>[p.id,[normalizeResponse(p.exercise.prompt,'ja')]])]);
+  const integratedCueIds=new Map(),integratedRiskStats=new Map(),integratedItems=new Map(),integratedAnchorIds=new Set();
+  // Explicit subconstruction overlap: directed links, not interchangeable
+  // skills. Ordinary items are already mapped by exact answers/presentation.
+  const linkedCueConcepts={
+    'g1.l05.likes':['g1.l10.comparison'],
+    'g1.l05.i-adjectives':['g1.l10.superlative-change','g1.l12.advice'],
+    'g1.l05.na-adjectives':['g1.l10.superlative-change','g1.l12.explanation'],
+    'g1.l06.te-form':['g1.l06.permission'],
+    'g1.l09.short-past':['g1.l11.examples','g1.l11.experience','g1.l12.advice'],
+    'g1.l08.short-negative':['g1.l10.intention','g1.l12.advice','g1.l12.obligation'],
+    'g1.l08.dictionary':['g1.l10.intention','g1.l12.explanation'],
+    'g1.l12.obligation':['g1.l06.permission']
+  };
+  function addBundleMembership(set,concept,related=[]){
+    // Decode only the new namespace; old set members and order are unchanged.
+    const riskMask=maskOf([...new Set([concept,...related])]);
+    Object.defineProperty(set,'has',{value(id){if(Set.prototype.has.call(this,id))return true;const b=bundleBits(id);return !!b&&Boolean(b.exposed&riskMask);}});
+    return set;
+  }
+  for(const r of integratedAllRoutes){
+    const base=new Set([...(v2CueIds.get(r.family)??strictCueIds.get(r.concept)),r.foundation,r.context,...r.probes]);
+    const exact=new Set(),visible=new Set(),keys=new Set(r.probes.flatMap(id=>[...integratedKeys.get(id)]));
+    for(const [id,answers] of [...ordinaryKeys,...integratedKeys])if([...keys].some(key=>answers.has(key)))exact.add(id);
+    for(const [id,texts] of integratedPresentation)if(texts.some(text=>[...keys].some(key=>text.includes(key))))visible.add(id);
+    // Deliberately conservative at the explicit construction-family level,
+    // but do not blanket-link unrelated ordinary vocabulary.
+    const relationConcepts=linkedCueConcepts[r.concept]??[],linked=integratedAllRoutes.filter(q=>relationConcepts.includes(q.concept)).flatMap(q=>[q.foundation,q.context,...q.probes]);
+    const ids=addBundleMembership(new Set([...base,...exact,...visible,...linked]),r.concept,relationConcepts);
+    integratedCueIds.set(r.family,ids);integratedRiskStats.set(r.routeId,{mappedCueCount:base.size,exactAnswerCueCount:exact.size,visibleTextCueCount:visible.size,linkedCueCount:linked.length,totalCueCount:ids.size});
+    for(const id of [r.foundation,r.context]){integratedAnchorIds.add(id);integratedItems.set(id,portableOrdinary.get(id));}
+    for(const id of r.probes)integratedItems.set(id,findHoldout(id).exercise);
+  }
+  // Existing V2 evidence also observes new confirmed reading bundles without
+  // changing old authored denominators or legacy-only histories. For the new
+  // construction families, use the integrated API rather than V2.
+  for(const r of v2Routes){
+    const set=v2CueIds.get(r.family),extended=integratedCueIds.get(r.family);
+    Object.defineProperty(set,'has',{value(id){return Set.prototype.has.call(this,id)||((typeof id==='string'&&(id.startsWith(bundlePrefix)||integratedProbes.has(id)))&&extended.has(id));}});
+  }
+  const integratedReviewLimits=[
+    'Twenty-three productive routes over 88 distinct first-encounter probes; 48 new authored contexts. Evidence is not a calibrated JLPT or mastery score.',
+    'Only clean same-skill prerequisites and 1/7/30-day known cue gaps qualify. Confirmed bundles cue all associated concepts, including unselected ones; unlogged exposure remains unknown.',
+    'Exact and visible answer overlap plus explicit directed construction links are conservative, not exhaustive. Repeat answers cannot restore novelty; dates alone do not prove continuous retention.'
+  ];
+  const integratedPlanLimits=[
+    'Advisory bounded plan only. Recompute before showing questions; record one actual answer or exposure per encounter. No automatic credit, reservation or scheduling.',
+    'Prepared unseen routes in the lesson are protected globally, including unselected routes. Related reservations and incompatible selections are deferred; the host may need an explicit choice.',
+    'One reading request UUID identifies one canonical exposure including focus and possible-exposure concept sets; confirm the receipt in the ledger before planning.'
+  ];
+  function integratedContract(){return {schemaVersion:'1.0.0',kind:'integrated-learning-consumer',engine:'kanaforge',engineVersion:version,curriculum:interopCurriculum,curriculumVersion:'1.0.0',mappingVersion:'3.0.0',conceptIds:[...integratedMapping],limits:{selections:12,handoffBytes:4096,planItems:12}};}
+  function integratedCatalogue(){return integratedAllRoutes.flatMap(r=>r.probes.map(id=>{const p=findHoldout(id);return {id,routeId:r.routeId,concept:r.concept,family:r.family,lesson:r.lesson,scene:p.scene??p.target??id.split('.').at(-1),skill:'production',generation:id.split('.')[1],task:p.task??'legacy-production'};}));}
+  function integratedReview(ledger,options){return reviewLongitudinalSet(ledger,options,integratedAllRoutes,integratedCueIds,'integrated-productive-review',integratedReviewLimits);}
+  function integratedAudit(ledger,options){return auditLongitudinalSet(ledger,options,integratedReview,integratedCueIds,'integrated-productive-audit');}
+  function integratedPlan(ledger,options){return planCoverageSet(ledger,options,{routes:integratedAllRoutes,allProbes:integratedAllProbes,cues:integratedCueIds,reviewFn:integratedReview,auditFn:integratedAudit,kind:'integrated-productive-plan',limitations:integratedPlanLimits,maxLimit:12,defaultLimit:6});}
+  function integratedQuestion(id){
+    const q=integratedItems.get(id);if(!q)return null;
+    return {id,lesson:q.lesson,skill:q.skill,format:q.format,prompt:q.prompt,...(q.options?{options:q.options.map(({id,label})=>({id,label}))}:{}),...(q.tokens?{tokens:q.tokens.map(({id,label})=>({id,label}))}:{})};
+  }
+  function integratedGrade(id,response,options){
+    const q=integratedItems.get(id),{assisted}=stackExact(options,['assisted']);
+    if(!q||typeof assisted!=='boolean')throw TypeError('Known integrated item and explicit assistance required');
+    // All integrated items are text tasks; do not coerce hostile objects.
+    response=typeof response==='string'&&response.length<=512?response:null;
+    if(integratedProbes.has(id)){
+      const norm=typeof response==='string'&&response.length<=512?response.normalize('NFC').trim():null;
+      return gradeExercise(q,norm!==null&&q.answers.some(a=>a.normalize('NFC')===norm)?norm:null,{assisted});
+    }
+    if(grammarProductionProbes.has(id)||expandedProbes.has(id))return coverageV2Grade(id,response,{assisted});
+    if(productiveProbes.has(id))return productiveGrade(id,response,{assisted});
+    if(scenarioProbes.has(id))return scenarioGrade(id,response,{assisted});
+    if(novelProbes.has(id))return novelGrade(id,response,{assisted});
+    return gradeExercise(q,response,{assisted});
+  }
+  function integratedOutcome(id,options,response,answer){
+    const q=integratedItems.get(id),o=stackExact(options,answer?['eventId','time','now','assisted']:['eventId','time','now']);
+    if(!q||!stackId(o.eventId)||!stackTime(o.now)||!stackTime(o.time)||o.time>o.now||answer&&typeof o.assisted!=='boolean')throw TypeError('Invalid integrated encounter');
+    const grade=answer?integratedGrade(id,response,{assisted:o.assisted}):null;
+    const raw={schemaVersion:'1.0.0',kind:'learning-outcome',curriculum:interopCurriculum,curriculumVersion:'1.0.0',stage:'beginner',lesson:q.lesson,purpose:integratedAnchorIds.has(id)?'practice':'holdout',
+      event:{id:o.eventId,kind:answer?'answer':'exposure',x:id,time:o.time,...(answer?{ok:grade.correct,rate:grade.rate,assisted:grade.assisted}:{})}};
+    const outcome=canonicalOutcome(raw,o.now).envelope;
+    return answer?{grade,outcome}:outcome;
+  }
+  function validatedConceptSet(raw,max){
+    const x=interopDenseArray(raw,max);
+    if(!x.length||new Set(x).size!==x.length||x.some(id=>!integratedMapping.includes(id))||x.some((id,i)=>i>0&&x[i-1]>=id))throw TypeError('Noncanonical integrated concept set');return x;
+  }
+  function integratedJourney(ledger,raw,manifest,options){
+    const o=interopOptions(options,['now','lesson','engineVersion','minimumHorizon','limit','reserved']),{now,lesson=12,engineVersion,minimumHorizon=7,limit=6,reserved=[]}=o;
+    contextScope('beginner',lesson,now);coverageReservations(reserved);
+    if(!bridgeVersion(engineVersion)||!assessmentHorizons.includes(minimumHorizon)||!Number.isInteger(limit)||limit<1||limit>12)throw TypeError('Invalid integrated journey bounds/pin');
+    const unavailable=reason=>({schemaVersion:'1.0.0',kind:'integrated-reading-journey',status:'unavailable',reason,requestId:null,focusConceptIds:[],exposedConceptIds:[],uncovered:[],exposure:null,plan:null,limitations:[...integratedPlanLimits]});
+    let m,h,focus,exposed;
+    try{
+      m=stackExact(manifest,['schemaVersion','kind','engine','engineVersion','curriculum','curriculumVersion','mappingVersion','conceptIds','limits']);
+      const ids=validatedConceptSet(m.conceptIds,29),limits=stackExact(m.limits,['selections','handoffBytes']);
+      if(m.schemaVersion!=='1.0.0'||m.kind!=='integrated-learning-manifest'||m.engine!=='kotobabridge'||m.engineVersion!==engineVersion||m.curriculum!==interopCurriculum||m.curriculumVersion!=='1.0.0'||m.mappingVersion!=='3.0.0'||ids.length!==29||limits.selections!==12||limits.handoffBytes!==4096)return unavailable('incompatible-manifest');
+    }catch(e){if(e instanceof TypeError)return unavailable('invalid-manifest');throw e;}
+    try{
+      h=stackExact(raw,['schemaVersion','kind','engineVersion','curriculum','curriculumVersion','mappingVersion','requestId','createdAt','focusConceptIds','exposedConceptIds']);
+      focus=validatedConceptSet(h.focusConceptIds,12);exposed=validatedConceptSet(h.exposedConceptIds,29);
+      if(h.schemaVersion!=='1.0.0'||h.kind!=='integrated-reading-context'||h.engineVersion!==engineVersion||h.curriculum!==interopCurriculum||h.curriculumVersion!=='1.0.0'||h.mappingVersion!=='3.0.0'||!stackId(h.requestId)||!stackTime(h.createdAt)||h.createdAt>now||focus.some(id=>!exposed.includes(id)))return unavailable('invalid-handoff');
+    }catch(e){if(e instanceof TypeError)return unavailable('invalid-handoff');throw e;}
+    if(focus.some(id=>curriculumIndex.find(c=>c.id===id).lesson>lesson))return unavailable('concept-outside-lesson');
+    const x=bundlePrefix+maskHex(maskOf(focus))+'.'+maskHex(maskOf(exposed)),b=decodeBundleCue(x);
+    const expected=canonicalOutcome({schemaVersion:'1.0.0',kind:'learning-outcome',curriculum:interopCurriculum,curriculumVersion:'1.0.0',stage:'beginner',lesson:b.lesson,purpose:'practice',event:{id:h.requestId,kind:'exposure',x,time:h.createdAt}},now).envelope;
+    const prior=readOutcomeLedger(ledger,now).get(h.requestId);
+    if(prior&&JSON.stringify(prior.envelope)!==JSON.stringify(expected))throw TypeError('Conflicting integrated reading identity');
+    const routes=integratedAllRoutes.filter(r=>focus.includes(r.concept)).map(r=>r.routeId),uncovered=focus.filter(id=>!integratedAllRoutes.some(r=>r.concept===id));
+    const status=!prior?'record-exposure-first':routes.length?'ready':'no-covered-route';
+    return {schemaVersion:'1.0.0',kind:'integrated-reading-journey',status,reason:null,requestId:h.requestId,focusConceptIds:[...focus],exposedConceptIds:[...exposed],uncovered,exposure:prior?null:expected,
+      plan:status==='ready'?integratedPlan(ledger,{now,lesson,minimumHorizon,limit,reserved,routes}):null,limitations:[...integratedPlanLimits]};
+  }
+  function integratedCoverageAudit(){
+    const covered=new Set(integratedAllRoutes.map(r=>r.concept));
+    return {schemaVersion:'1.0.0',kind:'integrated-catalogue-audit',difficulty:'not-calibrated',
+      coveredConcepts:curriculumIndex.map(c=>c.id).filter(id=>covered.has(id)),uncoveredConcepts:curriculumIndex.map(c=>c.id).filter(id=>!covered.has(id)),
+      mappedConceptIds:[...integratedMapping],routes:integratedAllRoutes.map(r=>({routeId:r.routeId,concept:r.concept,lesson:r.lesson,holdouts:r.probes.length,...integratedRiskStats.get(r.routeId),
+        tasks:[...new Set(r.probes.map(id=>findHoldout(id).task??'legacy-production'))],
+        otherRouteCues:integratedAllRoutes.filter(q=>q.routeId!==r.routeId).map(q=>({routeId:q.routeId,count:q.probes.filter(id=>integratedCueIds.get(r.family).has(id)).length})).filter(q=>q.count)}))};
+  }
+  const integratedLearning=Object.freeze({contractInfo:integratedContract,catalogue:integratedCatalogue,auditCatalogue:integratedCoverageAudit,
+    question:integratedQuestion,grade:integratedGrade,review:integratedReview,audit:integratedAudit,plan:integratedPlan,journey:integratedJourney,
+    answerOutcome:(id,response,options)=>integratedOutcome(id,options,response,true),exposureOutcome:(id,options)=>integratedOutcome(id,options,null,false)});
   const productiveCoverageV2=Object.freeze({auditCatalogue:auditCoverageV2Catalogue,catalogue:coverageV2Catalogue,question:coverageV2Question,grade:coverageV2Grade,review:coverageV2Review,audit:coverageV2Audit,plan:coverageV2Plan,planReadingJourney});
   const productiveAssessment=Object.freeze({catalogue:productiveCatalogue,question:productiveQuestion,grade:productiveGrade,review:productiveReview,plan:productivePlan,auditCatalogue:productiveCatalogueAudit,reviewLongitudinal:reviewProductiveLongitudinal,auditLongitudinal:auditProductiveLongitudinal});
   const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan,planItinerary:cumulativeItineraryPlan,planTutor:cumulativeTutorPlan,planStudyCycle:cumulativeStudyCyclePlan,prerequisiteGraph,reviewPrerequisites,diagnoseConceptualResponse,planConceptualReinforcement,reviewConceptualRecovery,planConceptualRecoveryReview,reviewContextTransfer,auditContextTransfer});
   const stackIntegration=Object.freeze({contractInfo,checkBridgeManifest,planCompatibleHandoff,planEditorialHandoff,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch,historyFromLedger});
-  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency,scenarioAssessment,productiveAssessment,productiveCoverage,productiveCoverageV2,grammarAdaptive,cumulativeEvidence});
+  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency,scenarioAssessment,productiveAssessment,productiveCoverage,productiveCoverageV2,integratedLearning,grammarAdaptive,cumulativeEvidence});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;

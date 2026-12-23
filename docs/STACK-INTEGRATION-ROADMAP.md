@@ -192,3 +192,13 @@ Acceptance gates: pinned cross-engine runs, whole-journey acceptance tests,
 adversarial and legacy parity checks, explicit evidence limits, and real
 learner/linguistic review. Application work requires the respective project
 owner and is not included in 0.50.1.
+
+## Integrated Learning Engine 0.51.0 milestone
+Completed in both engine repositories: 29-concept pinned reading transport,
+23 productive routes, canonical one-receipt exposure and encounter API,
+128-day cross-engine pilot. Next milestone: coordinate a durable host
+implementation (Studio publishes compatible content, Hikari reads it and
+persists one receipt/outcome per encounter); verify actual learner use and
+error recovery before extending game integration. The remaining 13 concepts
+are explicit curriculum gaps, not completed mastery. Do not edit the
+application repositories from the engine release without separate approval.

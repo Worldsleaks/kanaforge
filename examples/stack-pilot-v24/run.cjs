@@ -1,6 +1,6 @@
 'use strict';
 const a=require('node:assert/strict'),path=require('node:path'),k=require('../../index.cjs'),S=k.stackIntegration,P=k.productiveCoverageV2,D=86400000,start=100*D,kb=require(path.resolve(process.argv[2],'src','bridge.cjs'));
-a.equal(k.version,'0.50.1');a.equal(kb.VERSION,'0.26.1');a.deepEqual(kb.consumerManifest().mapping,S.contractInfo().mapping);
+a.equal(k.version,'0.51.0');a.equal(kb.VERSION,'0.26.1');a.deepEqual(kb.consumerManifest().mapping,S.contractInfo().mapping);
 const text=['この店は高いです。この部屋は静かです。','この店は高い。この店は高くありません。','この部屋は静かだ。この部屋は静かでした。','私はお茶が好きです。わたしはおちゃが好きだ。','バスより電車のほうが速いです。電車のほうがバスより速いです。','雨が降っているので、家にいます。雨が降っています。だから、家にいます。','この店は高いです。','この店は高くない。'];
 const source={schemaVersion:'1.0.0',passageId:'studio.'+'a'.repeat(48),turns:text.map((text,i)=>({id:'s'+i,speaker:i===6?'b':'a',text}))},report=kb.analyzeDiscourseVariants(source),packet=kb.buildPassagePacket(source);
 a.ok(report.comparisons.length>=5);a.ok(report.units.every(q=>q.status==='reviewed'));

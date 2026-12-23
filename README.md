@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.51.0 — Integrated Learning Engine
+
+88 productive holdouts across 23 of 36 curriculum concepts (12 new routes, 48 new contexts). One replay-safe reading receipt, focus vs possible exposure, globally protected quiet windows, unified question/grade/outcome flow and 128-day integrated pilot with KotobaBridge 0.27.0. [Contract](docs/INTEGRATED-LEARNING.md) · [Pilot](examples/stack-pilot-v25/run.cjs).
+
 ## 0.50.1 — Cross-route safeguards and longitudinal integration
 
 Global quiet-window protection, replay-safe reading exposures, explicit coverage gaps (11/36 concepts), and a real eight-turn KotobaBridge-to-KanaForge pilot over 123 simulated days. [Contract and audit](docs/PRODUCTIVE-COVERAGE-V2.md) · [Pilot](examples/stack-pilot-v24/run.cjs).
