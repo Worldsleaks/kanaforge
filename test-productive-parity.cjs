@@ -1,6 +1,6 @@
 'use strict';
 const a=require('node:assert/strict'),path=require('node:path'),k=require('./index.cjs'),old=require(path.resolve(process.argv[2],'index.cjs')),S=k.stackIntegration,P=k.productiveAssessment,D=86400000,T=200*D;
-a.equal(old.version,'0.47.0');a.equal(k.version,'0.48.1');a.deepEqual(P.catalogue(),old.productiveAssessment.catalogue());for(const q of P.catalogue())a.deepEqual(P.question(q.id),old.productiveAssessment.question(q.id));
+a.equal(old.version,'0.47.0');a.equal(k.version,'0.49.0');a.deepEqual(P.catalogue(),old.productiveAssessment.catalogue());for(const q of P.catalogue())a.deepEqual(P.question(q.id),old.productiveAssessment.question(q.id));
 const rows=P.review(S.emptyOutcomeLedger(),{now:T}).rows,good={ok:true,rate:'good',assisted:false},wrong={ok:false,rate:'again',assisted:false},help={ok:true,rate:'hard',assisted:true};
 let seed=471,both=0,one=0,none=0;const rand=n=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)>>>8)%n;
 for(let i=0;i<240;i++){

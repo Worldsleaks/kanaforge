@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.48.1';
+  const version = '0.49.0';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -1889,8 +1889,37 @@ const KanaForge = (() => {
     productiveProbes.set(id,item);
     novelKnown.set(id,{exercise,kind:'probe'});
   }
+  // Separately versioned coverage catalogue. New IDs are canonical holdout
+  // outcomes, never members of the legacy novel/scenario/productive banks.
+  const expandedDefinitions=[
+    ['dictionary-form','g1.l08.dictionary',8,'@kf:g1.l08.dictionary.3','@kf:g1.l08.dictionary.4',[
+      ['market','En el mercado: かいます (comprar). Escribe solo la forma de diccionario.', ['かう','買う'],'godan-w'],
+      ['morning','En una conversación sobre la rutina: おきます (levantarse). Escribe solo la forma de diccionario.', ['おきる','起きる'],'ichidan'],
+      ['weekend','Un amigo habla de sus planes: します (hacer). Escribe solo la forma de diccionario.', ['する'],'irregular-suru']]],
+    ['short-negative','g1.l08.short-negative',8,'@kf:g1.l08.short-negative.3','@kf:g1.l08.short-negative.4',[
+      ['library','En el club de lectura, dices informalmente que no lees. Escribe solo el negativo corto no pasado de よむ (leer).', ['よまない','読まない'],'godan-m'],
+      ['shower','En casa dices informalmente que no te duchas. Escribe solo el negativo corto no pasado de あびる (ducharse).', ['あびない','浴びない'],'ichidan'],
+      ['visit','Un amigo no viene hoy. Escribe solo el negativo corto no pasado de くる (venir).', ['こない','来ない'],'irregular-kuru']]],
+    ['short-past-affirmative','g1.l09.short-past',9,'@kf:g1.l09.short-past.3','@kf:verb.nomu.past',[
+      ['postcard','Ayer escribiste una postal. Escribe solo el pasado corto afirmativo de かく (escribir).', ['かいた','書いた'],'godan-k'],
+      ['cinema','Ayer viste una película. Escribe solo el pasado corto afirmativo de みる (ver).', ['みた','見た'],'ichidan'],
+      ['journey','Ayer fuiste a la estación. Escribe solo el pasado corto afirmativo de いく (ir).', ['いった','行った'],'irregular-iku']]]
+  ];
+  const expandedProbes=new Map(),expandedRoutes=[];
+  for(const [routeId,concept,lesson,foundation,context,items] of expandedDefinitions){
+    if(foundation===context||[foundation,context].some(id=>{const q=exam.item(id);return !q||q.lesson!==lesson||q.skill!=='production'||q.stage!=='beginner'||content.isRetired(id);}))throw Error('Invalid expanded prerequisite');
+    const probes=[];
+    for(const [scene,prompt,answers,verbClass] of items){
+      const id='@kf:probe.p490.'+routeId+'.'+scene;
+      if(exam.item(id)||novelProbes.has(id)||scenarioProbes.has(id)||productiveProbes.has(id)||expandedProbes.has(id))throw Error('Duplicate expanded probe');
+      const exercise=defineExercise({id,concept,lesson,stage:'beginner',skill:'production',type:'conjugation',domain:'conjugation',difficulty:2,prompt,format:'text',normalizer:'ja',answers,
+        hint:'Solo tras responder: revisa la clase verbal y la terminación solicitada.',explanation:'Forma revisada: '+answers[0]+'.'});
+      expandedProbes.set(id,cfFreeze({id,routeId,concept,family:routeId,scene,lesson,skill:'production',foundation,context,verbClass,target:routeId,exercise}));probes.push(id);
+    }
+    expandedRoutes.push(cfFreeze({routeId,concept,family:routeId,lesson,skill:'production',foundation,context,probes}));
+  }
   const allHoldoutProbes=()=>[...novelProbes.values(),...scenarioProbes.values(),...productiveProbes.values()];
-  const findHoldout=id=>novelProbes.get(id)??scenarioProbes.get(id)??productiveProbes.get(id);
+  const findHoldout=id=>novelProbes.get(id)??scenarioProbes.get(id)??productiveProbes.get(id)??expandedProbes.get(id);
   const novelLimitations=Object.freeze([
     'Eight held-out editorial probes, not a standardized transfer test or JLPT score.',
     'A qualifying first recorded independent answer needs clean same-skill prerequisites and a recorded family-wide exposure gap; unlogged exposure is unknown.',
@@ -2231,7 +2260,8 @@ const KanaForge = (() => {
   const competencyRouteConcept=Object.freeze({
     distance:'g1.l02.location','routine-nonpast':'g1.l03.polite-verbs','routine-negative':'g1.l03.polite-verbs',
     'past-affirmative':'g1.l04.past-polite','past-negative':'g1.l04.past-polite',
-    'te-mu':'g1.l06.te-form','ongoing-recognition':'g1.l07.progressive','ongoing-production':'g1.l07.progressive'
+    'te-mu':'g1.l06.te-form','ongoing-recognition':'g1.l07.progressive','ongoing-production':'g1.l07.progressive',
+    'dictionary-form':'g1.l08.dictionary','short-negative':'g1.l08.short-negative','short-past-affirmative':'g1.l09.short-past'
   });
   const competencyAnchors=new Map(curriculumCatalogue({stage:'expanded'}).map(q=>[q.id,{exercise:q}]));
   const competencyKnown=new Map([...reinforcementItems,...novelKnown,...competencyAnchors]);
@@ -3375,8 +3405,8 @@ const KanaForge = (() => {
     const firstCleanAt=clean.length?Math.min(...clean.map(p=>p.firstAt)):null,lastCleanAt=clean.length?Math.max(...clean.map(p=>p.firstAt)):null;
     return {days,qualified:eligible.length,passed:clean.length,firstCleanAt,lastCleanAt,cleanSpanMs:firstCleanAt===null?null:lastCleanAt-firstCleanAt};
   }
-  function reviewProductiveLongitudinal(ledger,options){
-    const review=reviewPairedTransfer(ledger,options,longitudinalRoutes,4,longitudinalCueIds);
+  function reviewLongitudinalSet(ledger,options,routes,cues,kind,limitations){
+    const review=reviewPairedTransfer(ledger,options,routes,routes.length,cues);
     const rows=review.rows.map(({status,qualified,passed,probes,...row})=>{
       const annotated=probes.map(p=>({...p,generation:p.id.split('.')[1],qualifiedHorizons:['qualified','quiet-interval-too-short'].includes(p.reason)&&p.quietBeforeMs!==null?assessmentHorizons.filter(d=>p.quietBeforeMs>=d*DAY_MS):[]}));
       const horizons=assessmentHorizons.map(d=>summarizeLongitudinal(annotated,d)),selected=horizons.find(h=>h.days===review.minimumHorizon);
@@ -3384,8 +3414,48 @@ const KanaForge = (() => {
       return {...row,probes:annotated,horizons,...summary,observed:annotated.filter(p=>p.observations>0).length,
         status:qualified===0?'no-qualified':passed===0?'qualified-errors-only':passed!==qualified?'mixed-qualified':passed===1?'single-clean':'multiple-clean'};
     });
-    return {schemaVersion:'1.0.0',kind:'productive-longitudinal-review',curriculum:interopCurriculum,...review,rows,limitations:[...longitudinalLimitations]};
+    return {schemaVersion:'1.0.0',kind,curriculum:interopCurriculum,...review,rows,limitations:[...limitations]};
   }
+  function reviewProductiveLongitudinal(ledger,options){
+    return reviewLongitudinalSet(ledger,options,longitudinalRoutes,longitudinalCueIds,'productive-longitudinal-review',longitudinalLimitations);
+  }
+  const expandedAllRoutes=[...longitudinalRoutes,...expandedRoutes],expandedCueIds=new Map(),expandedAllProbes=[...allHoldoutProbes(),...expandedProbes.values()];
+  const expandedKeys=new Map(expandedAllProbes.map(p=>[p.id,normalizedKeys(p.exercise)]));
+  const expandedAnswerUse=new Map();
+  for(const p of expandedProbes.values()){
+    const keys=expandedKeys.get(p.id),prompt=normalizeResponse(p.exercise.prompt,'ja');
+    if(!keys.size||[...keys].some(k=>!k||prompt.includes(k)||expandedAnswerUse.has(k)))throw Error('Expanded answer overlap or leak');
+    for(const key of keys)expandedAnswerUse.set(key,p.id);
+  }
+  for(const r of expandedAllRoutes){
+    const base=longitudinalCueIds.get(r.family)??strictCueIds.get(r.concept),ids=new Set([...base,r.foundation,r.context,...r.probes]);
+    for(const id of r.probes)for(const [other,keys] of [...ordinaryKeys,...expandedKeys]){
+      if([...expandedKeys.get(id)].some(key=>keys.has(key)))ids.add(other);
+    }
+    expandedCueIds.set(r.family,ids);
+  }
+  const expandedLimitations=[
+    'Seven productive routes, 24 distinct holdout IDs across four generations; only nine new authored probes. Older report denominators remain unchanged.',
+    'Each new route has two distinct same-skill productive prerequisites, a first recorded encounter and 1/7/30-day known cue gaps. Exact answer overlap is a conservative exposure risk, not proof of memorization.',
+    'The horizon counts are nested; no score, mastery, psychometric equivalence, automatic practice credit or schedule. Unknown exposures remain unknown.'
+  ];
+  function coverageCatalogue(){
+    return [...expandedProbes.values()].map(({id,routeId,concept,family,scene,lesson,skill})=>({id,routeId,concept,family,scene,lesson,skill}));
+  }
+  function coverageQuestion(id){
+    const q=expandedProbes.get(id)?.exercise;return q?{id:q.id,lesson:q.lesson,skill:q.skill,format:q.format,prompt:q.prompt}:null;
+  }
+  function coverageGrade(id,response,options){
+    const q=expandedProbes.get(id)?.exercise,{assisted}=interopOptions(options,['assisted']);
+    if(!q||typeof assisted!=='boolean')throw new TypeError('Known expanded probe and explicit assistance flag required');
+    const normalized=typeof response==='string'&&response.length<=512?response.normalize('NFC').trim():null;
+    const valid=normalized!==null&&q.answers.some(a=>a.normalize('NFC')===normalized);
+    return gradeExercise(q,valid?normalized:null,{assisted});
+  }
+  function coverageReview(ledger,options){
+    return reviewLongitudinalSet(ledger,options,expandedAllRoutes,expandedCueIds,'productive-coverage-review',expandedLimitations);
+  }
+  const productiveCoverage=Object.freeze({catalogue:coverageCatalogue,question:coverageQuestion,grade:coverageGrade,review:coverageReview});
   const longitudinalAuditLimitations=[
     'Stability is a bounded observation rule, not inferred durable mastery: at least two distinct qualified first successes, a requested elapsed span, and latest independent evidence no older than 30 days.',
     'Unresolved later conflicts, later incorrect or assisted productive probe responses and mixed first outcomes remain visible; a repeat cannot erase them or renew independent evidence.',
@@ -3432,6 +3502,6 @@ const KanaForge = (() => {
   const productiveAssessment=Object.freeze({catalogue:productiveCatalogue,question:productiveQuestion,grade:productiveGrade,review:productiveReview,plan:productivePlan,auditCatalogue:productiveCatalogueAudit,reviewLongitudinal:reviewProductiveLongitudinal,auditLongitudinal:auditProductiveLongitudinal});
   const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan,planItinerary:cumulativeItineraryPlan,planTutor:cumulativeTutorPlan,planStudyCycle:cumulativeStudyCyclePlan,prerequisiteGraph,reviewPrerequisites,diagnoseConceptualResponse,planConceptualReinforcement,reviewConceptualRecovery,planConceptualRecoveryReview,reviewContextTransfer,auditContextTransfer});
   const stackIntegration=Object.freeze({contractInfo,checkBridgeManifest,planCompatibleHandoff,planEditorialHandoff,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch,historyFromLedger});
-  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency,scenarioAssessment,productiveAssessment,grammarAdaptive,cumulativeEvidence});
+  return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency,scenarioAssessment,productiveAssessment,productiveCoverage,grammarAdaptive,cumulativeEvidence});
 })();
 if(typeof module==='object'&&module.exports)module.exports=KanaForge;

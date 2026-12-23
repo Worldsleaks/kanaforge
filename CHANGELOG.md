@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.49.0 — 2026-12-23
+
+- Nine isolated new holdouts in three routes (dictionary form, short negative and affirmative short past); opt-in coverage review of 24 IDs in seven routes and four generations. Existing assessment denominators unchanged.
+
 ## 0.48.1 — 2026-12-23
 
 - Read-only audit for independent clean spans of 7/30/90 days, 30-day freshness, later difficulty/conflict, mixed first outcomes, prerequisites and scarce unseen contexts. 240 synthetic histories, 240 parity histories and integration pilot 22.

@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.49.0 — Extended productive longitudinal coverage
+
+Nine isolated new holdouts in three routes (dictionary form, short negative and affirmative short past); opt-in coverage review of 24 IDs in seven routes and four generations. Existing assessment denominators unchanged. [Contract](docs/PRODUCTIVE-COVERAGE.md).
+
 ## 0.48.1 — Longitudinal stability and transfer audit
 
 Read-only audit for independent clean spans of 7/30/90 days, 30-day freshness, later difficulty/conflict, mixed first outcomes, prerequisites and scarce unseen contexts. 240 synthetic histories, 240 parity histories and integration pilot 22. [Contract](docs/PRODUCTIVE-LONGITUDINAL.md) · [Audit](docs/AUDIT-0.48.1.md).
