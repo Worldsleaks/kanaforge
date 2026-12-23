@@ -32,3 +32,34 @@ t('0.48 exposure, incorrect, help, same time and repeated answers do not manufac
  }
 });
 module.exports={evt,ledger,review,rows,prepared,T,D,good,wrong,help};
+const audit=(events,opts={})=>P.auditLongitudinal(ledger(events,opts.now??T),{now:T,...opts});
+t('0.48.1 independent span/freshness, later difficulty and conflict cannot be erased by repetition',()=>{
+ for(const r of rows){
+  const [p,q,z]=r.probes.map(x=>x.id),base=prepared(r,T-120*D),opts={routes:[r.routeId],minimumHorizon:30,minimumSpanDays:30},at=T-60*D,last=T-30*D;
+  const firsts=[...base,evt(p,3,at),evt(q,4,last)],row=(events,override={})=>audit(events,{...opts,...override}).rows[0];
+  a.equal(row(firsts).status,'spaced-clean-evidence');a.equal(row(firsts,{now:T+1}).status,'stale-evidence');
+  a.equal(row(firsts,{minimumSpanDays:90}).status,'short-span');a.equal(row(firsts,{minimumSpanDays:90}).action,'eligible-unseen-context');
+  a.equal(row([...firsts,evt(p,5,T,good)],{now:T+1}).status,'stale-evidence');
+  let x=row([...firsts,evt(p,5,last+1,wrong),evt(p,6,T)]);a.equal(x.status,'later-difficulty');a.equal(x.laterDifficultyObservations,1);a.equal(x.repeatObservations,2);
+  x=row([...firsts,evt(p,5,last+1,help),evt(p,6,T)]);a.equal(x.status,'later-difficulty');
+  x=row([...firsts,evt(p,5,T),evt(q,6,T)]);a.equal(x.status,'later-conflict');a.equal(x.laterConflictGroups,1);
+  x=row([...firsts,evt(z,5,T,wrong)]);a.equal(x.status,'later-difficulty');a.equal(x.action,'review-recorded-difficulty');
+  x=row([...firsts,evt(r.prerequisites.foundation,5,T,wrong,'answer','exam')]);a.equal(x.status,'prerequisite-refresh');a.equal(x.action,'refresh-prerequisites');
+  x=row([...firsts,evt(z,5,T,good,'exposure')],{minimumSpanDays:90});a.equal(x.status,'short-span');a.equal(x.unseen,r.probes.length-3);a.equal(x.action,x.unseen?'preserve-quiet-window':'new-authored-context-needed');
+ }
+ a.throws(()=>audit([],{minimumSpanDays:31}));a.throws(()=>audit([],{freshnessDays:60}));
+});
+t('0.48.1 240 synthetic longitudinal histories, independent oracle and order invariance',()=>{
+ let seed=4801;const rand=n=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)>>>8)%n;
+ for(let i=0;i<240;i++){
+  const r=rows[i%4],ids=r.probes.map(p=>p.id),[p,q]=rand(2)?ids:ids.slice().reverse(),d=[1,7,30][rand(3)],start=T-100*D,first=start+d*D,last=first+30*D,now=last+[0,30*D,30*D+1][rand(3)],opts={now,routes:[r.routeId],minimumHorizon:d,minimumSpanDays:30};
+  const base=prepared(r,start),events=[...base,evt(p,3,first),evt(q,4,last)],mode=i%6;let expected=now-last>30*D?'stale-evidence':'spaced-clean-evidence';
+  if(mode===1&&now>last){events.push(evt(p,5,last+1,wrong));expected='later-difficulty';}
+  if(mode===2&&now>last){events.push(evt(p,5,last+1,help));expected='later-difficulty';}
+  if(mode===3&&now>last){events.push(evt(p,5,last+1),evt(q,6,last+1));expected='later-conflict';}
+  if(mode===4){events[2]=evt(p,3,first,wrong);expected='mixed-first-outcomes';}
+  if(mode===5){events[2]=evt(p,3,first,good,'exposure');expected='insufficient-independent-evidence';}
+  const l=ledger(events,now),report=P.auditLongitudinal(l,opts);a.equal(report.rows[0].status,expected,JSON.stringify({i,mode,now,last,d}));a.deepEqual(report.review,P.reviewLongitudinal(l,{now,routes:opts.routes,minimumHorizon:d}));
+  a.deepEqual(report,P.auditLongitudinal({...l,outcomes:l.outcomes.slice().reverse()},opts));
+ }
+});

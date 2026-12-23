@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.48.1 — 2026-12-23
+
+- Read-only audit for independent clean spans of 7/30/90 days, 30-day freshness, later difficulty/conflict, mixed first outcomes, prerequisites and scarce unseen contexts. 240 synthetic histories, 240 parity histories and integration pilot 22.
+
 ## 0.48.0 — 2026-12-23
 
 - Fifteen existing production probes across four routes and three generations, nested 1/7/30-day horizons, immutable first encounters and elapsed clean-evidence spans; no new probe IDs, grades or denominators.

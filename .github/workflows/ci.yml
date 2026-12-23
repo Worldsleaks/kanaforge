@@ -611,3 +611,29 @@ jobs:
         if: matrix.node-version == 22
       - run: python scripts/check-productive-longitudinal-schema.py
         if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/kanaforge
+          ref: ed313ba87fb3287ddb353fc09fc4dc668e651074
+          path: .productive-longitudinal-baseline
+          persist-credentials: false
+      - run: test "$(git -C .productive-longitudinal-baseline rev-parse HEAD)" = ed313ba87fb3287ddb353fc09fc4dc668e651074
+        if: matrix.node-version == 22
+      - run: node test-productive-longitudinal-parity.cjs .productive-longitudinal-baseline
+        if: matrix.node-version == 22
+      - run: python scripts/build-productive-longitudinal-audit-schema.py --check
+        if: matrix.node-version == 22
+      - run: python scripts/check-productive-longitudinal-audit-schema.py
+        if: matrix.node-version == 22
+      - uses: actions/checkout@v4
+        if: matrix.node-version == 22
+        with:
+          repository: Worldsleaks/KotobaBridge
+          ref: e56f6078ffda9bc4aa6da726d740ae5e57eed7da
+          path: .pilot-kotobabridge-v22
+          persist-credentials: false
+      - run: test "$(git -C .pilot-kotobabridge-v22 rev-parse HEAD)" = e56f6078ffda9bc4aa6da726d740ae5e57eed7da
+        if: matrix.node-version == 22
+      - run: node examples/stack-pilot-v22/run.cjs .pilot-kotobabridge-v22
+        if: matrix.node-version == 22

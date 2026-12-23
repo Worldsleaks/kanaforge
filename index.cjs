@@ -1,7 +1,7 @@
 /* KanaForge 0.29.0 — dependency-free kana catalogue, checking and practice planning. */
 const KanaForge = (() => {
   'use strict';
-  const version = '0.48.0';
+  const version = '0.48.1';
   const base = [
     ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'],
     ['さしすせそ','sa shi su se so'], ['たちつてと','ta chi tsu te to'],
@@ -3386,7 +3386,50 @@ const KanaForge = (() => {
     });
     return {schemaVersion:'1.0.0',kind:'productive-longitudinal-review',curriculum:interopCurriculum,...review,rows,limitations:[...longitudinalLimitations]};
   }
-  const productiveAssessment=Object.freeze({catalogue:productiveCatalogue,question:productiveQuestion,grade:productiveGrade,review:productiveReview,plan:productivePlan,auditCatalogue:productiveCatalogueAudit,reviewLongitudinal:reviewProductiveLongitudinal});
+  const longitudinalAuditLimitations=[
+    'Stability is a bounded observation rule, not inferred durable mastery: at least two distinct qualified first successes, a requested elapsed span, and latest independent evidence no older than 30 days.',
+    'Unresolved later conflicts, later incorrect or assisted productive probe responses and mixed first outcomes remain visible; a repeat cannot erase them or renew independent evidence.',
+    'Recommendations are advisory only. Existing unseen IDs are finite; no new context is synthesized, reserved or scheduled. Recompute from the current canonical ledger.'
+  ];
+  function auditProductiveLongitudinal(ledger,options){
+    const o=interopOptions(options,['now','lesson','minimumHorizon','routes','minimumSpanDays']),{minimumSpanDays=30,...reviewOptions}=o;
+    if(![7,30,90].includes(minimumSpanDays))throw new TypeError('Invalid longitudinal span');
+    const review=reviewProductiveLongitudinal(ledger,reviewOptions),records=[...readOutcomeLedger(ledger,review.asOf).values()].sort(compareOutcomeRecords);
+    const rows=review.rows.map(row=>{
+      const ids=new Set(row.probes.map(p=>p.id)),family=longitudinalCueIds.get(row.family),times=new Map();
+      for(const {envelope} of records){
+        const e=envelope.event;if(row.lastCleanAt===null||e.time<=row.lastCleanAt||!family.has(e.x))continue;
+        if(!times.has(e.time))times.set(e.time,[]);times.get(e.time).push(e);
+      }
+      let laterConflictGroups=0,laterDifficultyObservations=0,lastLaterIssueAt=null;
+      for(const [time,events] of times){
+        const own=events.filter(e=>ids.has(e.x));if(!own.length)continue;
+        // A later ambiguous related group is not ordered, and no positive
+        // tie-break can erase an explicit negative or assisted answer.
+        if(events.length>1){laterConflictGroups++;lastLaterIssueAt=time;}
+        const difficulties=own.filter(e=>e.kind==='answer'&&(!e.ok||e.assisted)).length;
+        if(difficulties){laterDifficultyObservations+=difficulties;lastLaterIssueAt=time;}
+      }
+      const unseen=row.probes.filter(p=>p.observations===0).length,
+        repeatObservations=row.probes.reduce((n,p)=>n+Math.max(0,p.observations-1),0),
+        independentAgeMs=row.lastCleanAt===null?null:review.asOf-row.lastCleanAt;
+      let status;
+      if(laterConflictGroups)status='later-conflict';
+      else if(laterDifficultyObservations)status='later-difficulty';
+      else if(row.status==='mixed-qualified')status='mixed-first-outcomes';
+      else if(!row.qualified)status='no-qualified-evidence';
+      else if(!row.passed)status='qualified-errors-only';
+      else if(!row.prerequisites.prepared)status='prerequisite-refresh';
+      else if(row.passed<2)status='insufficient-independent-evidence';
+      else if(row.cleanSpanMs<minimumSpanDays*DAY_MS)status='short-span';
+      else if(independentAgeMs>30*DAY_MS)status='stale-evidence';
+      else status='spaced-clean-evidence';
+      const action=!row.prerequisites.prepared?'refresh-prerequisites':status==='later-conflict'?'clarify-later-conflict':status==='later-difficulty'||status==='mixed-first-outcomes'||status==='qualified-errors-only'?'review-recorded-difficulty':status==='spaced-clean-evidence'?'spaced-evidence-observed':!unseen?'new-authored-context-needed':row.waitingMs!==0?'preserve-quiet-window':'eligible-unseen-context';
+      return {routeId:row.routeId,independentAgeMs,unseen,repeatObservations,laterConflictGroups,laterDifficultyObservations,lastLaterIssueAt,status,action};
+    });
+    return {schemaVersion:'1.0.0',kind:'productive-longitudinal-audit',review,minimumSpanDays,freshnessDays:30,rows,limitations:[...longitudinalAuditLimitations]};
+  }
+  const productiveAssessment=Object.freeze({catalogue:productiveCatalogue,question:productiveQuestion,grade:productiveGrade,review:productiveReview,plan:productivePlan,auditCatalogue:productiveCatalogueAudit,reviewLongitudinal:reviewProductiveLongitudinal,auditLongitudinal:auditProductiveLongitudinal});
   const cumulativeEvidence=Object.freeze({profile:cumulativeEvidenceProfile,plan:cumulativeEvidencePlan,planProgression:cumulativeProgressionPlan,planLongitudinal:cumulativeLongitudinalPlan,planItinerary:cumulativeItineraryPlan,planTutor:cumulativeTutorPlan,planStudyCycle:cumulativeStudyCyclePlan,prerequisiteGraph,reviewPrerequisites,diagnoseConceptualResponse,planConceptualReinforcement,reviewConceptualRecovery,planConceptualRecoveryReview,reviewContextTransfer,auditContextTransfer});
   const stackIntegration=Object.freeze({contractInfo,checkBridgeManifest,planCompatibleHandoff,planEditorialHandoff,validateHandoff,planHandoff,validateOutcome,normalizeOutcomeBatch,emptyOutcomeLedger,reconcileOutcomeBatch,historyFromLedger});
   return Object.freeze({version,catalogue,cards,lookup,checkAnswer,plan,phonetics,exercises,learning,curriculum,advanced,conjugation,listening,exam,personalized,coursePath,memory,content,transfer,diagnostics,assessment,readingBridge,interop,reinforcement,contextAssessment,novelAssessment,stackIntegration,competency,scenarioAssessment,productiveAssessment,grammarAdaptive,cumulativeEvidence});

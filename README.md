@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/kanaforge-logo.png" alt="KanaForge — illustrated forge, anvil and study notebook" width="320"></p>
 
+## 0.48.1 — Longitudinal stability and transfer audit
+
+Read-only audit for independent clean spans of 7/30/90 days, 30-day freshness, later difficulty/conflict, mixed first outcomes, prerequisites and scarce unseen contexts. 240 synthetic histories, 240 parity histories and integration pilot 22. [Contract](docs/PRODUCTIVE-LONGITUDINAL.md) · [Audit](docs/AUDIT-0.48.1.md).
+
 ## 0.48.0 — Longitudinal productive evidence
 
 Fifteen existing production probes across four routes and three generations, nested 1/7/30-day horizons, immutable first encounters and elapsed clean-evidence spans; no new probe IDs, grades or denominators. [Contract](docs/PRODUCTIVE-LONGITUDINAL.md).

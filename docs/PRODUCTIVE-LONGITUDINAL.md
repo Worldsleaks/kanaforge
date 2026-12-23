@@ -16,3 +16,19 @@ outcomes provide limited observed transfer evidence, not continuous retention,
 psychometrically equivalent difficulty, mastery, or JLPT readiness.
 Read-only and deterministic. Record all known exposure; unlogged exposure is unknown.
 Schema: `schemas/productive-longitudinal-v1.schema.json`.
+
+## Stability audit (0.48.1)
+`productiveAssessment.auditLongitudinal(ledger,{now,lesson,minimumHorizon,routes,minimumSpanDays=30})`
+wraps the review with conservative evidence statuses. The minimum span is 7, 30 or
+90 days; 30-day freshness refers to latest qualified clean *first* outcome, not
+repeat practice. A span of at least two distinct first successes, current
+prerequisites, no qualified incorrect outcome and no later difficulty/conflict
+are required for spaced-clean-evidence. Groups after the latest clean first
+outcome containing multiple related observations including a route probe are
+unconfirmed; later incorrect/assisted answers remain visible even after a clean
+repeat. A later *new* independent clean first outcome can supersede earlier
+unqualified later signals; qualified mixed first outcomes remain mixed.
+The action is advisory: refresh prerequisites, clarify conflict, review difficulty,
+preserve quiet time, use an eligible unseen context, request a new authored
+context, or acknowledge spaced evidence. No reservation or scheduling is made.
+Schema: `schemas/productive-longitudinal-audit-v1.schema.json`.
